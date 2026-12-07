@@ -97,6 +97,7 @@
     var ban = [];
     if (DANE.przyklad) ban.push('DANE PRZYKŁADOWE — wymyślone, tylko do sprawdzenia wyglądu panelu.');
     if (blad) ban.push('Nie udało się pobrać danych z GoatCountera: ' + blad + ' Widać dane z ostatniej publikacji.');
+    if (DANE.bladPublikacji && !DANE.naZywo) ban.push('Nocna publikacja nie pobrała danych z GoatCountera (' + DANE.bladPublikacji + '), więc wykresy są puste. Kliknij „Odśwież dane”.');
     if (godz > 36 && !DANE.naZywo) ban.push('Dane mają ' + fmtN(godz / 24) + ' dni. Automatyczne odświeżanie mogło się zatrzymać (GitHub wyłącza harmonogram po 60 dniach bez zmian w repozytorium) — kliknij „Odśwież dane”.');
     $('baner').hidden = !ban.length; $('baner').textContent = ban.join(' ');
     var zyw = !!(DANE.odswiezanie && DANE.odswiezanie.klucz);
@@ -167,7 +168,7 @@
     b.textContent = 'Pobieram…';
     try {
       var w = await GC.pobierz({ site: o.site || DANE.site, start: o.start || DANE.dni[0], token: o.klucz, postep: function (n, r) { b.textContent = 'Pobieram… ' + Math.round(100 * n / r) + '%'; } });
-      Object.assign(DANE, w.dane, { utworzono: new Date().toISOString(), naZywo: true, przyklad: false });
+      Object.assign(DANE, w.dane, { utworzono: new Date().toISOString(), naZywo: true, przyklad: false, bladPublikacji: null });
       pokazMeta(); rysujWszystko();
     } catch (err) {
       pokazMeta(err.status === 401 ? 'klucz nie działa (usunięty w GoatCounterze?).' : err.status === 403 ? 'klucz bez uprawnienia „Read statistics”.' : (err.message || 'błąd sieci') + '.');

@@ -63,9 +63,17 @@
     var zero = function () { return D.map(function () { return 0; }); };
 
     // ścieżki i zdarzenia dzień po dniu (z tytułami — nazwy zabiegów w zdarzeniach zabieg/…)
+    // GoatCounter oddaje najwyżej 100 ścieżek naraz („more” = są dalsze); kolejna strona, na której nic już nie zostało,
+    // kończy się odpowiedzią 404 — to koniec listy, nie błąd (od 28.11.2026, gdy ścieżek i zdarzeń było > 100, panel przez to znikał)
     var hits = [], widziane = {};
     for (var strona = 0; strona < 20; strona++) {
-      var r = await k.api('/stats/hits', { start: iso(start), end: iso(koniec), limit: 100, group: 'day', exclude_paths: Object.keys(widziane).join(',') });
+      var r;
+      try {
+        r = await k.api('/stats/hits', { start: iso(start), end: iso(koniec), limit: 100, group: 'day', exclude_paths: Object.keys(widziane).join(',') });
+      } catch (e) {
+        if (strona > 0 && e.status === 404) break;
+        throw e;
+      }
       var nowe = (r.hits || []).filter(function (h) { return !widziane[h.path_id]; });
       nowe.forEach(function (h) { widziane[h.path_id] = 1; hits.push(h); });
       if (!r.more || !nowe.length) break;

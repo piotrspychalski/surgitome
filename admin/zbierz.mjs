@@ -77,19 +77,31 @@ async function kodyStudy() {
   } catch (e) { return null; }
 }
 
-let gc, zapytan = 0, odswiezanie = null, uwaga = '';
+/* puste dane (gdy GoatCounter zawiedzie): panel i tak się publikuje — z komunikatem i działającym „Odśwież dane” — zamiast zniknąć (404) */
+function puste() {
+  const D = GC.dni(START, GC.dzien(new Date()));
+  return { dni: D, odwiedziny: D.map(() => 0), lacznie: D.map(() => 0), zdarzenia: {}, tytuly: {}, sciezki: [],
+    listy: Object.fromEntries(Object.keys(GC.ZAKRESY).map((z) => [z, {}])), total: 0, total_events: 0 };
+}
+
+let gc, zapytan = 0, odswiezanie = null, uwaga = '', bladPublikacji = null;
 if (PRZYKLAD) { gc = przyklad(); odswiezanie = { site: SITE, start: START, klucz: 'przyklad-niepoprawny-klucz' }; }  // przycisk pokaże błąd 401
 else {
   try {
     const w = await GC.pobierz({ site: SITE, start: START, token: TOKEN });
     gc = w.dane; zapytan = w.zapytan;
+  } catch (e) {
+    gc = puste(); bladPublikacji = String(e.message || e).slice(0, 200);
+    console.error('UWAGA: nie udało się pobrać danych z GoatCountera (' + bladPublikacji + ') — panel publikowany bez danych, z komunikatem.');
+  }
+  try {
     const u = await GC.uprawnienia(SITE, TOKEN);
     if (u.tylkoOdczyt) odswiezanie = { site: SITE, start: START, klucz: TOKEN };
     else uwaga = ' UWAGA: klucz ma szersze prawa niż „Read statistics” — nie dołączam go, przycisk „Odśwież dane” prowadzi do GitHuba.';
-  } catch (e) { stop(e.message); }
+  } catch (e) { uwaga = ' UWAGA: nie udało się sprawdzić uprawnień klucza (' + String(e.message || e).slice(0, 120) + ') — bez odświeżania na żywo.'; }
 }
 const dane = Object.assign({ format: 'surgitome-admin', wersja: 1, site: SITE, start: START, utworzono: new Date().toISOString(), przyklad: PRZYKLAD }, gc,
-  { odswiezanie, study: { kody: await kodyStudy() } });
+  { odswiezanie, bladPublikacji, study: { kody: await kodyStudy() } });
 const klucz = await Szyfr.klucz(HASLO);
 const paczka = await Szyfr.zaszyfruj(dane, klucz);
 
@@ -97,4 +109,4 @@ mkdirSync(OUT, { recursive: true });
 for (const f of PLIKI) copyFileSync(join(TU, 'src', f), join(OUT, f));
 writeFileSync(join(OUT, 'dane.enc.json'), JSON.stringify(paczka));
 console.log(`OK: panel w ${relative(process.cwd(), OUT) || '.'}, dane zaszyfrowane${PRZYKLAD ? ' (PRZYKŁADOWE)' : ''}; zapytań do GoatCountera: ${zapytan}; ` +
-  `kody STUDY: ${dane.study.kody ? 'są' : 'brak'}; odświeżanie na żywo: ${odswiezanie ? 'tak' : 'nie'}.${uwaga}`);
+  `kody STUDY: ${dane.study.kody ? "są" : "brak"}; odświeżanie na żywo: ${odswiezanie ? "tak" : "nie"}${bladPublikacji ? "; DANE: BRAK (błąd GoatCountera)" : ""}.${uwaga}`);
