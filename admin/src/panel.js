@@ -442,6 +442,9 @@
 
   /* odpowiedzi zebrane przez automat z Gmaila (DANE.study.odpowiedzi, dołączane przy publikacji) — wczytują się same po otwarciu panelu;
      pliki wskazane ręcznie liczą się razem z nimi (te same zgłoszenia nie liczą się dwa razy, z każdego kodu — ostatnie) */
+  function odmiana(n, jeden, kilka, wiele) {  // 1 pozycja, 2–4 pozycje (bez 12–14), 5+ pozycji
+    return n === 1 ? jeden : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? kilka : wiele;
+  }
   function studyAutomat() {
     var a = DANE && DANE.study && DANE.study.odpowiedzi, el = $('studyAuto');
     STUDY_PLIKI = STUDY_PLIKI.filter(function (f) { return !f.auto; });
@@ -449,7 +452,7 @@
     else if (a.blad) el.textContent = 'Automat ankiet: publikacja nie odczytała odpowiedzi (' + a.blad + '). Możesz wczytać eksport z Web3Forms.';
     else {
       var kiedy = a.zebrano ? new Date(a.zebrano).toLocaleString('pl-PL', { dateStyle: 'medium', timeStyle: 'short' }) : '';
-      el.textContent = 'Automat ankiet (Gmail, co tydzień): ' + a.lista.length + ' ' + (a.lista.length === 1 ? 'zgłoszenie' : a.lista.length % 10 >= 2 && a.lista.length % 10 <= 4 && (a.lista.length % 100 < 12 || a.lista.length % 100 > 14) ? 'zgłoszenia' : 'zgłoszeń') +
+      el.textContent = 'Automat ankiet (Gmail, co tydzień): ' + a.lista.length + ' ' + odmiana(a.lista.length, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń') +
         (kiedy ? ', ostatni zapis ' + kiedy : '') + (a.przyklad ? ' (PRZYKŁADOWE)' : '') + '. Wczytane same — wyniki poniżej.';
       if (a.lista.length) STUDY_PLIKI.unshift({ name: 'automat-gmail.json', etykieta: 'automat z Gmaila', auto: true, text: JSON.stringify(a.lista) });
     }
@@ -474,12 +477,16 @@
     rysujStudy(w, o);
   }
 
-  function opisSUS(d) { return d.n ? fmtN(d.srednia, 1) + ' ± ' + fmtN(d.sd, 1) : '—'; }
+  function sdSUS(d) { return d.n >= 2 ? fmtN(d.sd, 1) : '—'; }  // przy jednej odpowiedzi odchylenie nie ma sensu
+  function opisSUS(d) { return d.n ? fmtN(d.srednia, 1) + ' ± ' + sdSUS(d) : '—'; }
   function rysujStudy(w, o) {
     var m = w.meta, r = w.res, P = r.participants;
     var info = ['Źródła: ' + STUDY_PLIKI.map(function (f) { return f.etykieta || f.name; }).join(', '), 'zgłoszeń w plikach: ' + m.loaded, 'uczestników: ' + P.length];
     if (m.invalid.length) info.push('odrzucone kody (spoza listy): ' + m.invalid.join(', '));
     if (m.skipped.length) info.push('pominięte: ' + m.skipped.join(', '));
+    var bylo = m.skipped.map(function (c) { return String(c).toUpperCase(); });
+    var brak = String(o.pomin || '').split(/[\s,;]+/).filter(function (c, i, t) { return c && t.indexOf(c) === i && bylo.indexOf(c.toUpperCase()) < 0; });
+    if (brak.length) info.push('„Pomiń kody” — nie ma w danych: ' + brak.join(', '));
     if (m.superseded) info.push('zastąpione wcześniejsze zgłoszenia: ' + m.superseded);
     if (m.duplicates) info.push('duplikaty: ' + m.duplicates);
     if (m.recoded.length) info.push('dziedzina „inna” → chirurgia ogólna: ' + m.recoded.join(', '));
@@ -491,20 +498,20 @@
     var role = {}; P.forEach(function (p) { var k = p.rola; role[k] = role[k] || { invited: 0, open: 0 }; role[k][p.dostep === 'open' ? 'open' : 'invited']++; });
     var rTab = Object.keys(ROLA_PL).filter(function (k) { return role[k]; }).map(function (k) {
       return '<tr><td>' + esc(ROLA_PL[k]) + '</td><td>' + role[k].invited + '</td><td>' + role[k].open + '</td><td><b>' + (role[k].invited + role[k].open) + '</b></td></tr>';
-    }).join('');
+    }).join('') || '<tr><td class="txt muted" colspan="4">brak danych</td></tr>';
     var sc = r.scvi_all;
     var h = '<div class="tiles">' +
       '<div class="card tile"><div class="lab">Uczestnicy (po jednym zgłoszeniu na kod)</div><div class="big num">' + P.length + '</div><div class="note">w grupie CVI: ' + r.n_group + ' · chirurdzy z otwartego dostępu: ' + r.n_open_surgeons + ' · oceny zrozumiałości: ' + r.n_comprehension + '</div></div>' +
       '<div class="card tile"><div class="lab">S-CVI/Ave (grupa CVI)</div><div class="big num">' + fmtN(sc[0], 3) + '</div><div class="note">S-CVI/UA ' + fmtN(sc[1], 3) + ' · pozycji z ocenami: ' + sc[2] + ' · operacje: ' + fmtN(r.scvi_ops[0], 3) + ' · pozycje z N ≥ 3: ' + fmtN(r.scvi_n3[0], 3) + '</div></div>' +
-      '<div class="card tile"><div class="lab">SUS (wszyscy)</div><div class="big num">' + (r.sus.n ? fmtN(r.sus.srednia, 1) : '—') + '</div><div class="note">n = ' + r.sus.n + (r.sus.n ? ' · SD ' + fmtN(r.sus.sd, 1) + ' · mediana ' + fmtN(r.sus.mediana, 1) + ' [' + fmtN(r.sus.q1, 1) + '–' + fmtN(r.sus.q3, 1) + ']' : '') + '</div></div>' +
+      '<div class="card tile"><div class="lab">SUS (wszyscy)</div><div class="big num">' + (r.sus.n ? fmtN(r.sus.srednia, 1) : '—') + '</div><div class="note">n = ' + r.sus.n + (r.sus.n ? ' · SD ' + sdSUS(r.sus) + ' · mediana ' + fmtN(r.sus.mediana, 1) + ' [' + fmtN(r.sus.q1, 1) + '–' + fmtN(r.sus.q3, 1) + ']' : '') + '</div></div>' +
       '</div>';
     h += '<article class="card panel"><header><h2>Odpowiedzi w czasie</h2></header><div class="chart" id="chStudy"></div></article>';
     h += '<div class="grid2"><article class="card panel"><h3>Uczestnicy według roli</h3><div class="tablewrap"><table><thead><tr><th>Rola</th><th>zaproszeni</th><th>otwarty</th><th>razem</th></tr></thead><tbody>' + rTab + '</tbody></table></div></article>' +
       '<article class="card panel"><h3>SUS według roli</h3><div class="tablewrap"><table><thead><tr><th>Rola</th><th>n</th><th>średnia ± SD</th><th>mediana [Q1–Q3]</th></tr></thead><tbody>' +
-      Object.keys(r.sus_roles).filter(function (k) { return r.sus_roles[k].n; }).map(function (k) {
+      (Object.keys(r.sus_roles).filter(function (k) { return r.sus_roles[k].n; }).map(function (k) {
         var d = r.sus_roles[k];
         return '<tr><td>' + esc(ROLA_PL[k]) + '</td><td>' + d.n + '</td><td>' + opisSUS(d) + '</td><td>' + fmtN(d.mediana, 1) + ' [' + fmtN(d.q1, 1) + '–' + fmtN(d.q3, 1) + ']</td></tr>';
-      }).join('') + '</tbody></table></div>' + (r.comprehension_ave[0] !== null ? '<p class="note">Zrozumiałość (pacjenci, studenci): średni odsetek ocen 3–4 = ' + fmtN(100 * r.comprehension_ave[0]) + '% (' + r.comprehension_ave[1] + ' pozycji).</p>' : '') + '</article></div>';
+      }).join('') || '<tr><td class="txt muted" colspan="4">brak danych</td></tr>') + '</tbody></table></div>' + (r.comprehension_ave[0] !== null ? '<p class="note">Zrozumiałość (pacjenci, studenci): średni odsetek ocen 3–4 = ' + fmtN(100 * r.comprehension_ave[0]) + '% (' + r.comprehension_ave[1] + ' ' + odmiana(r.comprehension_ave[1], 'pozycja', 'pozycje', 'pozycji') + ').</p>' : '') + '</article></div>';
     h += '<article class="card panel"><header><h2>Trafność pozycji (I-CVI)</h2></header><p class="muted small">Grupa CVI: ' + esc($('grupa').selectedOptions[0].textContent) + ', ' + esc($('dostep').selectedOptions[0].textContent) +
       '. Czerwone: I-CVI &lt; 0,78; szare: mniej niż 3 oceniających. k* — zmodyfikowana kappa (Polit, Beck, Owen 2007).</p><div class="tablewrap" style="max-height:none"><table><thead><tr><th>#</th><th class="txt">Pozycja</th><th>N</th><th>3–4</th><th>I-CVI</th><th>k*</th><th>ocena k*</th><th>1/2/3/4</th><th>poza dz.</th><th>niewybr.</th><th>kom.</th></tr></thead><tbody>' +
       r.items.map(function (it) {
@@ -512,8 +519,9 @@
         return '<tr><td>' + it.n + '</td><td class="txt">' + esc(it.nazwa) + (it.rodzaj === 'moduł' ? ' <span class="muted">(moduł)</span>' : '') + '</td><td>' + it.N + '</td><td>' + it.A + '</td><td class="' + kl + '">' + fmtN(it.icvi, 2) +
           '</td><td>' + fmtN(it.kappa, 2) + '</td><td>' + esc(it.kappa_ocena) + '</td><td>' + [it.n1, it.n2, it.n3, it.n4].join('/') + '</td><td>' + it.n_poza + '</td><td>' + it.n_niewybrane + '</td><td>' + it.komentarzy + '</td></tr>';
       }).join('') + '</tbody></table></div></article>';
-    h += '<article class="card panel"><details><summary><b>Komentarze (' + r.comments.length + ')</b></summary><div class="tablewrap"><table><thead><tr><th>Kod</th><th>Rola</th><th>Pozycja</th><th>Ocena</th><th class="txt">Komentarz</th></tr></thead><tbody>' +
-      r.comments.map(function (c) { return '<tr><td>' + esc(c.kod) + '</td><td>' + esc(ROLA_PL[c.rola] || c.rola) + '</td><td>' + esc(c.pozycja) + '</td><td>' + esc(c.ocena) + '</td><td class="txt">' + esc(c.komentarz) + '</td></tr>'; }).join('') +
+    h += '<article class="card panel"><details><summary><b>Komentarze (' + r.comments.length + ')</b></summary><div class="tablewrap"><table><thead><tr><th>Kod</th><th class="txt">Rola</th><th class="txt">Pozycja</th><th>Ocena</th><th class="txt">Komentarz</th></tr></thead><tbody>' +
+      (r.comments.map(function (c) { return '<tr><td>' + esc(c.kod) + '</td><td class="txt">' + esc(ROLA_PL[c.rola] || c.rola) + '</td><td class="txt">' + esc(c.pozycja) + '</td><td>' + esc(c.ocena) + '</td><td class="txt">' + esc(c.komentarz) + '</td></tr>'; }).join('') ||
+        '<tr><td class="txt muted" colspan="5">brak komentarzy</td></tr>') +
       '</tbody></table></div></details></article>';
     $('studyWyniki').innerHTML = h;
 
