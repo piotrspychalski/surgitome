@@ -6607,9 +6607,11 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     return Object.assign({ cat: 'hernia', objects: [], marks: [], anastTools: [], commonCuts: 0, single: true }, o);
   }
   var CAMV = { t: [-2.2, -2.4, 4.2], tp: [0, -2.4, 3.6], az: 0, el: -50, k: 0.72 }, CAMS = { t: [5.2, -2.4, 3.0], tp: [6.4, -2.4, 3.0], az: 0, el: -52, k: 0.46 }, CAMT = { t: [-2.0, -5.0, 5.4], tp: [0, -5.0, 5.4], az: 18, el: 10, k: 0.95 };   // widok od strony stóp na przekrój (przód u góry)
+  // pierwszy kadr: cały tułów (jak na slajdzie „Dostęp”) z przekrojem wyciętym w ścianie; kolejne kadry przybliżają przekrój
+  var CAMW = { t: [-1, -1, 3.2], tp: [-0.6, -1, 3.2], az: -20, el: -30, k: 1.15, kp: 1.45 };
   var LAP_TXT = 'Cięcie pośrodkowe nad przepukliną (przez starą bliznę), otwarcie worka przepuklinowego, uwolnienie zrostów i odprowadzenie trzewi do jamy brzusznej; nadmiar worka i blizny wycięty.';
   var TAR_FR = [
-    { k: 'normal', kind: 'orbit', m0: 0, m1: 0, cam: 'custom', camP: CAMV, short: 'Przepuklina', title: 'Przepuklina w bliźnie pośrodkowej',
+    { k: 'normal', kind: 'orbit', m0: 0, m1: 0, cam: 'custom', camP: CAMW, short: 'Przepuklina', title: 'Przepuklina w bliźnie pośrodkowej',
       cap: 'Przekrój poprzeczny powłok na wysokości środka przepukliny. Mięśnie proste odsunięte bocznie, między nimi ubytek w linii białej; worek (otrzewna z tłuszczem przedotrzewnowym) z pętlami jelita uwypukla skórę.' },
     { k: 'lap', kind: 'orbit', m0: 0, m1: 1, dur: 5, cam: 'custom', camP: CAMV, short: 'Laparotomia', title: 'Laparotomia i otwarcie worka', cap: LAP_TXT },
     { k: 'rr', kind: 'orbit', m0: 1, m1: 2, dur: 5, cam: 'custom', camP: CAMS, short: 'Rives–Stoppa', title: 'Przestrzeń zamięśniowa (Rives–Stoppa)',
@@ -6667,7 +6669,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   function umbFrames(mesh) {
     var cam = { t: [0, -5.5, 4.9], az: 0, el: -48, k: 0.62 }, camC = { t: [0, -5.5, 4.7], az: 0, el: -50, k: 0.48 }, camF = { t: [0, -5.8, 6.0], az: 0, el: 6, k: 1.7 };
     var F = [
-      { k: 'normal', kind: 'orbit', m0: 0, m1: 0, cam: 'custom', camP: cam, short: 'Przepuklina', title: 'Przepuklina pępkowa',
+      { k: 'normal', kind: 'orbit', m0: 0, m1: 0, cam: 'custom', camP: { t: [0, -4.8, 3.6], tp: [0, -4.8, 3.6], az: -20, el: -30, k: 0.95, kp: 1.2 }, short: 'Przepuklina', title: 'Przepuklina pępkowa',
         cap: mesh ? 'Ubytek w pierścieniu pępkowym (ok. 2 cm); w worku tłuszcz przedotrzewnowy i sieć. Przekrój przez środek pępka.' : 'Mały ubytek w pierścieniu pępkowym (poniżej 1 cm); w worku tłuszcz przedotrzewnowy. Przekrój przez środek pępka.' },
       { k: 'inc', kind: 'orbit', m0: 0, m1: 1, dur: 4, cam: 'custom', camP: camF, wall: 'full', short: 'Cięcie', title: 'Cięcie pod pępkiem',
         cap: 'Cięcie łukowate pod pępkiem; worek przepuklinowy oddzielony od skóry pępka (zachowana jej łączność z powłokami) i od brzegów ubytku.' },
@@ -6757,7 +6759,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   // widok laparoskopowy (model obrócony: x' = −x, y' = z, z' = y): kamera od strony pępka, w jamie brzusznej (powłoki uniesione odmą)
   var CP = { t: [4.8, 2.3, -12.6], tp: [4.8, 2.3, -12.6], az: -24, el: 28, k: 0.34, kp: 0.3 }, CP2 = { t: [4.7, 2.2, -12.7], tp: [4.7, 2.2, -12.7], az: -24, el: 30, k: 0.31, kp: 0.27 };   // optyka w jamie (sprawdzone: 2 j. pod otrzewną)
   var LICH_FR = [
-    { k: 'normal', kind: 'orbit', m0: 0, m1: 0, cam: 'custom', camP: CL, short: 'Pachwina', title: 'Przepuklina pachwinowa skośna',
+    { k: 'normal', kind: 'orbit', m0: 0, m1: 0, cam: 'custom', camP: { t: [-3.6, -11, 4], tp: [-3.6, -11.2, 4], az: -10, el: -6, k: 1.4, kp: 1.6 },   /* tułów — gdzie jest pachwina */ short: 'Pachwina', title: 'Przepuklina pachwinowa skośna',
       cap: 'Okolica pachwinowa prawa od przodu. Więzadło pachwinowe biegnie od kolca biodrowego przedniego górnego do guzka łonowego; nad pierścieniem pachwinowym powierzchownym uwypuklenie przepukliny. Linia przerywana — planowane cięcie.' },
     { k: 'inc', kind: 'orbit', m0: 0, m1: 1, dur: 5, cam: 'custom', camP: CL, short: 'Cięcie', title: 'Cięcie skóry i tkanki podskórnej',
       cap: 'Cięcie 5–6 cm od guzka łonowego bocznie, równolegle do więzadła pachwinowego, ok. 2 cm nad nim. Po rozsunięciu tkanki podskórnej widać rozcięgno mięśnia skośnego zewnętrznego i pierścień pachwinowy powierzchowny, z którego wychodzi powrózek nasienny.' },
@@ -11308,14 +11310,10 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
         return { lower: lower, top: top, bot: bot, edges: edges, nt: nt, tr: tr };
       }
       ant.slabs = [slab(true), slab(false)];
-      // skóra podbrzusza poza bryłą (orientacja): przesunięta w głąb bufora głębi — w miejscu styku wygrywa bryła
-      var mBody = mat(GR_COL.skin, { rough: 0.8 }); mBody.polygonOffset = true; mBody.polygonOffsetFactor = 2; mBody.polygonOffsetUnits = 4;
+      // tułów ze slajdu „Dostęp” (12-powloki: wallTorso) wokół bryły pachwiny — ten sam model ściany; skóra cofnięta w buforze głębi: na styku wygrywa bryła
       (function () {
-        var X0 = -12.4, X1 = 7.5, Y0 = -17.5, Y1 = -1.5, nx = 100, ny = 80, P = [], idx = [], g = track(new THREE.BufferGeometry());
-        for (var j = 0; j <= ny; j++) for (var i = 0; i <= nx; i++) { var y = Y0 + (Y1 - Y0) * j / ny, x = X0 + (X1 - X0) * i / nx, w = B.W(y) * 0.995; x = Math.max(-w, Math.min(w, x)); var p = B.at(x, y, 0, 0); P.push(p.x, p.y, p.z); }
         function inBlock(x, y) { var q = G.st(x, y); return q[0] > S0 + 0.01 && q[0] < S1 - 0.01 && q[1] > TB + 0.06 && q[1] < TT - 0.06; }
-        for (var j2 = 0; j2 < ny; j2++) for (var i2 = 0; i2 < nx; i2++) { var a = j2 * (nx + 1) + i2, b = a + nx + 1, cx = (P[a * 3] + P[(b + 1) * 3]) / 2, cy = (P[a * 3 + 1] + P[(b + 1) * 3 + 1]) / 2; if (!inBlock(cx, cy)) idx.push(a, a + 1, b, b, a + 1, b + 1); }
-        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setIndex(idx); g.computeVertexNormals(); ant.body = new THREE.Mesh(g, mBody); grp.add(ant.body);
+        ant.torso = wallTorso({ clip: inBlock, behind: true, op: 1.2, res: 2.5 }); ant.body = ant.torso.grp; grp.add(ant.body);
       })();
       ant.updSkin = function (st) {
         ant.slabs.forEach(function (sl) {
@@ -11496,18 +11494,19 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       lap.sut = tubeMesh(mSut); (function () { var pts = []; for (var i = 0; i <= 26; i++) { var s = SA + (SB - SA) * i / 26, t = tInc(s) + (i % 2 ? 0.1 : -0.1); pts.push(IS(s, t, per0(s, t) + 0.04)); } setTube(lap.sut, pts, 0.03, 300); })();
       // siatka 15 × 10 cm na otworze mięśniowo-łonowym; pinezki (TAPP); strefy bez mocowania (trójkąt zagłady i bólu)
       var MP = G.MESH_P, mMesh = wallMeshMat(), mEdge = wallMeshEdgeMat(), edP = tubeMesh(mEdge);   // siatka wyróżniona (12-powloki) z obramowaniem
-      lap.mesh = surf(60, 46, MP.s, function () { return MP.t; }, mMesh, null, function (s, t) { return [s * L / 0.32, t / 0.32]; }); lap.mesh.mesh.renderOrder = 3;
+      lap.mesh = surf(60, 46, MP.s, function () { return MP.t; }, mMesh, null, function (s, t) { return [s * L / 0.32, t / 0.32]; }); lap.mesh.mesh.renderOrder = edP.renderOrder = 5;   // po otrzewnej (4) — siatka bez zamglenia
       (function () { var c = []; for (var j = 0; j <= 46; j++) for (var i = 0; i <= 60; i++) { var s = MP.s[0] + (MP.s[1] - MP.s[0]) * i / 60, t = MP.t[0] + (MP.t[1] - MP.t[0]) * j / 46, P = V(), N = V(); ISpair(s, t, P, N); c.push({ P: P, N: N, b: Math.max(0.19, cover(s, t) + 0.05) }); } lap.mesh.c = c; })();
       lap.mesh.update(function (s, t, u, v, q) { IS(s, t, 0.2, q); });   // UV
       lap.updMesh = function (st) {
         var vis = st.mesh > 0.01; lap.mesh.mesh.visible = edP.visible = vis; mMesh.opacity = mEdge.opacity = st.mesh; if (!vis) return;
+        lap.mesh.mesh.renderOrder = edP.renderOrder = st.close > 0.3 ? 3 : 5;   // po zamknięciu otrzewnej siatka pod nią
         var P = lap.mesh.P; lap.mesh.c.forEach(function (c, k) { var off = c.b + 1.0 * (1 - st.mesh); P[k * 3] = c.P.x + c.N.x * off; P[k * 3 + 1] = c.P.y + c.N.y * off; P[k * 3 + 2] = c.P.z + c.N.z * off; }); done(lap.mesh.g);
         wallMeshEdgeSet(edP, wallGridRim(P, 60, 46), 0.05, true);
       };
       lap.tacks = new THREE.Group(); grp.add(lap.tacks);
       if (op === 'tapp') G.TACKS.forEach(function (p) { var m = new THREE.Mesh(track(new THREE.TorusGeometry(0.13, 0.04, 6, 16)), mat('#9aa5ae', { rough: 0.3 })), c = Math.max(0.19, cover(p[0], p[1]) + 0.05); m.position.copy(IS(p[0], p[1], c + 0.04)); m.lookAt(IS(p[0], p[1], c + 1)); lap.tacks.add(m); });
       function zone(edgeA, edgeB, col) { var g = surf(10, 16, [0, 1], function () { return [0, 1]; }, mat(col, { op: 0, dw: false, rough: 0.9 }));
-        g.update(function (s, t, u, v, q) { var a = lerpPL(edgeA, v), b = lerpPL(edgeB, v); IS(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, 0.23, q); }); g.mesh.renderOrder = 5; return g; }
+        g.update(function (s, t, u, v, q) { var a = lerpPL(edgeA, v), b = lerpPL(edgeB, v); IS(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, 0.23, q); }); g.mesh.renderOrder = 6; return g; }
       var vasD = [[0.47, 0.6], [0.41, -0.15], [0.34, -0.95], [0.25, -1.45]], testD = [[0.53, 0.6], [0.54, -0.2], [0.57, -1.0], [0.6, -1.9]];
       lap.doom = zone(vasD, testD, GR_COL.doom);
       lap.pain = zone([[0.56, 0.12], [0.56, -0.3], [0.58, -1.0], [0.61, -1.9]], [[0.98, 0.12], [0.97, -0.3], [0.96, -1.0], [0.95, -1.9]], GR_COL.pain);
@@ -11630,12 +11629,12 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     var N = 128, c = document.createElement('canvas'); c.width = c.height = N; var g = c.getContext('2d'), C = A.BODY.COL;
     g.clearRect(0, 0, N, N); g.lineCap = 'round';
     function knit(w, col) { g.strokeStyle = col; g.lineWidth = w; for (var o = -N; o <= N; o += N) { g.beginPath(); g.moveTo(o, 0); g.lineTo(o + N, N); g.moveTo(o + N, 0); g.lineTo(o, N); g.stroke(); } }
-    knit(22, C.mesh); knit(5, C.meshCore);
+    knit(30, C.meshEdge); knit(22, C.mesh); knit(4, C.meshCore);   // włókno: ciemny obrys, nasycony niebieski, cienki połysk
     g.fillStyle = C.mesh; [[0, 0], [N, 0], [0, N], [N, N], [N / 2, N / 2]].forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], 12, 0, Math.PI * 2); g.fill(); });   // węzły dzianiny
     WALL_MESH_TEX = new THREE.CanvasTexture(c); WALL_MESH_TEX.wrapS = WALL_MESH_TEX.wrapT = THREE.RepeatWrapping; WALL_MESH_TEX.anisotropy = 4; return WALL_MESH_TEX;
   }
   function wallMeshMat() {
-    var t = wallMeshTex(), m = track(new THREE.MeshStandardMaterial({ color: '#ffffff', map: t, emissive: A.BODY.COL.mesh, emissiveMap: t, emissiveIntensity: 0.9, roughness: 0.45, metalness: 0,
+    var t = wallMeshTex(), m = track(new THREE.MeshStandardMaterial({ color: '#ffffff', map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.85, roughness: 0.45, metalness: 0,
       transparent: true, opacity: 0, alphaTest: 0.18, side: THREE.DoubleSide, depthWrite: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     return m;
   }
@@ -11654,6 +11653,49 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     for (var i2 = ns - 1; i2 >= 0; i2--) out.push(v(i2, r1));
     for (var j2 = r1 - 1; j2 > r0; j2--) out.push(v(0, j2));
     return out;
+  }
+  /* TUŁÓW — ten sam model co na slajdzie „Dostęp” (skóra przezroczysta z zanikaniem przy brzegach, mięśnie proste, naczynia nabrzuszne, łuki żebrowe,
+     grzebienie biodrowe, więzadła pachwinowe, wyrostek mieczykowaty, kolce biodrowe, spojenie, pępek) jako otoczenie widoków herniologii.
+     o.clip(x, y) — miejsca pominięte (okno w ścianie, bryła zabiegu); o.off(x, y) — przesunięcie skóry w głąb (ujemne — uwypuklenie przepukliny);
+     o.op — mnożnik przezroczystości; o.res — gęstość siatki skóry (gładszy brzeg okna); o.behind — skóra cofnięta w buforze głębi (na styku wygrywa bryła zabiegu). refresh(off) — nowe uwypuklenie. */
+  function wallTorso(o) {
+    o = o || {}; var B = A.BODY, LM = B.LM, grp = new THREE.Group(), clip = o.clip || function () { return false; }, off = o.off || function () { return 0; }, K = o.op == null ? 1 : o.op, mats = [];
+    function mat(col, op, extra) { var m = track(new THREE.MeshStandardMaterial(Object.assign({ color: col, roughness: 0.7, transparent: true, opacity: op * K, depthWrite: false, side: THREE.DoubleSide }, extra || {}))); m.userData.op = op * K; mats.push(m); return m; }
+    // powierzchnia (v, u) → (x, y), głębokość dep(x, y); trójkąty ze środkiem w miejscu pominiętym — usunięte
+    function surf(NY, NX, fXY, dep, alphaFn, m) {
+      var nv = (NY + 1) * (NX + 1), XY = new Float32Array(nv * 2), pos = new Float32Array(nv * 3), col = alphaFn ? new Float32Array(nv * 4) : null, idx = [], c0 = new THREE.Color(wallCol('skin'));
+      for (var i = 0; i <= NY; i++) for (var j = 0; j <= NX; j++) { var k = i * (NX + 1) + j, q = fXY(i / NY, j / NX); XY[k * 2] = q[0]; XY[k * 2 + 1] = q[1]; if (col) col.set([c0.r, c0.g, c0.b, alphaFn(i / NY, j / NX)], k * 4); }
+      for (var i2 = 0; i2 < NY; i2++) for (var j2 = 0; j2 < NX; j2++) {
+        var a = i2 * (NX + 1) + j2, b = a + NX + 1, cx = (XY[a * 2] + XY[(b + 1) * 2]) / 2, cy = (XY[a * 2 + 1] + XY[(b + 1) * 2 + 1]) / 2;
+        if (!clip(cx, cy)) idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+      var g = track(new THREE.BufferGeometry()); g.setIndex(idx); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); if (col) g.setAttribute('color', new THREE.BufferAttribute(col, 4));
+      var S = { g: g, fill: function () { for (var k = 0; k < nv; k++) { var x = XY[k * 2], y = XY[k * 2 + 1], p = B.at(x, y, dep(x, y), 0); pos[k * 3] = p.x; pos[k * 3 + 1] = p.y; pos[k * 3 + 2] = p.z; } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); } };
+      S.fill(); grp.add(new THREE.Mesh(g, m)); return S;
+    }
+    var skinM = mat('#ffffff', 0.74, { vertexColors: true, roughness: 0.85 });
+    if (o.behind) { skinM.polygonOffset = true; skinM.polygonOffsetFactor = 2; skinM.polygonOffsetUnits = 4; }
+    var RES = o.res || 1, skin = surf(Math.round(72 * RES), Math.round(52 * RES), function (v, u) { var y = B.Y0 + (B.Y1 - B.Y0) * v; return [(-1 + 2 * u) * B.W(y) * 0.985, y]; }, function (x, y) { return off(x, y); },
+      function (v, u) { var y = B.Y0 + (B.Y1 - B.Y0) * v, uu = -1 + 2 * u; return sm((1 - Math.abs(uu)) / 0.14) * sm((y - B.Y0) / 1.6) * sm((B.Y1 - y) / 1.6); }, skinM);
+    var musM = mat(wallCol('rect'), 0.24);
+    [1, -1].forEach(function (sd) { surf(Math.round(48 * RES), Math.round(8 * RES), function (v, u) { var y = B.RY[0] + (B.RY[1] - B.RY[0]) * v; return [sd * (B.RECT_MED + (B.rectLat(y) - B.RECT_MED) * u), y]; }, function (x, y) { return B.depth(['rect', 0.5], x, y); }, null, musM); });
+    // przewody (naczynia, linie orientacyjne): odcinki poza miejscami pominiętymi; pts — [x, y, głębokość]
+    function runs(pts, r, m, n) {
+      var P = []; for (var i = 0; i < pts.length - 1; i++) for (var t = 0; t < (n || 6); t++) { var u = t / (n || 6), a = pts[i], b = pts[i + 1]; P.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]); }
+      P.push(pts[pts.length - 1]); var cur = [];
+      function flush() { if (cur.length > 2) grp.add(new THREE.Mesh(track(wallTubeGeo(cur.map(function (q) { return B.at(q[0], q[1], q[2], 0); }), r)), m)); cur = []; }
+      P.forEach(function (q) { if (clip(q[0], q[1])) flush(); else cur.push(q); }); flush();
+    }
+    var vm = { a: mat(wallCol('art'), 0.85), v: mat(wallCol('vein'), 0.85) };
+    [1, -1].forEach(function (sd) { wallVesselsLod(0).forEach(function (v) { ['a', 'v'].forEach(function (kd) {
+      var dx = kd === 'v' ? 0.16 : 0; runs(v.pts.map(function (p) { return [sd * (p[0] + dx), p[1], B.depth(p[2], p[0] + dx, p[1])]; }), v.r, vm[kd]);
+    }); }); });
+    var lmM = mat(wallCol('lm'), 0.85);
+    ['costalL', 'costalR', 'crestL', 'crestR', 'ingL', 'ingR'].forEach(function (id) { runs(LM[id].map(function (p) { return [p[0], p[1], off(p[0], p[1]) - 0.03]; }), 0.05, lmM, 4); });
+    var dot = track(new THREE.SphereGeometry(0.16, 12, 9));
+    ['xiph', 'asisL', 'asisR', 'pubis'].forEach(function (id) { var p = LM[id]; if (clip(p[0], p[1])) return; var s = new THREE.Mesh(dot, lmM); s.position.copy(B.at(p[0], p[1], off(p[0], p[1]) - 0.04, 0)); grp.add(s); });
+    if (!clip(LM.umb[0], LM.umb[1])) { var umb = new THREE.Mesh(track(new THREE.TorusGeometry(0.32, 0.07, 6, 20)), mat('#8a5f50', 0.9)); umb.position.copy(B.at(0, -5.5, off(0, -5.5) - 0.02, 0)); umb.quaternion.setFromUnitVectors(new V3(0, 0, 1), B.nrm(0, -5.5, 0)); grp.add(umb); }
+    return { grp: grp, mats: mats, refresh: function (f) { off = f || off; skin.fill(); }, fade: function (f) { mats.forEach(function (m) { m.opacity = m.userData.op * f; }); } };
   }
   /* ---------- slajd „Dostęp” w esofagektomii (ANAT.ACCESS[…].torso — model tułowia z 06b-przelyk-dostep.js): skóra szyi, klatki piersiowej
      i nadbrzusza, żebra z chrząstkami, mostek, obojczyki, łopatka prawa, mięśnie mostkowo-obojczykowo-sutkowe, łuk żebrowy, pępek, linie pachowe.
@@ -11900,6 +11942,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     // schemat: warstwy mięśniowo-powięziowe i głębsze pogrubione KM razy (czytelność przekroju); D2 — głębokość rysowana
     function D2(d) { return d > DF ? DF + (d - DF) * KM : d; }
     var Y0 = H.y0, YT = H.y1, NY = Math.round((YT - Y0) / (UMB ? 0.2 : 0.3)), ROWS = [];
+    var DY = (YT - Y0) / NY;   // odstęp wierszy; warstwy głębsze sięgają dalej ku głowie (terr) — okno ze stopniami jak w atlasie
     for (var ri = 0; ri <= NY; ri++) ROWS.push(Y0 + (YT - Y0) * ri / NY);
     // przekrój: bryła od wiersza iCutCut (poziom cut) w górę; widok od strony stóp
     var iCutCut = NY; for (var rc = NY; rc >= 0; rc--) if (ROWS[rc] >= H.cut - 1e-6) iCutCut = rc;
@@ -11970,20 +12013,20 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       fat: { xa: function (y, st) { return skinGap(y, st); }, xb: Wd, dep: function (x0, y, st) { var b = bulge(x0, y, st), f = gF(x0, y, st); return [-b - f + T.skin, fatBot(x0, y, st) - f]; }, col: HW_COL.fat, nx: 34 },
       // powięź Scarpy (warstwa błoniasta tkanki podskórnej) — w podbrzuszu; płat skórno-tłuszczowy unosi się razem z nią
       scarpa: { xa: function (y, st) { return skinGap(y, st); }, xb: Wd, dep: function (x0, y, st) { var t0 = -bulge(x0, y, st) + T.skin, a = t0 + 0.55 * (fatBot(x0, y, st) - t0) - gF(x0, y, st); return [a, a + T.scarpa]; }, col: HW_COL.scarpa, nx: 34 },
-      eoM: { xa: function () { return 0; }, xb: eoCutX, dep: function (x0, y) { return [DF, DF + eoTh(x0, y)]; }, disp: hwA, col: HW_COL.apo, vcol: function (x0, y) { return x0 > W.eoApo(y) ? HW_COL.eo : HW_COL.apo; }, nx: 16 },
-      eoL: { xa: eoCutX, xb: function (y) { return Wd(y) * 0.995; }, dep: function (x0, y, st) { var g = gE(x0, y, st); return [DF - g, DF + eoTh(x0, y) - g]; },
+      eoM: { terr: 0.5, xa: function () { return 0; }, xb: eoCutX, dep: function (x0, y) { return [DF, DF + eoTh(x0, y)]; }, disp: hwA, col: HW_COL.apo, vcol: function (x0, y) { return x0 > W.eoApo(y) ? HW_COL.eo : HW_COL.apo; }, nx: 16 },
+      eoL: { terr: 0.5, xa: eoCutX, xb: function (y) { return Wd(y) * 0.995; }, dep: function (x0, y, st) { var g = gE(x0, y, st); return [DF - g, DF + eoTh(x0, y) - g]; },
         disp: function (y, st) { return op === 'acs' && st.eoCut > 0 ? hwAt(y) : hwA(y, st); }, col: HW_COL.eo, vcol: function (x0, y) { return x0 > W.eoApo(y) ? HW_COL.eo : HW_COL.apo; }, nx: 22 },
-      alba: { xa: function () { return 0; }, xb: function () { return RM; }, dep: function () { return [DF + 0.04, DF + 0.7]; }, disp: hwA, col: HW_COL.apo, nx: 3 },
-      rect: { xa: function () { return RM; }, xb: semi, dep: function (x0, y) { var r = WL.rect(x0, y); return [DF + r[0], DF + r[1]]; }, disp: hwA, col: HW_COL.rect, nx: 16 },
-      io: { xa: function (y) { return semi(y) + 0.04; }, xb: function (y) { return Wd(y) * 0.99; }, dep: function (x0, y) { var r = WL.io(x0, y); return [DF + r[0], DF + r[1]]; }, disp: hwA, col: HW_COL.io, nx: 22 },
-      postM: { y0: ARC, xa: function () { return 0; }, xb: tarX, dep: function (x0, y, st) { var g = gR(x0, y, st); return [DF + 0.7 + g, DF + 0.75 + g]; }, disp: hwP, col: HW_COL.apo, nx: 14 },
-      postL: { y0: ARC, xa: tarX, xb: function (y) { return semi(y) + 0.12; }, dep: function (x0, y, st) { var g = gR(x0, y, st); return [DF + 0.7 + g, DF + 0.75 + g]; }, disp: function (y, st) { return st.tarCut > 0.5 ? hwA(y, st) : hwP(y, st); }, col: HW_COL.apo, nx: 4 },
-      taM: { xa: function (y) { return Math.min(tarX(y), semi(y) - taMed(y)); }, xb: tarX, dep: function (x0, y, st) { var g = gR(x0, y, st), t0 = taTop(x0, y); return [DF + t0 + g, DF + t0 + 0.2 + g]; }, disp: hwP, col: HW_COL.ta, nx: 6 },
-      taL: { xa: tarX, xb: function (y) { return Wd(y) * 0.99; }, dep: function (x0, y, st) { var g = x0 < semi(y) ? gR(x0, y, st) : 0, t0 = taTop(x0, y); return [DF + t0 + g, DF + t0 + 0.2 + 0.04 * sm(x0 - semi(y)) + g]; },
+      alba: { terr: 0.5, xa: function () { return 0; }, xb: function () { return RM; }, dep: function () { return [DF + 0.04, DF + 0.7]; }, disp: hwA, col: HW_COL.apo, nx: 3 },
+      rect: { terr: 0.5, xa: function () { return RM; }, xb: semi, dep: function (x0, y) { var r = WL.rect(x0, y); return [DF + r[0], DF + r[1]]; }, disp: hwA, col: HW_COL.rect, nx: 16 },
+      io: { terr: 1.0, xa: function (y) { return semi(y) + 0.04; }, xb: function (y) { return Wd(y) * 0.99; }, dep: function (x0, y) { var r = WL.io(x0, y); return [DF + r[0], DF + r[1]]; }, disp: hwA, col: HW_COL.io, nx: 22 },
+      postM: { terr: 1.0, y0: ARC, xa: function () { return 0; }, xb: tarX, dep: function (x0, y, st) { var g = gR(x0, y, st); return [DF + 0.7 + g, DF + 0.75 + g]; }, disp: hwP, col: HW_COL.apo, nx: 14 },
+      postL: { terr: 1.0, y0: ARC, xa: tarX, xb: function (y) { return semi(y) + 0.12; }, dep: function (x0, y, st) { var g = gR(x0, y, st); return [DF + 0.7 + g, DF + 0.75 + g]; }, disp: function (y, st) { return st.tarCut > 0.5 ? hwA(y, st) : hwP(y, st); }, col: HW_COL.apo, nx: 4 },
+      taM: { terr: 1.0, xa: function (y) { return Math.min(tarX(y), semi(y) - taMed(y)); }, xb: tarX, dep: function (x0, y, st) { var g = gR(x0, y, st), t0 = taTop(x0, y); return [DF + t0 + g, DF + t0 + 0.2 + g]; }, disp: hwP, col: HW_COL.ta, nx: 6 },
+      taL: { terr: 1.0, xa: tarX, xb: function (y) { return Wd(y) * 0.99; }, dep: function (x0, y, st) { var g = x0 < semi(y) ? gR(x0, y, st) : 0, t0 = taTop(x0, y); return [DF + t0 + g, DF + t0 + 0.2 + 0.04 * sm(x0 - semi(y)) + g]; },
         disp: function (y, st) { return st.tarCut > 0.5 ? hwA(y, st) : hwP(y, st); }, col: HW_COL.ta, nx: 22 },
-      tf: { xa: function () { return 0; }, xb: function (y) { return Wd(y) * 0.985; }, dep: function (x0, y, st) { var b = DF + tfD(x0, y) + gR(x0, y, st) + gT(x0, y, st); return [b, b + T.tf]; }, disp: hwP, col: HW_COL.tf, nx: 26 },
-      pre: { xa: function () { return 0; }, xb: function (y) { return Wd(y) * 0.98; }, dep: function (x0, y, st) { var b = DF + tfD(x0, y) + gR(x0, y, st) + gT(x0, y, st) + T.tf, g = gPre(x0, y, st); return [b + g, b + T.pre + g]; }, disp: hwP, col: HW_COL.pre, nx: 26 },
-      per: { xa: function () { return 0; }, xb: function (y) { return Wd(y) * 0.975; }, dep: function (x0, y, st) { var b = DF + tfD(x0, y) + gR(x0, y, st) + gT(x0, y, st) + T.tf + T.pre + gPre(x0, y, st); return [b, b + T.per]; }, disp: hwP, col: HW_COL.per, nx: 26 },
+      tf: { terr: 1.5, xa: function () { return 0; }, xb: function (y) { return Wd(y) * 0.985; }, dep: function (x0, y, st) { var b = DF + tfD(x0, y) + gR(x0, y, st) + gT(x0, y, st); return [b, b + T.tf]; }, disp: hwP, col: HW_COL.tf, nx: 26 },
+      pre: { terr: 1.5, xa: function () { return 0; }, xb: function (y) { return Wd(y) * 0.98; }, dep: function (x0, y, st) { var b = DF + tfD(x0, y) + gR(x0, y, st) + gT(x0, y, st) + T.tf, g = gPre(x0, y, st); return [b + g, b + T.pre + g]; }, disp: hwP, col: HW_COL.pre, nx: 26 },
+      per: { terr: 1.5, xa: function () { return 0; }, xb: function (y) { return Wd(y) * 0.975; }, dep: function (x0, y, st) { var b = DF + tfD(x0, y) + gR(x0, y, st) + gT(x0, y, st) + T.tf + T.pre + gPre(x0, y, st); return [b, b + T.per]; }, disp: hwP, col: HW_COL.per, nx: 26 },
       // przestrzenie otwierane w czasie zabiegu (wypełnienie półprzezroczyste): zamięśniowa, przed powięzią poprzeczną (TAR), pod płatem skórnym, między mięśniami skośnymi, przedotrzewnowa
       spR: { space: 1, xa: function () { return 0; }, xb: function (y) { return semi(y) + 0.05; }, dep: function (x0, y, st) { return [DF + 0.7, DF + 0.7 + gR(x0, y, st)]; }, disp: hwA, nx: 18 },
       spT: { space: 1, xa: tarX, xb: function (y) { return Wd(y) * 0.95; }, dep: function (x0, y, st) { var a = DF + taTop(x0, y) + 0.2 + 0.04 * sm(x0 - semi(y)) + (x0 < semi(y) ? gR(x0, y, st) : 0); return [a, Math.max(a, DF + tfD(x0, y) + gR(x0, y, st) + gT(x0, y, st))]; }, disp: hwA, nx: 22 },
@@ -12002,13 +12045,13 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       var gi = []; for (var r = 0; r < nr - 1; r++) for (var j = 0; j < nx; j++) { var a = r * (nx + 1) + j, b = a + nx + 1; gi.push(a, b, a + 1, b, b + 1, a + 1); }
       var si = []; for (var r2 = 0; r2 < nr - 1; r2++) { var a2 = r2 * 2; si.push(a2, a2 + 2, a2 + 1, a2 + 2, a2 + 3, a2 + 1); }
       var ci = []; for (var j2 = 0; j2 < nx; j2++) { var a3 = j2 * 2; ci.push(a3, a3 + 2, a3 + 1, a3 + 2, a3 + 3, a3 + 1); }
-      var G = { front: geo(nv, gi, vc), back: geo(nv, gi, vc), ea: geo(nr * 2, si), eb: geo(nr * 2, si), cut: geo((nx + 1) * 2, ci, vc) };
+      var G = { front: geo(nv, gi, vc), back: geo(nv, gi, vc), ea: geo(nr * 2, si), eb: geo(nr * 2, si), cut: geo((nx + 1) * 2, ci, vc), top: geo((nx + 1) * 2, ci, vc) };   // top — brzeg okna (stopień warstwy)
       var col = L.space ? HW_COL.space : L.col, mat = matOf(col, L.space ? 0.35 : 1, vc), g = new THREE.Group();
       // ściana przekroju: kolory płaskie (bez oświetlenia), jak na rycinie przekroju
       var cmat = track(new THREE.MeshBasicMaterial({ color: vc ? '#ffffff' : col, vertexColors: vc, side: THREE.DoubleSide, transparent: true, opacity: L.space ? 0.55 : 1, depthWrite: !L.space }));
       if (L.space) { mat.depthWrite = false; g.renderOrder = 2; }
       var emat = vc ? matOf(L.col, 1, false) : mat;   // brzegi (ea, eb) bez atrybutu koloru — materiał bez kolorów wierzchołków
-      Object.keys(G).forEach(function (k) { g.add(new THREE.Mesh(G[k], k === 'cut' ? cmat : k === 'ea' || k === 'eb' ? emat : mat)); });
+      Object.keys(G).forEach(function (k) { g.add(new THREE.Mesh(G[k], k === 'cut' || k === 'top' ? cmat : k === 'ea' || k === 'eb' ? emat : mat)); });
       grp.add(g);
       var o = { key: key, s: s, L: L, i0: i0, nr: nr, nx: nx, G: G, mat: mat, cmat: cmat, emat: emat, g: g, cols: vc ? {} : null };
       bands.push(o); return o;
@@ -12016,9 +12059,9 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     var SPV = { spR: function (st) { return st.rr * (1 - st.cA); }, spT: function (st) { return st.tar * (1 - st.cA); }, spF: function (st) { return st.flap * (1 - st.close); }, spE: function (st) { return st.eo; }, spP: function (st) { return st.pre * (1 - st.mesh); } };
     var C3 = new THREE.Color();
     function bandUpdate(o, st, iCut, iTop) {
-      var L = o.L, nx = o.nx, s = o.s, P = o.G.front.attributes.position.array, Q = o.G.back.attributes.position.array, EA = o.G.ea.attributes.position.array, EB = o.G.eb.attributes.position.array, CU = o.G.cut.attributes.position.array;
-      var CF = o.cols ? o.G.front.attributes.color.array : null, CB = o.cols ? o.G.back.attributes.color.array : null, CC = o.cols ? o.G.cut.attributes.color.array : null;
-      var rCut = Math.max(0, Math.min(o.nr - 1, iCut - o.i0));
+      var L = o.L, nx = o.nx, s = o.s, P = o.G.front.attributes.position.array, Q = o.G.back.attributes.position.array, EA = o.G.ea.attributes.position.array, EB = o.G.eb.attributes.position.array, CU = o.G.cut.attributes.position.array, TO = o.G.top.attributes.position.array;
+      var CF = o.cols ? o.G.front.attributes.color.array : null, CB = o.cols ? o.G.back.attributes.color.array : null, CC = o.cols ? o.G.cut.attributes.color.array : null, CT = o.cols ? o.G.top.attributes.color.array : null;
+      var rCut = Math.max(0, Math.min(o.nr - 1, iCut - o.i0)), rTop = Math.max(rCut, Math.min(o.nr - 1, iTop - o.i0));
       for (var r = 0; r < o.nr; r++) {
         var i = o.i0 + r, y = ROWS[i], xa = L.xa(y, st), xb = Math.max(xa + 1e-4, L.xb(y, st)), dsp = L.disp ? L.disp(y, st) : 0;
         for (var j = 0; j <= nx; j++) {
@@ -12028,16 +12071,21 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
           Q[k] = q[0] - q[3] * dd[1]; Q[k + 1] = q[1] - q[4] * dd[1]; Q[k + 2] = q[2] - q[5] * dd[1];
           if (CF) { C3.set(L.vcol(x0, y)); CF[k] = CB[k] = C3.r; CF[k + 1] = CB[k + 1] = C3.g; CF[k + 2] = CB[k + 2] = C3.b; }
           if (j === 0 || j === nx) { var E = j === 0 ? EA : EB, e = r * 6, mid = j === 0 && Math.abs(X) < 0.015, Z = mid ? P : Q; E[e] = P[k]; E[e + 1] = P[k + 1]; E[e + 2] = P[k + 2]; E[e + 3] = Z[k]; E[e + 4] = Z[k + 1]; E[e + 5] = Z[k + 2]; }   // brzeg przy linii pośrodkowej bez szczeliny — bez ściany
+          if (r === rTop) { var c2 = j * 6; TO[c2] = P[k]; TO[c2 + 1] = P[k + 1]; TO[c2 + 2] = P[k + 2]; TO[c2 + 3] = Q[k]; TO[c2 + 4] = Q[k + 1]; TO[c2 + 5] = Q[k + 2]; if (CT) { CT[c2] = CT[c2 + 3] = CF[k]; CT[c2 + 1] = CT[c2 + 4] = CF[k + 1]; CT[c2 + 2] = CT[c2 + 5] = CF[k + 2]; } }
           if (r === rCut) { var c = j * 6; CU[c] = P[k]; CU[c + 1] = P[k + 1]; CU[c + 2] = P[k + 2]; CU[c + 3] = Q[k]; CU[c + 4] = Q[k + 1]; CU[c + 5] = Q[k + 2]; if (CC) { CC[c] = CC[c + 3] = CF[k]; CC[c + 1] = CC[c + 4] = CF[k + 1]; CC[c + 2] = CC[c + 5] = CF[k + 2]; } }
         }
       }
-      ['front', 'back', 'ea', 'eb', 'cut'].forEach(function (k2) { var g = o.G[k2]; g.attributes.position.needsUpdate = true; if (g.attributes.color) g.attributes.color.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); });
+      ['front', 'back', 'ea', 'eb', 'cut', 'top'].forEach(function (k2) { var g = o.G[k2]; g.attributes.position.needsUpdate = true; if (g.attributes.color) g.attributes.color.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); });
       var nRows = Math.max(0, Math.min(o.nr - 1, iTop - o.i0) - rCut);   // wiersze od przekroju w górę, do górnej granicy plastra
       o.G.front.setDrawRange(rCut * nx * 6, nRows * nx * 6); o.G.back.setDrawRange(rCut * nx * 6, nRows * nx * 6); o.G.ea.setDrawRange(rCut * 6, nRows * 6); o.G.eb.setDrawRange(rCut * 6, nRows * 6);
       o.g.visible = nRows > 0 && (!L.space || (L.space && SPV[o.key](st) > 0.01));
     }
     var KEYS = ['skin', 'fat', 'scarpa', 'eoM', 'eoL', 'alba', 'rect', 'io', 'postM', 'postL', 'taM', 'taL', 'tf', 'pre', 'per'].concat(op === 'tar' ? ['spR', 'spT'] : op === 'acs' ? ['spF', 'spE'] : ['spP']);
     [-1, 1].forEach(function (s) { KEYS.forEach(function (k) { band(k, s); }); });
+    /* tułów ze slajdu „Dostęp” (12-powloki: wallTorso) nad oknem: przekrój jest wycięty z tej samej ściany; skóra tułowia zaczyna się nad najgłębszym
+       stopniem okna i ma to samo uwypuklenie przepukliny (odświeżane, gdy worek się cofa); w kadrze TK i w widoku całej bryły — ukryty */
+    var yTorso = ROWS[Math.min(NY, iTopCut + Math.round(1.5 / DY))] + 0.25, torsoK = -1, torso = wallTorso({ clip: function (x, y) { return y < yTorso; }, off: function (x, y) { return -bulge(x, y, { k: 1 }); } });
+    grp.add(torso.grp);
     // worek przepuklinowy: kopuła między przyśrodkowymi brzegami otrzewnej (x = ±hwP) a tkanką podskórną; zawartość: pętle jelita (przepuklina w bliźnie) albo tłuszcz (pępkowa)
     var SNX = 16, sacNV = (NY + 1) * (SNX + 1), sacG = track(new THREE.BufferGeometry());
     sacG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(sacNV * 3), 3));
@@ -12126,7 +12174,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
           var y = ROWS[i], xb = meshDomain(y, st), dsp = meshKind === 'on' ? 0 : hwA(y, st);
           for (var j = 0; j <= o.nx; j++) {
             var x0 = xb * j / o.nx, X = o.s * (x0 + dsp * gLat(x0, y) * sm(x0 / 1.6)), dd = D2(meshDep(x0, y, st)), q = base(X, i), k = (i * (o.nx + 1) + j) * 3;
-            Pp[k] = q[0] - q[3] * dd; Pp[k + 1] = q[1] - q[4] * dd; Pp[k + 2] = q[2] - q[5] * dd; U[(i * (o.nx + 1) + j) * 2] = X / 0.55; U[(i * (o.nx + 1) + j) * 2 + 1] = y / 0.55;
+            Pp[k] = q[0] - q[3] * dd; Pp[k + 1] = q[1] - q[4] * dd; Pp[k + 2] = q[2] - q[5] * dd; U[(i * (o.nx + 1) + j) * 2] = X / 0.8; U[(i * (o.nx + 1) + j) * 2 + 1] = y / 0.8;   // oczka czytelne z odległości przekroju
           }
         }
         o.g.attributes.position.needsUpdate = true; o.g.attributes.uv.needsUpdate = true; o.g.computeVertexNormals(); o.g.computeBoundingSphere();
@@ -12247,9 +12295,11 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
         var key = m.toFixed(4) + (isCT ? 't' : full ? 'f' : 'c');
         if (key !== lastKey) {
           lastKey = key;
-          bands.forEach(function (o) { bandUpdate(o, st, iCut, iTop); });
-          sacUpdate(st, iCut, iTop); meshUpdate(st, iCut, iTop); nerveUpdate(st, cutY, ROWS[iTop]); vesUpdate(st, isCT, fr.wall === 'full', m);
+          bands.forEach(function (o) { bandUpdate(o, st, iCut, full ? iTop : Math.min(NY, iTop + Math.round((o.L.terr || 0) / DY))); });
+          sacUpdate(st, iCut, iTop); meshUpdate(st, iCut, iTop); nerveUpdate(st, cutY, ROWS[iTop]);
+          if (Math.abs(st.k - torsoK) > 1e-3) { torsoK = st.k; torso.refresh(function (x, y) { return -bulge(x, y, st); }); } vesUpdate(st, isCT, fr.wall === 'full', m);
         }
+        torso.grp.visible = !full && !isCT;
         var fa = st.fade;
         bands.forEach(function (o) { if (o.L.space) { var fm = 1 - 0.85 * st.mesh; o.mat.opacity = 0.35 * fm; o.cmat.opacity = 0.55 * fm; return; } var f = o.L.fade != null ? 1 - (1 - o.L.fade) * fa : 1; o.mat.opacity = o.cmat.opacity = o.emat.opacity = f; o.mat.depthWrite = o.cmat.depthWrite = o.emat.depthWrite = f > 0.99; });
         sacM.opacity = 0.9 * st.sac; sac.visible = st.sac > 0.01;
