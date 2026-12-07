@@ -19,7 +19,8 @@
     ids.forEach(function (id) { (BIB.P[id] || []).forEach(function (x) { if (!seen[x[0]] && BIB.R[x[0]]) { seen[x[0]] = 1; out.push(x); } }); });
     return out.sort(function (a, b) { return (ROLES.indexOf(a[1]) - ROLES.indexOf(b[1])) || (BIB.R[a[0]].y - BIB.R[b[0]].y); });
   }
-  function procRefIds(P, V) { return V && V.id !== P.id ? [P.id, V.id] : [P.id]; }
+  // P.refsByVariant — karta scalona z kilku (np. „Kolektomia”, id = ira): pozycje tylko wariantu, bo pod id karty są pozycje jednego z wariantów
+  function procRefIds(P, V) { return V && V.id !== P.id ? (P.refsByVariant ? [V.id] : [P.id, V.id]) : [P.id]; }
   function refLink(li, href, text) {
     var a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = text;
     li.appendChild(document.createTextNode(' ')); li.appendChild(a);

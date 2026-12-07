@@ -27,7 +27,16 @@
       st.setAttribute('aria-label', tr(isFav(i) ? 'Usuń z ulubionych' : 'Dodaj do ulubionych')); st.onclick = function () { toggleFav(i); };
       w.appendChild(st); rp.appendChild(w);
     });
-    if (P.variants.length > 1 && !P.split && L.indexOf(S.an) >= 0) { var rv = sec('Wariant'); P.variants.forEach(function (v, k) { btn(rv, tr(v.vshort), k === (S.vi || 0), function () { if (k !== (S.vi || 0)) switchVariant(k); mMenu(false); }); }); }
+    // osie wariantów (08-nawigacja-ui): sekcja na oś; menu zostaje otwarte, by wybrać też drugą oś
+    if (P.axes && !P.split && L.indexOf(S.an) >= 0) P.axes.forEach(function (ax, ai) {
+      if (!axShown(P, ai)) return;   // oś „nie dotyczy” bieżącego wariantu
+      var ra = sec(ax.name); ra.classList.add('maxis');
+      axButtons(P, ai).forEach(function (q) {
+        var b = btn(ra, tr(q.name), q.on, function () { if (!q.on && q.k >= 0) { switchVariant(q.k); renderMobileMenu(); } });
+        b.disabled = !q.ok; b.dataset.ax = ax.id; b.dataset.val = q.id; if (!q.ok) b.title = tr('Brak takiego połączenia');
+      });
+    });
+    else if (P.variants.length > 1 && !P.split && L.indexOf(S.an) >= 0) { var rv = sec('Wariant'); P.variants.forEach(function (v, k) { btn(rv, tr(v.vshort), k === (S.vi || 0), function () { if (k !== (S.vi || 0)) switchVariant(k); mMenu(false); }); }); }
     var rs = sec('Ustawienia');
     btn(rs, tr(isDark() ? 'Jasny' : 'Ciemny'), false, function () { $('btnTheme').click(); renderMobileMenu(); });
     btn(rs, tr('Samouczek'), false, function () { tourStart(); });

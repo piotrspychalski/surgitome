@@ -93,36 +93,59 @@
     };
   }
 
-  /* ---------- Poszerzona prawostronna hemikolektomia (z 2/3 poprzecznicy), zespolenie izoperystaltyczne ---------- */
+  /* ---------- Poszerzona prawostronna hemikolektomia (z 2/3 poprzecznicy): zespolenie izoperystaltyczne albo antyperystaltyczne (FEEA) ---------- */
   // tXo — przecięcie poprzecznicy dopasowane do guza (dalej w lewo przy guzie w środkowej części poprzecznicy); bez niego domyślne
+  // anti — FEEA: jelito kręte podchodzi od strony zagięcia śledzionowego i leży wzdłuż poprzecznicy w stronę jej przeciętego końca; oba końce po tej samej stronie,
+  // zamknięte jedną poprzeczną linią zszywek (jak w typowej hemikolektomii prawej FEEA, rhAnat(false))
   var RHX_T = ct([3.2, 4.4, 2.4]);
-  function rhxAnat(tXo) {
+  function rhxAnat(tXo, anti) {
     var tX = tXo || RHX_T, keep = sub(C_COL, COL_R, tX, 1, 70);
     var colPost = { path: keep.path, r: function (t) { return t < 0.02 ? 0.06 + (keep.r(t) - 0.06) * sm01(t / 0.02) : keep.r(t); } };
-    // jelito kręte przed pozostałą częścią poprzecznicy, w kierunku perystaltyki (koniec ślepy dalej niż początek okrężnicy)
+    // jelito kręte przed pozostałą częścią poprzecznicy (uniesione o 1,72 ku przodowi); izo — w kierunku perystaltyki (koniec ślepy dalej niż początek okrężnicy)
     var V3 = THREE.Vector3, up = new V3(0, 0.15, 1).normalize();
-    function along(dt, lift) { var tt = tX + dt, P = C_COL.getPointAt(tt), T = C_COL.getTangentAt(tt), n = up.clone().sub(T.clone().multiplyScalar(up.dot(T))).normalize(); return P.addScaledVector(n, lift); }
-    var ile = [[4.0, -5.2, 0.8], [3.4, -2.6, 2.2], [2.4, 0.4, 3.3], [2.0, 2.6, 3.9]].concat([-0.012, 0.004, 0.02, 0.036, 0.05].map(function (d) { return along(d, 1.72).toArray(); }));
-    var seam = [0.006, 0.024, 0.042].map(function (d) { return along(d, 1.72 * 1.33 / 2.23).addScaledVector(up, 0.95).toArray(); });
-    var g0 = along(0.024, 1.72 * 1.33 / 2.23), gT = C_COL.getTangentAt(tX + 0.024);
+    function nrm(tt) { var T = C_COL.getTangentAt(tt); return up.clone().sub(T.clone().multiplyScalar(up.dot(T))).normalize(); }
+    function along(dt, lift) { var tt = tX + dt; return C_COL.getPointAt(tt).addScaledVector(nrm(tt), lift); }
+    var MID = 1.72 * 1.33 / 2.23;   // między jelitem krętym a poprzecznicą (stosunek promieni)
+    // FEEA: dojście jelita krętego od dołu wzdłuż lewego boku; punkty dojścia „za” początkiem odcinka równoległego (licząc wzdłuż okrężnicy) — przy przecięciu
+    // poprzecznicy blisko zagięcia śledzionowego (guz w lewej części poprzecznicy) górne punkty odpadają, inaczej jelito kręte robi zygzak wokół zagięcia
+    var par = [0.062, 0.046, 0.03, 0.014, -0.002].map(function (d) { return along(d, 1.72); }), pT = C_COL.getTangentAt(tX + 0.062);
+    var ile = anti
+      ? [[4.0, -5.2, 0.8], [6.0, -2.0, 2.2], [7.6, 2.4, 3.0]].concat([[8.3, 6.0, 2.9], [7.9, 8.2, 2.4]].filter(function (q) { return new V3().fromArray(q).sub(par[0]).dot(pT) > 0.3; })).concat(par.map(function (v) { return v.toArray(); }))
+      : [[4.0, -5.2, 0.8], [3.4, -2.6, 2.2], [2.4, 0.4, 3.3], [2.0, 2.6, 3.9]].concat([-0.012, 0.004, 0.02, 0.036, 0.05].map(function (d) { return along(d, 1.72).toArray(); }));
+    var seam = (anti ? [0.008, 0.026, 0.044] : [0.006, 0.024, 0.042]).map(function (d) { return along(d, MID).addScaledVector(up, 0.95).toArray(); });
+    var gd = anti ? 0.026 : 0.024, g0 = along(gd, MID), gT = C_COL.getTangentAt(tX + gd);
     var gS = up.clone().sub(gT.clone().multiplyScalar(up.dot(gT))).normalize();
     var endI = new V3().fromArray(ile[ile.length - 1]), sut = [endI.clone().add(new V3(0.5, 0.9, -0.6)), along(0.05, 0.86).addScaledVector(up, 0.9), endI.clone().add(new V3(-0.3, -0.9, 0.5))].map(function (v) { return v.toArray(); });
+    // FEEA: poprzeczne zamknięcie wspólnego końca — od tylnej ściany poprzecznicy przez oba końce do przedniej ściany jelita krętego
+    var tdA = -0.004, taN = nrm(tX + tdA), ta = [along(tdA, -0.95), along(tdA, MID).addScaledVector(up, 0.35), along(tdA, 1.72 + 0.95)].map(function (v) { return v.toArray(); });
+    var marks = [
+      ringOn(C_COL, COL_R, tX, { name: 'Przecięcie poprzecznicy', color: COL.cut, opacity: CUT_OP_JEJ }),
+      ringOn(C_TI, flat(0.9), tI, { name: 'Przecięcie jelita krętego', color: COL.cut, opacity: CUT_OP_JEJ }),
+      { kind: 'line', name: 'Linia zszywek (stapler liniowy)', color: STAPLE, opacity: ANAST_OP, pts: seam }
+    ];
+    if (anti) marks.push({ kind: 'line', name: 'Zamknięcie poprzeczne końców (TA)', color: STAPLE, opacity: ANAST_OP, pts: ta });
+    else marks.push({ kind: 'line', name: 'Zamknięcie otworu po staplerze', color: SUT, opacity: ANAST_OP, pts: sut });
+    var VES_X = 'Naczynia podwiązane u odejścia z tętnicy krezkowej górnej (SMA): krętniczo-okrężnicza (IC), prawa okrężnicy (RC) i pień środkowej okrężnicy (MC) z obiema gałęziami; lewa część poprzecznicy ukrwiona przez łuk brzeżny z tętnicy lewej okrężnicy.';
     return {
-      cat: 'colon', id: 'rh-ext', short: 'Hemikolektomia prawa poszerzona',
-      title: 'Poszerzona prawostronna hemikolektomia: zespolenie krętniczo-poprzeczne izoperystaltyczne',
-      sub: 'Z usunięciem ok. 2/3 poprzecznicy; bok-do-boku, stapler liniowy',
+      cat: 'colon', id: anti ? 'rh-ext-anti' : 'rh-ext', short: anti ? 'Hemikolektomia prawa poszerzona (FEEA)' : 'Hemikolektomia prawa poszerzona',
+      title: 'Poszerzona prawostronna hemikolektomia: zespolenie krętniczo-poprzeczne ' + (anti ? 'antyperystaltyczne (FEEA)' : 'izoperystaltyczne'),
+      sub: anti ? 'Z usunięciem ok. 2/3 poprzecznicy; FEEA (functional end-to-end), stapler liniowy + zamknięcie poprzeczne' : 'Z usunięciem ok. 2/3 poprzecznicy; bok-do-boku, stapler liniowy',
       notes: ['Usunięte: końcowy odcinek jelita krętego, kątnica z wyrostkiem, okrężnica wstępująca, zagięcie wątrobowe i ok. 2/3 poprzecznicy (prawa i środkowa część).',
         'Typowo przy guzach zagięcia wątrobowego i prawej lub środkowej części poprzecznicy; zespolenie z pozostałą lewą częścią poprzecznicy blisko zagięcia śledzionowego.',
-        'Jelito kręte ułożone wzdłuż poprzecznicy zgodnie z kierunkiem perystaltyki; kikuty po przeciwnych stronach zespolenia.',
-        'Naczynia podwiązane u odejścia z tętnicy krezkowej górnej (SMA): krętniczo-okrężnicza (IC), prawa okrężnicy (RC) i pień środkowej okrężnicy (MC) z obiema gałęziami; lewa część poprzecznicy ukrwiona przez łuk brzeżny z tętnicy lewej okrężnicy.'],
+        anti ? 'Końce jelita krętego i poprzecznicy ułożone obok siebie w tę samą stronę, zamknięte poprzeczną linią zszywek; w kolonoskopii wejście do jelita krętego wymaga zawrócenia o 180° we wspólnym świetle.'
+          : 'Jelito kręte ułożone wzdłuż poprzecznicy zgodnie z kierunkiem perystaltyki; kikuty po przeciwnych stronach zespolenia.',
+        VES_X],
       focus: { t: [2.2, 1.8, 2.4], k: 0.78 },
       text: COL_TEXT,
       frames: {
         resect: ['Zakres resekcji', 'Końcowy odcinek jelita krętego, kątnica z wyrostkiem, okrężnica wstępująca, zagięcie wątrobowe i ok. 2/3 poprzecznicy z krezką. Naczynia podwiązane u odejścia z SMA: IC, RC i pień MC.', 'Zakres resekcji'],
         remove: ['Usunięcie preparatu', 'Preparat usunięty; pozostaje koniec jelita krętego i lewa część poprzecznicy.', 'Usunięcie'],
-        recon: ['Zespolenie izoperystaltyczne', 'Jelito kręte sprowadzone do lewej części poprzecznicy i ułożone wzdłuż niej zgodnie z perystaltyką; stapler liniowy tworzy wspólne światło, otwór po staplerze zamknięty.', 'Zespolenie'],
-        post: 'Zespolenie w lewej części poprzecznicy, blisko zagięcia śledzionowego; kikuty jelita krętego i poprzecznicy po przeciwnych stronach.',
-        endoPost: 'Fragment kolonoskopii: z krótkiej lewej części poprzecznicy bokiem do jelita krętego, bez zawracania aparatu.'
+        recon: anti ? ['Zespolenie antyperystaltyczne (FEEA)', 'Jelito kręte sprowadzone do lewej części poprzecznicy; końce ułożone obok siebie w tę samą stronę, stapler liniowy tworzy wspólne światło, końce zamknięte poprzecznie.', 'Zespolenie']
+          : ['Zespolenie izoperystaltyczne', 'Jelito kręte sprowadzone do lewej części poprzecznicy i ułożone wzdłuż niej zgodnie z perystaltyką; stapler liniowy tworzy wspólne światło, otwór po staplerze zamknięty.', 'Zespolenie'],
+        post: anti ? 'Zespolenie w lewej części poprzecznicy, blisko zagięcia śledzionowego; oba kikuty po tej samej stronie, zamknięte jedną poprzeczną linią zszywek.'
+          : 'Zespolenie w lewej części poprzecznicy, blisko zagięcia śledzionowego; kikuty jelita krętego i poprzecznicy po przeciwnych stronach.',
+        endoPost: anti ? 'Fragment kolonoskopii: z krótkiej lewej części poprzecznicy do wspólnego światła, zawrócenie o 180° do jelita krętego.'
+          : 'Fragment kolonoskopii: z krótkiej lewej części poprzecznicy bokiem do jelita krętego, bez zawracania aparatu.'
       },
       endoTitles: ['Kolonoskopia: anatomia prawidłowa', 'Kolonoskopia po operacji'],
       objects: [
@@ -132,21 +155,19 @@
         appObj({ colors: [[0, COLC.app], [0.7, COL.spec]], opacity: SPEC_OP, offset: RH_OFF }),
         colObj('colon', tX, 1, { name: 'Okrężnica', post: colPost, morph: [2, 2.9] })
       ],
-      marks: [
-        ringOn(C_COL, COL_R, tX, { name: 'Przecięcie poprzecznicy', color: COL.cut, opacity: CUT_OP_JEJ }),
-        ringOn(C_TI, flat(0.9), tI, { name: 'Przecięcie jelita krętego', color: COL.cut, opacity: CUT_OP_JEJ }),
-        { kind: 'line', name: 'Linia zszywek (stapler liniowy)', color: STAPLE, opacity: ANAST_OP, pts: seam },
-        { kind: 'line', name: 'Zamknięcie otworu po staplerze', color: SUT, opacity: ANAST_OP, pts: sut }
-      ],
-      sideGia: { at: g0.toArray(), j: gT.clone().negate().toArray(), s: gS.toArray() },
-      sideSut: { pts: sut, n: up.toArray() },
+      marks: marks,
+      sideGia: { at: g0.toArray(), j: (anti ? gT.clone() : gT.clone().negate()).toArray(), s: gS.toArray(), ta: anti ? { at: along(tdA, MID).toArray(), j: taN.toArray(), s: C_COL.getTangentAt(tX + tdA).toArray() } : null },
+      sideSut: anti ? null : { pts: sut, n: up.toArray() },
       endTarget: { pre: ICV },
       endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia' },
-      routePost: [{ obj: 'colon', from: [7.2, 7.4, -0.4], to: along(0.012, 0).toArray(), note: 'Lewa część poprzecznicy w stronę zespolenia' },
-        { obj: 'ti', from: along(0.02, 1.72).toArray(), to: [2.4, 0.4, 3.3], note: 'Bokiem do jelita krętego — bez zawracania' }]
+      routePost: anti
+        ? [{ obj: 'colon', from: [7.2, 7.4, -0.4], to: along(0.024, 0).toArray(), note: 'Lewa część poprzecznicy do wspólnego światła' },   // przejście w środku linii zszywek, z dala od zwężonych końców
+          { obj: 'ti', from: along(0.024, 1.72).toArray(), to: [6.0, -2.0, 2.2], note: 'Zawrócenie o 180° do jelita krętego' }]
+        : [{ obj: 'colon', from: [7.2, 7.4, -0.4], to: along(0.012, 0).toArray(), note: 'Lewa część poprzecznicy w stronę zespolenia' },
+          { obj: 'ti', from: along(0.02, 1.72).toArray(), to: [2.4, 0.4, 3.3], note: 'Bokiem do jelita krętego — bez zawracania' }]
     };
   }
-  var RHX = rhxAnat();
+  var RHX = rhxAnat(), RHXA = rhxAnat(null, true);
 
   /* ---------- Grupy węzłów chłonnych (przełącznik „Grupy węzłów chłonnych” w panelu): kod stacji, nazwa, podpis przy węźle najbliższym środkowi grupy ----------
      Jelito grube — numeracja JSCCR (Japanese Classification of Colorectal, Appendiceal, and Anal Carcinoma, 3. wyd. ang., J Anus Rectum Colon 2019):

@@ -401,12 +401,13 @@
       "umb": [
         ["henriksen2020", "guideline", "Wytyczne EHS/AHS: siatka zalecana (mniej nawrotów), otwarta płaska siatka przedotrzewnowa; szew pierwotny przy ubytku < 1 cm"],
         ["kaufmann2018", "outcomes", "Badanie randomizowane (ubytek 1–4 cm): siatka przedotrzewnowa — mniej nawrotów niż szew pierwotny"]],
-      "tcei": [
+      "stc": [
         ["spinelli2022", "guideline", "ECCO 2022: kolektomia subtotalna z ileostomią końcową w ciężkim rzucie WZJG; proktokolektomia z ileostomią albo ze zbiornikiem J"],
         ["brooke1952", "original", "Ileostomia wywinięta (Brooke) — koniec jelita krętego ponad skórę"]
       ],
       "pce": [
-        ["spinelli2022", "guideline", "Proktokolektomia z ileostomią końcową jako opcja, gdy zbiornik J nie jest wskazany; preparowanie odbytnicy w chorobie zapalnej"]
+        ["spinelli2022", "guideline", "Proktokolektomia z ileostomią końcową jako opcja, gdy zbiornik J nie jest wskazany; preparowanie odbytnicy w chorobie zapalnej"],
+        ["brooke1952", "original", "Ileostomia wywinięta (Brooke) — koniec jelita krętego ponad skórę"]
       ],
       "hrev": [
         ["chavrier2022", "outcomes", "Metaanaliza: laparoskopowe odtworzenie ciągłości po Hartmannie — mniej powikłań i krótszy pobyt niż po laparotomii"],
@@ -522,6 +523,10 @@
       "rh-ext": [
         ["milone2019", "outcomes", "Rak poprzecznicy: resekcja segmentarna vs poszerzona — porównywalne wyniki onkologiczne"],
         ["morarasu2021", "outcomes", "Rak poprzecznicy: poszerzona daje więcej węzłów, przeżycie i nawroty podobne"]],
+      "rh-ext-anti": [
+        ["milone2019", "outcomes", "Rak poprzecznicy: resekcja segmentarna vs poszerzona — porównywalne wyniki onkologiczne"],
+        ["morarasu2021", "outcomes", "Rak poprzecznicy: poszerzona daje więcej węzłów, przeżycie i nawroty podobne"],
+        ["steichen1968", "original", "Opis oryginalny FEEA (functional end-to-end anastomosis) staplerem liniowym"]],
       "lh": [
         ["morrell2021", "technique", "Slajd „Dostęp”: da Vinci Xi w zabiegach lewostronnych — porty w linii od rzutu prawej głowy kości udowej do lewej linii środkowo-obojczykowej na łuku żebrowym, kamera na linii pośrodkowej (wytyczne producenta)"],
         ["lee2020", "technique", "Slajd „Dostęp”: rozmieszczenie portów w robotycznej chirurgii jelita grubego (da Vinci S, Si, Xi)"],
