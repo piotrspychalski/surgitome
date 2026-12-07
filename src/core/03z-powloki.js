@@ -203,6 +203,9 @@
   ACCESS['rh-ext'] = Object.assign({}, ACCESS.rh, {
     open: openSet({ short: 'laparotomia pośrodkowa', text: 'Laparotomia pośrodkowa (pępek omijany łukiem) — dostęp do prawej połowy okrężnicy, poprzecznicy i zagięcia śledzionowego; zespolenie krętniczo-okrężnicze izoperystaltyczne przy zagięciu śledzionowym.',
       cuts: [midCut(4.2, -9.6, 'Laparotomia pośrodkowa', 'nad i pod pępkiem')] }) });
+  // poszerzona z zespoleniem FEEA (zwykle zewnątrzbrzusznym): jak rh-ext, inny opis dostępu otwartego
+  ACCESS['rh-ext-anti'] = Object.assign({}, ACCESS['rh-ext'], {
+    open: Object.assign({}, ACCESS['rh-ext'].open, { text: 'Laparotomia pośrodkowa (pępek omijany łukiem) — dostęp do prawej połowy okrężnicy, poprzecznicy i zagięcia śledzionowego; zespolenie krętniczo-okrężnicze antyperystaltyczne (FEEA) z lewą częścią poprzecznicy, końce zamknięte poprzecznie staplerem.' }) });
   // robot — układ lustrzany do prawostronnej kolektomii (linia od prawej linii środkowo-obojczykowej na łuku żebrowym do spojenia łonowego): zagięcie śledzionowe
   // i hemikolektomia lewa (okrężnica zstępująca: skośna linia portów od prawego podżebrza ku linii pośrodkowej w podbrzuszu pozwala mobilizować zarówno zagięcie
   // śledzionowe, jak i połączenie zstępniczo-esicze — Kumamoto i wsp., Asian J Endosc Surg 2026); esica i odbytnica — linia Intuitive ku prawej głowie kości udowej (robL)
@@ -273,7 +276,7 @@
         text: name + ': układ z hemikolektomii prawej (2 × 12 mm przez lewy mięsień prosty, 5 mm w linii cięcia Pfannenstiela, 5 mm pod wyrostkiem mieczykowatym), uzupełniony trokarem 12 mm w miejscu oznaczonym na ileostomię (prawy mięsień prosty). ' + lapEnd,
         first: 0, insuf: [-0.76, -0.62], ports: lapPorts(1).concat([{ at: ILEO_SITE, mm: 12, name: '12 mm — narzędzie, stapler', sub: 'w miejscu oznaczonym na ileostomię' }]) } };
   }
-  ACCESS.tcei = endiSets('Laparotomia pośrodkowa od wyrostka mieczykowatego do spojenia łonowego (pępek omijany łukiem) — dostęp do całej okrężnicy; kikut odbytnicy zamknięty staplerem, ileostomia końcowa w miejscu oznaczonym przed operacją.',
+  ACCESS.stc = endiSets('Laparotomia pośrodkowa od wyrostka mieczykowatego do spojenia łonowego (pępek omijany łukiem) — dostęp do całej okrężnicy; kikut odbytnicy zamknięty staplerem, ileostomia końcowa w miejscu oznaczonym przed operacją.',
     'Preparat wydobyty przez poszerzony otwór trokaru w miejscu ileostomii; przez ten otwór wyprowadza się następnie ileostomię końcową.', 'Kolektomia subtotalna');
   ACCESS.pce = endiSets('Laparotomia pośrodkowa od wyrostka mieczykowatego do spojenia łonowego (pępek omijany łukiem) i, w drugim etapie, cięcie kroczowe wokół odbytu; preparat usuwany przez krocze, ileostomia końcowa w miejscu oznaczonym przed operacją.',
     'Preparat usuwany przez krocze (etap kroczowy); ileostomia końcowa przez otwór trokaru w miejscu oznaczonym przed operacją.', 'Proktokolektomia');

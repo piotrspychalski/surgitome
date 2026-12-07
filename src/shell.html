@@ -100,6 +100,17 @@ button,select,input{ font:inherit; color:inherit; }
 .vbtn{ border:1px solid var(--line); background:var(--surface); color:var(--text); padding:6px 12px; border-radius:999px; cursor:pointer; font-size:13.5px; font-weight:700; }
 .vbtn:hover{ background:var(--surface-2); }
 .vbtn[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+/* osie wariantów (np. Zakres × Zespolenie): na oś jedna grupa połączonych przycisków z małą etykietą; gdy się nie mieszczą — kolejny rząd.
+   Wartość bez wariantu przy wybranych osiach wcześniejszych — wyszarzona, przerywana ramka, niedostępna */
+#variants.axes{ flex-wrap:wrap; overflow:visible; column-gap:18px; row-gap:6px; -webkit-mask-image:none; mask-image:none; }
+.vaxis{ display:inline-flex; align-items:center; flex:none; }
+.vaxis .vlabel{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; margin-right:8px; }
+.vaxis .vbtn{ border-radius:0; margin-left:-1px; }
+.vaxis .vlabel + .vbtn{ margin-left:0; border-radius:999px 0 0 999px; }
+.vaxis .vbtn:last-child{ border-radius:0 999px 999px 0; }
+.vaxis .vbtn[aria-pressed="true"]{ position:relative; z-index:1; }
+.vbtn:disabled, .mchip:disabled{ color:var(--muted); background:transparent; border-style:dashed; opacity:.6; cursor:not-allowed; }
+.vbtn:disabled:hover{ background:transparent; }
 #tabs{ display:flex; flex-wrap:nowrap; gap:3px; min-width:0; flex:1 1 auto; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; overscroll-behavior-x:contain;
   -webkit-mask-image:linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); mask-image:linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); }
 #tabs::-webkit-scrollbar{ display:none; }
