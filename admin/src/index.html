@@ -117,6 +117,13 @@
       </div>
       <p class="note" id="studyStan">Nie wczytano plików.</p>
     </article>
+    <article class="card panel" id="eksport" hidden>
+      <header><h2>Eksport do statystyki</h2></header>
+      <p class="muted small">Wszyscy uczestnicy z wczytanych odpowiedzi (z każdego kodu ostatnie zgłoszenie), bez kodów z „Pomiń kody” i kodów spoza listy zaproszeń. Kolumna <code>w_grupie_cvi</code> (1/0) zaznacza grupę CVI ustawioną wyżej. Arkusz / plik „opis” objaśnia kolumny i ustawienia. Plik powstaje w tej przeglądarce — nic nie jest wysyłane.</p>
+      <div class="eks" id="eksTabele"></div>
+      <div class="eksbtn"><button type="button" class="btn" id="eksXlsx">Pobierz Excel (.xlsx)</button><button type="button" class="btn ghost" id="eksCsv">Pobierz CSV (ZIP)</button></div>
+      <p class="note" id="eksStan">Excel: jeden plik, każda tabela w osobnym arkuszu. CSV: osobne pliki dla R, SPSS, Statistiki, Pythona (UTF-8, przecinek, kropka dziesiętna).</p>
+    </article>
     <div id="studyWyniki"></div>
   </section>
 </div>
@@ -124,6 +131,7 @@
 <script src="szyfr.js"></script>
 <script src="gc.js"></script>
 <script src="study.js"></script>
+<script src="eksport.js"></script>
 <script src="panel.js"></script>
 </body>
 </html>
