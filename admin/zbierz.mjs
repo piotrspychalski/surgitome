@@ -7,7 +7,8 @@
 // Zmienne środowiskowe (na GitHubie: Settings → Secrets and variables → Actions; wpisuje je autor):
 //   GOATCOUNTER_TOKEN — klucz API GoatCountera z uprawnieniem „Read statistics”,
 //   PANEL_HASLO       — hasło panelu (co najmniej 12 znaków),
-//   GC_SITE (surgitome), GC_START (2026-09-27) — opcjonalnie.
+//   GC_SITE (surgitome), GC_START (2026-09-27) — opcjonalnie,
+//   ANKIETY_DIR, ANKIETY_STAN — folder z odpowiedziami ankiety STUDY i data ich ostatniego zapisu (opcjonalnie; patrz ankiety()).
 // --out <folder>: dokąd złożyć stronę (domyślnie admin/dist); --przyklad: dane WYMYŚLONE (bez GoatCountera), do sprawdzania
 // wyglądu — strona pokazuje wtedy wyraźny baner.
 //
@@ -15,7 +16,8 @@
 // tylko wtedy, gdy ma wyłącznie prawo „Read statistics” (sprawdzane przez GET /me). Klucz z szerszymi prawami — panel bez odświeżania.
 //
 // UWAGA: dziennik automatycznej publikacji w publicznym repozytorium jest publiczny — skrypt nie wypisuje żadnych liczb ani danych.
-import { mkdirSync, copyFileSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdirSync, copyFileSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -59,7 +61,7 @@ function przyklad() {
     war.forEach(([v, kr], k) => { zdarzenia[`zabieg/${id}/${v}`] = seria(w / (k + 1)); tytuly[`zabieg/${id}/${v}`] = nazwa + ' — ' + kr; });
   }
   zdarzenia['study/zabieg/dg/b1'] = seria(0.05); tytuly['study/zabieg/dg/b1'] = 'Resekcja dystalna żołądka — B-I';
-  const L = (nazwy) => nazwy.map((name, i) => ({ name, count: Math.round(400 / (i + 1) * (0.7 + 0.6 * los())) }));
+  const L = (nazwy) => nazwy.map((name, i) => ({ name, id: '', count: Math.round(400 / (i + 1) * (0.7 + 0.6 * los())) }));
   const lista = () => ({ toprefs: L(['(bezpośrednio)', 'Google', 'piotrspychalski.pl', 'facebook.com', 'qr']), campaigns: L(['qr', 'wle']),
     sizes: L(['Phones', 'Computer monitors', 'Tablets']), locations: L(['Polska', 'Niemcy', 'Wielka Brytania', 'Stany Zjednoczone']),
     browsers: L(['Chrome', 'Safari', 'Firefox', 'Edge']), systems: L(['iOS', 'Android', 'Windows', 'macOS']) });
@@ -75,6 +77,23 @@ async function kodyStudy() {
     const m = t.match(/STUDY_CODES = (\{[\s\S]*?\});/);
     return m ? JSON.parse(m[1]) : null;
   } catch (e) { return null; }
+}
+
+/* Odpowiedzi z ankiety STUDY zebrane przez automat z Gmaila (zadanie „SURGITOME — ankiety STUDY do panelu”, decyzja autora 2026-12-07).
+   Leżą w PRYWATNYM repozytorium surgitome-ankiety; publikacja pobiera je kluczem tylko do odczytu (sekret ANKIETY_KLUCZ) do ANKIETY_DIR.
+   Do panelu trafia wyłącznie JSON ankiety (pole data z e-maila: kod, rola, oceny, SUS, komentarze) — bez adresów IP i e-maili —
+   i tylko w zaszyfrowanych danych. Brak folderu → null (panel bez ankiet z automatu); --przyklad bez folderu → dane wymyślone z tests/dane. */
+function ankiety() {
+  const dir = process.env.ANKIETY_DIR || (PRZYKLAD ? join(TU, 'tests', 'dane') : '');
+  if (!dir) return null;
+  try {
+    const lista = [];
+    for (const f of readdirSync(dir).filter((x) => /\.json$/i.test(x)).sort()) {
+      const j = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+      for (const p of Array.isArray(j) ? j : [j]) if (p && typeof p === 'object' && p.study === 'SURGITOME-STUDY') lista.push(p);
+    }
+    return { lista, zebrano: process.env.ANKIETY_STAN || null, przyklad: !process.env.ANKIETY_DIR };
+  } catch (e) { return { lista: [], zebrano: null, blad: String(e.message || e).slice(0, 120) }; }
 }
 
 /* puste dane (gdy GoatCounter zawiedzie): panel i tak się publikuje — z komunikatem i działającym „Odśwież dane” — zamiast zniknąć (404) */
@@ -101,12 +120,21 @@ else {
   } catch (e) { uwaga = ' UWAGA: nie udało się sprawdzić uprawnień klucza (' + String(e.message || e).slice(0, 120) + ') — bez odświeżania na żywo.'; }
 }
 const dane = Object.assign({ format: 'surgitome-admin', wersja: 1, site: SITE, start: START, utworzono: new Date().toISOString(), przyklad: PRZYKLAD }, gc,
-  { odswiezanie, bladPublikacji, study: { kody: await kodyStudy() } });
+  { odswiezanie, bladPublikacji, study: { kody: await kodyStudy(), odpowiedzi: ankiety() } });
+console.log('Ankiety STUDY z automatu: ' + (!dane.study.odpowiedzi ? 'brak (bez ANKIETY_DIR)' : dane.study.odpowiedzi.blad ? 'BŁĄD odczytu — panel bez nich' : 'dołączone do zaszyfrowanych danych') + '.');
 const klucz = await Szyfr.klucz(HASLO);
 const paczka = await Szyfr.zaszyfruj(dane, klucz);
 
 mkdirSync(OUT, { recursive: true });
 for (const f of PLIKI) copyFileSync(join(TU, 'src', f), join(OUT, f));
+// wersje plików w adresach (gc.js?v=…): GitHub Pages pozwala przeglądarce trzymać pliki 10 minut, więc bez tego nowe dane
+// mogły się wczytać ze starym kodem (7.12.2026: stary gc.js i „Failed to fetch” mimo nowej publikacji)
+let html = readFileSync(join(TU, 'src', 'index.html'), 'utf8');
+for (const f of PLIKI.filter((x) => x !== 'index.html')) {
+  const v = createHash('sha256').update(readFileSync(join(TU, 'src', f))).digest('hex').slice(0, 10);
+  html = html.split(`"${f}"`).join(`"${f}?v=${v}"`);
+}
+writeFileSync(join(OUT, 'index.html'), html);
 writeFileSync(join(OUT, 'dane.enc.json'), JSON.stringify(paczka));
 console.log(`OK: panel w ${relative(process.cwd(), OUT) || '.'}, dane zaszyfrowane${PRZYKLAD ? ' (PRZYKŁADOWE)' : ''}; zapytań do GoatCountera: ${zapytan}; ` +
   `kody STUDY: ${dane.study.kody ? "są" : "brak"}; odświeżanie na żywo: ${odswiezanie ? "tak" : "nie"}${bladPublikacji ? "; DANE: BRAK (błąd GoatCountera)" : ""}.${uwaga}`);
