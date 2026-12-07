@@ -22,16 +22,25 @@ const has=(w,re)=>lblOn(w).some(e=>re.test(e.textContent));
 (async()=>{
   let w=boot(); await sleep(300); const A=w.ANAT, B=A.BODY, S=w.__sgTest.state(), $=id=>w.document.getElementById(id), CM=1/1.64;
   // 1. dostęp we wszystkich zabiegach kategorii, zestawy wg decyzji autora
-  const WANT={ chole:['open','lap'], whip:['open','rob'], pppd:['open','rob'], drain:['open'], hj:['open'], cdd:['open'], dp:['open','lap','rob'] };
-  const hpb=A.PROCS.filter(p=>p.cat==='hpb'); ok(hpb.length===7,'kategoria: '+hpb.map(p=>p.id));
+  const WANT={ chole:['open','lap'], whip:['open','rob'], drain:['open'], hj:['open'], dp:['open','lap','rob'] };
+  const hpb=A.PROCS.filter(p=>p.cat==='hpb'); ok(hpb.length===5,'kategoria (5 kart, osie wariantów 2026-12-07): '+hpb.map(p=>p.id));
   hpb.forEach(p=>{ ok(WANT[p.id],'zabieg bez oczekiwanego dostępu: '+p.id); if(!WANT[p.id]) return;
-    p.variants.forEach(v=>ok(v.access===p.id,v.id+': brak dostępu ('+v.access+')'));
+    p.variants.forEach(v=>ok(v.access===p.id||(v.access===v.id&&A.ACCESS[v.id]),v.id+': brak dostępu ('+v.access+')'));
     const X=A.ACCESS[p.id], kinds=['open','lap','rob'].filter(k=>X&&X[k]); ok(kinds.join()===WANT[p.id].join(),p.id+': dostępy '+kinds);
     kinds.forEach(k=>{ const D=X[k]; ok(D.title&&D.text&&D.short,p.id+'/'+k+': brak tytułu, opisu lub podpisu');
       (D.ports||[]).forEach((P,i)=>{ ok(Math.abs(P.at[0])<B.W(P.at[1])*0.9&&P.at[1]<B.LM.xiph[1]&&P.at[1]>B.LM.pubis[1]+1,p.id+'/'+k+': port '+i+' poza powłokami');
         (D.ports||[]).forEach((Q,j)=>{ if(j>i) ok(Math.hypot(P.at[0]-Q.at[0],P.at[1]-Q.at[1])>6*CM,p.id+'/'+k+': porty '+i+' i '+j+' bliżej niż 6 cm'); }); });
       if(D.line){ const [a,b]=D.line; D.ports.filter(P=>!P.assist).forEach((P,i)=>{ const cr=((b[0]-a[0])*(P.at[1]-a[1])-(b[1]-a[1])*(P.at[0]-a[0]))/Math.hypot(b[0]-a[0],b[1]-a[1]); ok(Math.abs(cr)<0.15,p.id+': port robota '+i+' poza linią'); }); }
     }); });
+  // 1b. karty z osiami (decyzja autora 2026-12-07): Pankreatoduodenektomia — Zakres × Zespolenie trzustkowe (4 połączenia), Zespolenie żółciowo-jelitowe — HJ / CDD;
+  // identyfikatory wariantów bez zmian, dawne karty w ANAT.ALIAS, mezopankreas wg wariantu (RGA zachowana w PPPD — ui_47)
+  const pd=A.PROCS.find(p=>p.id==='whip'), bil=A.PROCS.find(p=>p.id==='hj');
+  ok(pd&&pd.axes&&pd.axes.map(a=>a.id).join()==='zakres,zesp'&&pd.variants.map(v=>v.id).join()==='whip-pj,whip-pg,pppd-pj,pppd-pg','pankreatoduodenektomia: osie lub warianty');
+  ok(pd&&new Set(pd.variants.map(v=>v.ax.zakres+'/'+v.ax.zesp)).size===4,'pankreatoduodenektomia: nie wszystkie połączenia osi');
+  ok(bil&&bil.axes&&bil.axes.length===1&&bil.variants.map(v=>v.id+':'+v.ax.zesp).join()==='hj:hj,cdd:cdd','zespolenie żółciowo-jelitowe: oś lub warianty');
+  ok(JSON.stringify(A.ALIAS.pppd)==='["whip","pppd-pj"]'&&JSON.stringify(A.ALIAS.cdd)==='["hj","cdd"]','ALIAS dawnych kart pppd i cdd');
+  ok(!A.PROCS.some(p=>p.id==='pppd'||p.id==='cdd'),'dawne karty pppd lub cdd nadal na liście');
+  ok(pd.refsByVariant&&bil.refsByVariant,'karty scalone bez piśmiennictwa wariantu');
   // 2. cięcia podżebrowe: 1,5–4 cm poniżej łuku żebrowego (y łuku przy tym samym x), strona wg zabiegu
   const costal=x=>{ const L=x<0?B.LM.costalR:B.LM.costalL; for(let i=1;i<L.length;i++){ const a=L[i-1],b=L[i]; if((x-a[0])*(x-b[0])<=0){ const u=(x-a[0])/(b[0]-a[0]); return a[1]+(b[1]-a[1])*u; } } return null; };
   const segD=(p,a,b)=>{ const ax=b[0]-a[0], ay=b[1]-a[1], t=Math.max(0,Math.min(1,((p[0]-a[0])*ax+(p[1]-a[1])*ay)/(ax*ax+ay*ay))); return Math.hypot(p[0]-a[0]-ax*t,p[1]-a[1]-ay*t); };
@@ -52,6 +61,8 @@ const has=(w,re)=>lblOn(w).some(e=>re.test(e.textContent));
     ok(F[0].k==='access',id+': pierwszy kadr '+F[0].k);
     const shown=[...w.document.querySelectorAll('#acc .accopt')].filter(b=>!b.hidden).map(b=>b.dataset.acc).filter(k=>['open','lap','rob'].includes(k));
     ok(shown.join()===WANT[id].join(),id+': przyciski w oknie '+shown); }
+  { const an=A.PROCS.findIndex(p=>p.id==='hj'); w.__sgTest.open(an,1,0); await sleep(20); ok(w.__sgTest.frames()[0].k==='access'&&A.PROCS[an].variants[1].access==='cdd','CDD: slajd „Dostęp” z własnym kluczem');
+    const shown=[...w.document.querySelectorAll('#acc .accopt')].filter(b=>!b.hidden).map(b=>b.dataset.acc); ok(shown.join()==='open','CDD: przyciski '+shown); }
   // 5. cholecystektomia — model
   const anC=A.PROCS.findIndex(p=>p.id==='chole'), FC=w.__sgTest.open(anC,0,0)&&w.__sgTest.frames(), fi=k=>FC.findIndex(f=>f.k===k);
   ok(['access','normal','expo','dis','cvs','clip','remove','post'].every(k=>fi(k)>=0),'chole: kadry '+FC.map(f=>f.k));

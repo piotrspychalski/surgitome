@@ -24,10 +24,10 @@ function ok(c,m){ if(!c) fails.push(m); }
     ok(d.vessels.filter(x=>/^sg\d/.test(x.id)).every(x=>!x.removed&&x.tie==null),v.id+': krótkie tętnice żołądkowe powinny zostać (ukrwienie kikuta)'); ok(d.sheets.length===2&&d.sheets.every(s=>s.removed),v.id+': sieci'); });
   // trzustka: ISGPS
   const PD=sort(['5','6','8a','12b1','12b2','12c','13a','13b','14a','14b','17a','17b']);
-  ['whip','pppd'].forEach(id=>proc(id).variants.forEach(v=>{ const d=mesoOf(v); ok(rem(d)===PD,v.id+': zły zakres ISGPS: '+rem(d));
+  proc('whip').variants.forEach(v=>{ const id=v.id.split('-')[0], d=mesoOf(v); ok(rem(d)===PD,v.id+': zły zakres ISGPS: '+rem(d));   // karta „Pankreatoduodenektomia”: warianty whip-… i pppd-…
     ok(d.vessels.find(x=>x.id==='gda').tie!=null&&d.vessels.find(x=>x.id==='ipda').tie!=null&&d.vessels.find(x=>x.id==='sma'&&!x.removed)&&d.vessels.find(x=>x.id==='pv'&&!x.removed),v.id+': GDA/IPDA podwiązane, SMA i PV zachowane');
     ok(d.sheets.length===1&&d.sheets[0].removed&&d.name==='Mezopankreas',v.id+': brak mezopankreasu');
-    const rga=d.vessels.find(x=>x.id==='rga'); ok(id==='pppd'?rga.tie==null&&!rga.removed:rga.tie!=null,v.id+': RGA (PPPD zachowana, Whipple podwiązana)'); }));
+    const rga=d.vessels.find(x=>x.id==='rga'); ok(id==='pppd'?rga.tie==null&&!rga.removed:rga.tie!=null,v.id+': RGA (PPPD zachowana, Whipple podwiązana)'); });
   const dp=mesoOf(proc('dp').variants[0]); ok(rem(dp)===sort(['10','11p','11d','18'])&&dp.vessels.find(x=>x.id==='spa').tie!=null&&dp.vessels.find(x=>x.id==='sv').tie!=null,'DP: zakres 10, 11, 18 i podwiązania naczyń śledzionowych: '+rem(dp));
   // przełyk: AJCC 8, łuk RGEA za rurą
   const eso=proc('esoph'), E=id=>mesoOf(eso.variants.find(v=>v.id===id));
@@ -38,7 +38,7 @@ function ok(c,m){ if(!c) fails.push(m); }
   ok(/1L/.test(rem(E('eso-aki')))&&!/1L/.test(rem(E('eso-mck'))),'Akiyama: węzły szyjne');
   ok(!/\b7\b/.test(rem(E('eso-the')))&&/8Lo/.test(rem(E('eso-the'))),'przezrozworowa: bez podostrogowych, z 8Lo');
   // śledziona jako narząd odniesienia (stacje 4sa, 10, 11d): zachowana w gastrektomiach, Whipple/PPPD i esofagektomiach z rurą; naczynia poza jej miąższem
-  ['tg','dg','whip','pppd'].forEach(id=>proc(id).variants.forEach(v=>ok(v.objects.some(o=>o.id==='spleen'&&o.organ&&!o.offset)&&v.ctMap.spleen==='organ',v.id+': brak śledziony')));
+  ['tg','dg','whip'].forEach(id=>proc(id).variants.forEach(v=>ok(v.objects.some(o=>o.id==='spleen'&&o.organ&&!o.offset)&&v.ctMap.spleen==='organ',v.id+': brak śledziony')));
   ok(eso.variants.filter(v=>v.id!=='eso-col').every(v=>v.objects.some(o=>o.id==='spleen')),'esofagektomia: brak śledziony');
   { const T3=w.THREE, sc=A.curveOf([[6.9,0.6,-3.4],[7.9,2.2,-3.0],[8.3,3.9,-2.2]]), R=t=>t<0.2?0.3+t/0.2:t<0.6?1.3+(t-0.2)/0.4*0.2:1.5-(t-0.6)/0.4*1.2;
     const inside=p=>{ const v=new T3.Vector3(...p); for(let i=0;i<=60;i++){ const t=i/60; if(sc.getPointAt(t).distanceTo(v)<R(t)-0.3) return true; } return false; };
@@ -50,7 +50,7 @@ function ok(c,m){ if(!c) fails.push(m); }
   const visit=async(cat,tab,nv)=>{ [...$('cats').children].find(b=>b.textContent===cat).click(); await sleep(300); [...$('tabs').children].find(b=>b.textContent.startsWith(tab)).click(); await sleep(400);
     const vb=[...$('variants').querySelectorAll('.vbtn')]; for(let i=0;i<Math.max(1,Math.min(nv,vb.length));i++){ if(vb[i]){ vb[i].click(); await sleep(300); } ok(!$('togMeso').hidden&&!$('togNodes').hidden,tab+' '+i+': brak przełączników'); for(const s of [...$('strip').querySelectorAll('.step')].slice(0,5)){ s.click(); await sleep(100); } } };
   await visit('Żołądek','Gastrektomia całkowita',1); await visit('Żołądek','Resekcja dystalna',4);
-  await visit('Trzustka i drogi żółciowe','Whipple',2); await visit('Trzustka i drogi żółciowe','Traverso',2); await visit('Trzustka i drogi żółciowe','Pankreatektomia dystalna',1);
+  await visit('Trzustka i drogi żółciowe','Pankreatoduodenektomia',4); await visit('Trzustka i drogi żółciowe','Pankreatektomia dystalna',1);
   await visit('Przełyk','Esofagektomia',6);
   const vb6=[...$('variants').querySelectorAll('.vbtn')]; vb6[vb6.length-1].click(); await sleep(400); ok($('togMeso').hidden&&$('togNodes').hidden,'interpozycja okrężnicy: przełączniki widoczne: '+vb6.map(b=>b.textContent).join('/')+' meso:'+$('togMeso').hidden+' nodes:'+$('togNodes').hidden);
   [...$('cats').children].find(b=>b.textContent==='Bariatria').click(); await sleep(300); ok($('togMeso').hidden,'bariatria: przełącznik krezki widoczny');
