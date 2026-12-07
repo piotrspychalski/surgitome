@@ -120,6 +120,11 @@ td.txt, th.txt { white-space: normal; text-align: left; }
 .opts { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin: 12px 0; }
 .opts > div { display: flex; flex-direction: column; gap: 4px; }
 .opts select, .opts input[type=text] { padding: 7px 10px; border: 1px solid var(--axis); border-radius: 8px; background: var(--page); min-width: 180px; }
+.eks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 16px; margin: 12px 0; }
+.eks label { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: start; font-weight: 600; cursor: pointer; }
+.eks input { margin-top: 3px; }
+.eks small { grid-column: 2; font-weight: 400; color: var(--ink2); font-size: 13px; }
+.eksbtn { display: flex; flex-wrap: wrap; gap: 8px; }
 .flag { color: var(--crit); font-weight: 600; }
 .ok { color: var(--muted); }
 .note { font-size: 13px; color: var(--ink2); margin: 6px 0 0; }
