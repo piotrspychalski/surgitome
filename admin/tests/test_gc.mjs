@@ -24,7 +24,7 @@ globalThis.fetch = async (u, o) => {
     { path_id: 2, path: 'zabieg/dg/b1', title: 'Resekcja dystalna — B-I', event: true, count: 2, stats: [{ day: dzis, daily: 2 }] },
     { path_id: 3, path: 'rola-wybor/student', title: 'Rola — wybór: student', event: true, count: 1, stats: [{ day: wczoraj, daily: 1 }, { day: '1999-01-01', daily: 9 }] }] });
   if (p === '/stats/total') return json({ total: 10, total_events: 3, stats: [{ day: wczoraj, daily: 4 }, { day: dzis, daily: 6 }] });
-  if (p.startsWith('/stats/')) return json({ stats: [{ name: 'Polska', count: 5 }, { name: '', count: 1 }] });
+  if (p.startsWith('/stats/')) return json({ stats: [{ id: 'PL', name: 'Poland', count: 5 }, { id: null, name: '', count: 1 }] });
   return json({ error: 'nie ma' }, 404);
 };
 
@@ -37,7 +37,8 @@ ok(JSON.stringify(d.zdarzenia['zabieg/dg/b1']) === '[0,2]', 'zdarzenie zabiegu d
 ok(JSON.stringify(d.zdarzenia['rola-wybor/student']) === '[1,0]', 'zdarzenie roli; dzień spoza zakresu pominięty');
 ok(d.tytuly['zabieg/dg/b1'] === 'Resekcja dystalna — B-I' && !d.tytuly['/surgitome'], 'tytuły tylko dla zdarzeń');
 ok(JSON.stringify(d.lacznie) === '[4,6]' && d.total === 10 && d.total_events === 3, 'suma ze zdarzeniami');
-ok(Object.keys(d.listy).join() === '7,30,90,all' && d.listy['7'].locations.length === 2 && d.listy.all.toprefs[1].name === '(brak)', 'listy dla zakresów');
+ok(Object.keys(d.listy).join() === '7,30,90,all' && d.listy['7'].locations.length === 2 && d.listy.all.toprefs[1].name === '' && d.listy.all.toprefs[0].id === 'PL', 'listy dla zakresów (nazwa i kod pozycji)');
+ok(zapytania.filter((z) => /^\/stats\/(toprefs|campaigns|sizes|locations|browsers|systems)$/.test(z.p)).every((z) => z.q.include_paths === '1'), 'listy tylko z odwiedzin stron (include_paths = ścieżki bez zdarzeń)');
 ok(w.zapytan === 26 && zapytania.every((z) => z.auth === 'Bearer dobry'), 'liczba zapytań i nagłówek klucza: ' + w.zapytan);
 ok(postep.length === 26 && postep[25][0] === 26 && postep[25][1] === 26, 'postęp 1…26');
 ok(zapytania[0].q.start.endsWith('T00:00:00Z') && /T\d\d:00:00Z$/.test(zapytania[0].q.end), 'start i koniec zaokrąglone do pełnej godziny');

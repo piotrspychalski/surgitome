@@ -141,3 +141,19 @@ td.txt, th.txt { white-space: normal; text-align: left; }
 .lista .wa b { font-weight: 600; }
 .lista li.empty { display: block; }
 .btn.busy { opacity: .7; cursor: progress; }
+
+/* tabele: cień przy krawędzi, gdy da się przewinąć w bok (telefon) — test 7.12.2026: ucięte kolumny bez sygnału */
+.tablewrap {
+  background:
+    linear-gradient(to right, var(--surface) 30%, transparent) left / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 30%, transparent) right / 32px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, .16), transparent) left / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, .16), transparent) right / 12px 100% no-repeat scroll;
+}
+th { background: var(--surface); }
+@media (max-width: 600px) {
+  th, td { padding: 4px 3px; font-size: 12px; }
+}
+@media (max-width: 600px) {
+  .tablewrap .rok { display: none; }   /* „pn 7.12” zamiast „pn 7.12.2026” — tabela mieści się w szerokości telefonu */
+}
