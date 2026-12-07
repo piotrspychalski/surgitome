@@ -17,6 +17,7 @@
 //
 // UWAGA: dziennik automatycznej publikacji w publicznym repozytorium jest publiczny — skrypt nie wypisuje żadnych liczb ani danych.
 import { mkdirSync, copyFileSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -60,7 +61,7 @@ function przyklad() {
     war.forEach(([v, kr], k) => { zdarzenia[`zabieg/${id}/${v}`] = seria(w / (k + 1)); tytuly[`zabieg/${id}/${v}`] = nazwa + ' — ' + kr; });
   }
   zdarzenia['study/zabieg/dg/b1'] = seria(0.05); tytuly['study/zabieg/dg/b1'] = 'Resekcja dystalna żołądka — B-I';
-  const L = (nazwy) => nazwy.map((name, i) => ({ name, count: Math.round(400 / (i + 1) * (0.7 + 0.6 * los())) }));
+  const L = (nazwy) => nazwy.map((name, i) => ({ name, id: '', count: Math.round(400 / (i + 1) * (0.7 + 0.6 * los())) }));
   const lista = () => ({ toprefs: L(['(bezpośrednio)', 'Google', 'piotrspychalski.pl', 'facebook.com', 'qr']), campaigns: L(['qr', 'wle']),
     sizes: L(['Phones', 'Computer monitors', 'Tablets']), locations: L(['Polska', 'Niemcy', 'Wielka Brytania', 'Stany Zjednoczone']),
     browsers: L(['Chrome', 'Safari', 'Firefox', 'Edge']), systems: L(['iOS', 'Android', 'Windows', 'macOS']) });
@@ -126,6 +127,14 @@ const paczka = await Szyfr.zaszyfruj(dane, klucz);
 
 mkdirSync(OUT, { recursive: true });
 for (const f of PLIKI) copyFileSync(join(TU, 'src', f), join(OUT, f));
+// wersje plików w adresach (gc.js?v=…): GitHub Pages pozwala przeglądarce trzymać pliki 10 minut, więc bez tego nowe dane
+// mogły się wczytać ze starym kodem (7.12.2026: stary gc.js i „Failed to fetch” mimo nowej publikacji)
+let html = readFileSync(join(TU, 'src', 'index.html'), 'utf8');
+for (const f of PLIKI.filter((x) => x !== 'index.html')) {
+  const v = createHash('sha256').update(readFileSync(join(TU, 'src', f))).digest('hex').slice(0, 10);
+  html = html.split(`"${f}"`).join(`"${f}?v=${v}"`);
+}
+writeFileSync(join(OUT, 'index.html'), html);
 writeFileSync(join(OUT, 'dane.enc.json'), JSON.stringify(paczka));
 console.log(`OK: panel w ${relative(process.cwd(), OUT) || '.'}, dane zaszyfrowane${PRZYKLAD ? ' (PRZYKŁADOWE)' : ''}; zapytań do GoatCountera: ${zapytan}; ` +
   `kody STUDY: ${dane.study.kody ? "są" : "brak"}; odświeżanie na żywo: ${odswiezanie ? "tak" : "nie"}${bladPublikacji ? "; DANE: BRAK (błąd GoatCountera)" : ""}.${uwaga}`);

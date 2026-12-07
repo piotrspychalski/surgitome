@@ -27,7 +27,7 @@
   /* jedno zapytanie z ponawianiem przejściowych błędów (429, 404, 5xx, błąd sieci); 401/403 i opcje.bez404 (404 = koniec listy)
    * kończą od razu. Błąd → wyjątek z polem status (0 = błąd sieci). */
   function klient(site, token, postep, ustawienia) {
-    var k = { zapytan: 0 }, odstep = ustawienia && ustawienia.odstep !== undefined ? ustawienia.odstep : ODSTEP;
+    var k = { zapytan: 0, dodatkowe: 0 }, odstep = ustawienia && ustawienia.odstep !== undefined ? ustawienia.odstep : ODSTEP;
     var przerwy = (ustawienia && ustawienia.przerwy) || PRZERWY;
     k.api = async function (sciezka, params, opcje) {
       var u = new URL('https://' + site + '.goatcounter.com/api/v0' + sciezka);
@@ -36,7 +36,7 @@
         var r = null, opis = '';
         try { r = await fetch(u, { headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' } }); }
         catch (e) { opis = 'błąd sieci (' + (e.message || e) + ')'; }
-        if (proba === 0) { k.zapytan++; if (postep) postep(Math.min(k.zapytan, ZAPYTAN), ZAPYTAN); }
+        if (proba === 0) { k.zapytan++; if (postep) postep(Math.min(k.zapytan, ZAPYTAN + k.dodatkowe), ZAPYTAN + k.dodatkowe); }
         if (r && r.ok) { await sleep(odstep); return r.json(); }
         var status = r ? r.status : 0;
         if (r) { try { var j = await r.json(); opis = j.error || JSON.stringify(j.errors || ''); } catch (e) { /* bez treści */ } }
@@ -80,6 +80,7 @@
     var hits = [], widziane = {};
     for (var strona = 0; strona < 20; strona++) {
       var r;
+      if (strona > 0) k.dodatkowe++;
       try {
         r = await k.api('/stats/hits', { start: iso(start), end: iso(koniec), limit: 100, group: 'day', exclude_paths: Object.keys(widziane).join(',') }, { bez404: strona > 0 });
       } catch (e) {
@@ -103,16 +104,18 @@
     var lacznie = zero();
     (tot.stats || []).forEach(function (s) { if (s.day in idx) lacznie[idx[s.day]] += s.daily || 0; });
 
-    // listy (źródła, urządzenia, kraje…) dla zakresów 7 / 30 / 90 dni i całości
+    // listy (źródła, urządzenia, kraje…) dla zakresów 7 / 30 / 90 dni i całości — tylko odwiedziny stron (include_paths), bez zdarzeń
+    // zabieg/… i rola-…, żeby zgadzały się z kafelkiem „Odwiedziny” (zgłoszone w teście 7.12.2026: sumy list były 2–4× większe)
+    var strony = hits.filter(function (h) { return !h.event; }).map(function (h) { return h.path_id; }).join(',');
     var listy = {}, niepelne = [];
     for (var z in ZAKRESY) {
       var n = ZAKRESY[z], od = n ? new Date(Date.UTC(teraz.getUTCFullYear(), teraz.getUTCMonth(), teraz.getUTCDate() - n + 1)) : start;
       listy[z] = {};
       for (var i = 0; i < LISTY.length; i++) {
         var rl;
-        try { rl = await k.api('/stats/' + LISTY[i], { start: iso(od < start ? start : od), end: iso(koniec), limit: 15 }); }
+        try { rl = await k.api('/stats/' + LISTY[i], { start: iso(od < start ? start : od), end: iso(koniec), limit: 15, include_paths: strony }); }
         catch (e) { if (e.status === 401 || e.status === 403) throw e; rl = { stats: [] }; niepelne.push(LISTY[i] + ' (' + (z === 'all' ? 'całość' : z + ' dni') + ')'); }
-        listy[z][LISTY[i]] = (rl.stats || []).map(function (s) { return { name: s.name || '(brak)', count: s.count || 0 }; });
+        listy[z][LISTY[i]] = (rl.stats || []).map(function (s) { return { name: s.name || '', id: s.id || '', count: s.count || 0 }; });
       }
     }
     return { dane: { dni: D, odwiedziny: odwiedziny, lacznie: lacznie, zdarzenia: zdarzenia, tytuly: tytuly, sciezki: sciezki.slice(0, 15), listy: listy,

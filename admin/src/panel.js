@@ -169,7 +169,7 @@
     b.setAttribute('aria-disabled', 'true'); b.classList.add('busy');
     b.textContent = 'Pobieram…';
     try {
-      var w = await GC.pobierz({ site: o.site || DANE.site, start: o.start || DANE.dni[0], token: o.klucz, postep: function (n, r) { b.textContent = 'Pobieram… ' + Math.round(100 * n / r) + '%'; } });
+      var w = await GC.pobierz({ site: o.site || DANE.site, start: o.start || DANE.dni[0], token: o.klucz, postep: function (n, r) { b.textContent = 'Pobieram… ' + Math.min(99, Math.round(100 * n / r)) + '%'; } });
       Object.assign(DANE, w.dane, { utworzono: new Date().toISOString(), naZywo: true, przyklad: false, bladPublikacji: null });
       pokazMeta(); rysujWszystko();
     } catch (err) {
@@ -188,7 +188,7 @@
   }
   function rysujRole() {
     var idx = okno(), ok = okresy(idx), wiz = WYBOR.slice(0, 3);
-    var zak = STAN.zakres === 'all' ? 'cały okres' : 'ostatnie ' + STAN.zakres + ' dni';
+    var zak = opisZakresu();
     $('roleTiles').innerHTML = kafelekRole('Wybory roli — ' + zak, WYBOR, 'rola-wybor/', idx, 'Okno „Kim jesteś?” działa od 25.11.2026; wcześniejsze dni nie mają tych danych.') +
       kafelekRole('Wizyty z wybraną rolą — ' + zak, wiz, 'rola-wizyta/', idx);
     var warstwy = function (prefiks, lista) {
@@ -197,29 +197,56 @@
         return { nazwa: r.nazwa, kolor: r.kolor, w: ok.map(function (o) { return zlicz(s, o.idx); }) };
       });
     };
-    slupki($('chWybor'), { okresy: ok, serie: warstwy('rola-wybor/', WYBOR), opis: 'Wybory roli w czasie' }, $('lgWybor'), $('tbWybor'));
-    slupki($('chWizyta'), { okresy: ok, serie: warstwy('rola-wizyta/', wiz), opis: 'Wizyty według roli w czasie' }, $('lgWizyta'), $('tbWizyta'));
+    slupki($('chWybor'), { okresy: ok, serie: warstwy('rola-wybor/', WYBOR), opis: 'Wybory roli w czasie', legenda: WYBOR.map(function (r) { return r.nazwa; }) }, $('lgWybor'), $('tbWybor'));
+    slupki($('chWizyta'), { okresy: ok, serie: warstwy('rola-wizyta/', wiz), opis: 'Wizyty według roli w czasie', legenda: wiz.map(function (r) { return r.nazwa; }) }, $('lgWizyta'), $('tbWizyta'));
   }
 
   /* ---------- zakładka: ruch ---------- */
-  var LISTY = [['toprefs', 'Źródła wejść'], ['campaigns', 'Kampanie (np. ?ref=qr)'], ['sizes', 'Urządzenia (szerokość ekranu)'], ['locations', 'Kraje'],
+  var LISTY = [['toprefs', 'Źródła wejść'], ['campaigns', 'Kampanie (utm_campaign)'], ['sizes', 'Urządzenia (szerokość ekranu)'], ['locations', 'Kraje'],
     ['browsers', 'Przeglądarki'], ['systems', 'Systemy']];
-  var NAZWY = { 'Phones': 'telefony', 'Tablets': 'tablety', 'Computer monitors': 'komputery', 'Computer monitors larger than HD': 'duże monitory',
-    'Larger computer monitors': 'duże monitory', '(unknown)': '(nieznane)', '': '(bezpośrednio / nieznane)', '(brak)': '(bezpośrednio / nieznane)' };
+  // GoatCounter: rozmiary ekranu mają pusty „name” i kod w „id”; kraje — kod ISO w „id”; pusty „name” znaczy co innego w każdej liście
+  var URZADZENIA = { phone: 'telefony', tablet: 'tablety', desktop: 'komputery', desktophd: 'duże ekrany (HD i więcej)', unknown: '(nieznane)',
+    'Phones': 'telefony', 'Tablets': 'tablety', 'Computer monitors': 'komputery', 'Computer monitors larger than HD': 'duże ekrany (HD i więcej)', '(unknown)': '(nieznane)' };
+  var PUSTE = { toprefs: '(bezpośrednio / nieznane)', campaigns: '(brak)', sizes: '(nieznane)', locations: '(nieznany kraj)', browsers: '(nieznana)', systems: '(nieznany)' };
+  var kraje = null;
+  try { kraje = new Intl.DisplayNames(['pl'], { type: 'region' }); } catch (e) { kraje = null; }
+  function nazwaPozycji(lista, x) {
+    var n = x.name === '(brak)' ? '' : (x.name || '');
+    if (lista === 'sizes') return URZADZENIA[x.id] || URZADZENIA[n] || n || PUSTE.sizes;
+    if (lista === 'locations' && /^[A-Z]{2}$/.test(x.id || '') && kraje) { try { return kraje.of(x.id); } catch (e) { /* zostaje nazwa */ } }
+    return n || PUSTE[lista] || '(brak)';
+  }
+  /* pozycje listy z polskimi nazwami; te same nazwy scalone (np. dwa wpisy www.facebook.com), zera pominięte */
+  function pozycje(lista, wpisy) {
+    var m = {}, out = [];
+    (wpisy || []).forEach(function (x) {
+      if (!x.count) return;
+      var nm = nazwaPozycji(lista, x);
+      if (!m[nm]) { m[nm] = { nm: nm, count: 0 }; out.push(m[nm]); }
+      m[nm].count += x.count;
+    });
+    return out.sort(function (a, b) { return b.count - a.count; });
+  }
+  function opisZakresu() {
+    if (STAN.zakres === 'all') return 'cały okres';
+    var n = +STAN.zakres;
+    return n >= DANE.dni.length ? 'cały okres (' + DANE.dni.length + ' dni)' : 'ostatnie ' + n + ' dni';
+  }
   function rysujRuch() {
     var idx = okno(), ok = okresy(idx), odw = DANE.odwiedziny, suma = zlicz(odw, idx), maxI = idx[0];
     idx.forEach(function (i) { if (odw[i] > odw[maxI]) maxI = i; });
-    var zak = STAN.zakres === 'all' ? 'cały okres' : 'ostatnie ' + STAN.zakres + ' dni';
+    var zak = opisZakresu();
     $('ruchTiles').innerHTML =
       '<div class="card tile"><div class="lab">Odwiedziny — ' + zak + '</div><div class="big num">' + fmtN(suma) + '</div><div class="note">średnio ' + fmtN(suma / (idx.length || 1), 1) + ' dziennie</div></div>' +
       '<div class="card tile"><div class="lab">Najwięcej w jednym dniu</div><div class="big num">' + fmtN(odw[maxI]) + '</div><div class="note">' + esc(pelna(DANE.dni[maxI])) + '</div></div>';
     slupki($('chOdw'), { okresy: ok, serie: [{ nazwa: 'odwiedziny', kolor: 'var(--s-jeden)', w: ok.map(function (o) { return zlicz(odw, o.idx); }) }], opis: 'Odwiedziny strony w czasie' }, null, $('tbOdw'));
     var L = (DANE.listy || {})[STAN.zakres] || {};
-    $('listyNote').textContent = 'Listy poniżej: ' + zak + ' (według GoatCountera, niezależnie od grupowania).';
+    $('listyNote').textContent = 'Listy poniżej: ' + zak + ' — odwiedziny stron (bez zdarzeń: otwarć zabiegów i wyborów roli), według GoatCountera, niezależnie od grupowania.' +
+      (L.toprefs && L.toprefs.length && !('id' in L.toprefs[0]) ? ' Uwaga: dane z publikacji sprzed 7.12.2026 liczą też zdarzenia — kliknij „Odśwież dane”.' : '');
     $('listy').innerHTML = LISTY.map(function (l) {
-      var it = (L[l[0]] || []).slice().sort(function (a, b) { return b.count - a.count; }).slice(0, 10), max = it.reduce(function (a, x) { return Math.max(a, x.count); }, 0), sm = it.reduce(function (a, x) { return a + x.count; }, 0);
+      var wsz = pozycje(l[0], L[l[0]]), it = wsz.slice(0, 10), max = it.reduce(function (a, x) { return Math.max(a, x.count); }, 0), sm = wsz.reduce(function (a, x) { return a + x.count; }, 0);
       return '<article class="card panel"><h3>' + esc(l[1]) + '</h3>' + (it.length ? '<ul class="lista">' + it.map(function (x) {
-        var nm = NAZWY.hasOwnProperty(x.name) ? NAZWY[x.name] : x.name;
+        var nm = x.nm;
         return '<li><span class="nm" title="' + esc(nm) + '">' + esc(nm) + '</span><span class="ct">' + fmtN(x.count) + ' · ' + pct(x.count, sm) + '</span><span class="bar" style="width:' + (max ? Math.max(1, 100 * x.count / max) : 0) + '%"></span></li>';
       }).join('') + '</ul>' : '<div class="empty">Brak danych.</div>') + '</article>';
     }).join('') + '<article class="card panel"><h3>Najczęstsze adresy (cały okres)</h3><ul class="lista">' + (DANE.sciezki || []).slice(0, 10).map(function (x) {
@@ -245,6 +272,9 @@
     if (t !== nazwa && t.indexOf(nazwa) === 0) return t.slice(nazwa.length).replace(/^[\s(—–,:-]+/, '').replace(/\)$/, '') || t;
     return t;
   }
+  // moduły dydaktyczne i badania (nie są operacjami) — oznaczone na liście, pomijane w kafelku „Najczęściej oglądany zabieg”
+  var MODULY = { zakres: 'moduł', liver: 'moduł', ethos: 'badanie', scar: 'badanie' };
+  function krotkiId(wid, pid) { return wid.indexOf(pid + '-') === 0 ? wid.slice(pid.length + 1) : wid; }
   function zabiegi(prefiks, idx) {
     var mapa = {}, Z = DANE.zdarzenia || {}, T = DANE.tytuly || {};
     Object.keys(Z).forEach(function (p) {
@@ -258,27 +288,33 @@
     return Object.keys(mapa).map(function (id) {
       var z = mapa[id];
       z.nazwa = nazwaZabiegu(z.tyt, z.tytW, id);
-      z.war.forEach(function (w) { w.nazwa = nazwaWariantu(w.t, z.nazwa, w.id); });
+      z.rodzaj = MODULY[id] || '';
+      // wariant bez własnej nazwy (tytuł = nazwa zabiegu) → jego identyfikator; te same nazwy różnych wariantów → z identyfikatorem
+      // (test 7.12.2026: „Resekcja odbytnicy 22 · Resekcja odbytnicy 2 …”, „Ivor Lewis 16 · Ivor Lewis 9”)
+      z.war.forEach(function (w) { w.nazwa = nazwaWariantu(w.t, z.nazwa, w.id); if (w.nazwa === z.nazwa) w.nazwa = krotkiId(w.id, id); });
+      var ile = {};
+      z.war.forEach(function (w) { ile[w.nazwa] = (ile[w.nazwa] || 0) + 1; });
+      z.war.forEach(function (w) { if (ile[w.nazwa] > 1 && w.nazwa !== krotkiId(w.id, id)) w.nazwa += ' (' + krotkiId(w.id, id) + ')'; });
       z.war = z.war.filter(function (w) { return w.v > 0; }).sort(function (a, b) { return b.v - a.v; });
       return z;
     }).filter(function (z) { return z.v > 0; }).sort(function (a, b) { return b.v - a.v || (a.nazwa < b.nazwa ? -1 : 1); });
   }
   function listaZabiegow(lista, od, suma, max) {
     return lista.map(function (z, i) {
-      return '<li><span class="nm" title="' + esc(z.nazwa) + '"><span class="nr">' + (od + i + 1) + '.</span>' + esc(z.nazwa) + '</span><span class="ct">' + fmtN(z.v) + ' · ' + pct(z.v, suma) + '</span>' +
+      return '<li><span class="nm" title="' + esc(z.nazwa) + '"><span class="nr">' + (od + i + 1) + '.</span>' + esc(z.nazwa) + (z.rodzaj ? ' <span class="muted">(' + z.rodzaj + ')</span>' : '') + '</span><span class="ct">' + fmtN(z.v) + ' · ' + pct(z.v, suma) + '</span>' +
         '<span class="bar" style="width:' + (max ? Math.max(1, 100 * z.v / max) : 0) + '%"></span>' +
         (z.war.length > 1 || (z.war.length === 1 && z.war[0].nazwa !== z.nazwa) ? '<span class="wa">' + z.war.map(function (w) { return esc(w.nazwa) + ' <b class="num">' + fmtN(w.v) + '</b>'; }).join(' · ') + '</span>' : '') + '</li>';
     }).join('');
   }
   function rysujZabiegi() {
     var idx = okno(), ok = okresy(idx), lista = zabiegi('zabieg/', idx);
-    var zak = STAN.zakres === 'all' ? 'cały okres' : 'ostatnie ' + STAN.zakres + ' dni';
-    var suma = lista.reduce(function (a, z) { return a + z.v; }, 0), max = lista.length ? lista[0].v : 0;
+    var zak = opisZakresu();
+    var suma = lista.reduce(function (a, z) { return a + z.v; }, 0), max = lista.length ? lista[0].v : 0, top = lista.filter(function (z) { return !z.rodzaj; })[0];
     var dzienne = DANE.dni.map(function () { return 0; });
     Object.keys(DANE.zdarzenia || {}).forEach(function (p) { if (p.indexOf('zabieg/') === 0) DANE.zdarzenia[p].forEach(function (v, i) { dzienne[i] += v; }); });
     $('zabTiles').innerHTML =
       '<div class="card tile"><div class="lab">Otwarcia zabiegów — ' + zak + '</div><div class="big num">' + fmtN(suma) + '</div><div class="note">' + lista.length + ' różnych zabiegów</div></div>' +
-      '<div class="card tile"><div class="lab">Najczęściej oglądany</div><div class="big num">' + (lista.length ? fmtN(lista[0].v) : '—') + '</div><div class="note">' + (lista.length ? esc(lista[0].nazwa) : 'brak danych') + '</div></div>';
+      '<div class="card tile"><div class="lab">Najczęściej oglądany zabieg</div><div class="big num">' + (top ? fmtN(top.v) : '—') + '</div><div class="note">' + (top ? esc(top.nazwa) : 'brak danych') + '</div></div>';
     slupki($('chZab'), { okresy: ok, serie: [{ nazwa: 'otwarcia', kolor: 'var(--s-jeden)', w: ok.map(function (o) { return zlicz(dzienne, o.idx); }) }], opis: 'Otwarcia zabiegów w czasie' }, null, $('tbZab'));
     var GL = 20;
     $('zabLista').innerHTML = lista.length ? listaZabiegow(lista.slice(0, GL), 0, suma, max) : '<li class="empty">Brak otwarć zabiegów w wybranym okresie.</li>';
@@ -303,9 +339,14 @@
     return '<path d="M' + x.toFixed(1) + ',' + (y + h).toFixed(1) + 'V' + (y + r).toFixed(1) + 'Q' + x.toFixed(1) + ',' + y.toFixed(1) + ' ' + (x + r).toFixed(1) + ',' + y.toFixed(1) +
       'H' + (x + w - r).toFixed(1) + 'Q' + (x + w).toFixed(1) + ',' + y.toFixed(1) + ' ' + (x + w).toFixed(1) + ',' + (y + r).toFixed(1) + 'V' + (y + h).toFixed(1) + 'Z" style="fill:' + kolor + '"/>';
   }
+  function kolejnosc(cfg) {
+    if (!cfg.legenda) return cfg.serie.slice().reverse();
+    return cfg.legenda.map(function (n) { return cfg.serie.filter(function (s) { return s.nazwa === n; })[0]; }).filter(Boolean);
+  }
   function slupki(host, cfg, legenda, tabela) {
     host.__cfg = cfg;
-    var serie = cfg.serie, lego = serie.slice().reverse();  // legenda od góry słupka
+    // legenda, tabela i podpowiedź: kolejność cfg.legenda (jak w kafelkach), domyślnie od góry słupka
+    var serie = cfg.serie, lego = kolejnosc(cfg);
     if (legenda) legenda.innerHTML = serie.length > 1 ? lego.map(function (s) {
       return '<span><span class="sw" style="background:' + s.kolor + '"></span>' + esc(s.nazwa) + ' <b class="num">' + fmtN(s.w.reduce(function (a, v) { return a + v; }, 0)) + '</b></span>';
     }).join('') : '';
@@ -314,7 +355,7 @@
       tabela.innerHTML = '<table><thead><tr><th>Okres</th>' + lego.map(function (s) { return '<th>' + esc(s.nazwa) + '</th>'; }).join('') + (serie.length > 1 ? '<th>razem</th>' : '') + '</tr></thead><tbody>' +
         wiersze.map(function (r) {
           var sm = 0, td = lego.map(function (s) { sm += s.w[r.i]; return '<td>' + fmtN(s.w[r.i]) + '</td>'; }).join('');
-          return '<tr><td>' + esc(r.o.pel) + '</td>' + td + (serie.length > 1 ? '<td><b>' + fmtN(sm) + '</b></td>' : '') + '</tr>';
+          return '<tr><td>' + esc(r.o.pel).replace(/\.(\d{4})(?=$| |\))/, '<span class="rok">.$1</span>') + '</td>' + td + (serie.length > 1 ? '<td><b>' + fmtN(sm) + '</b></td>' : '') + '</tr>';
         }).join('') + '</tbody></table>';
     }
     rysuj(host);
@@ -359,7 +400,7 @@
       var rc = svg.getBoundingClientRect(), px = (e.clientX - rc.left) * (W / rc.width), i = Math.floor((px - L) / band);
       if (i < 0 || i >= n || px > W - R) { ukryj(); return; }
       hov.setAttribute('x', (L + i * band).toFixed(1)); hov.setAttribute('visibility', 'visible');
-      var tip = $('tip'), sm = 0, wiersze = serie.slice().reverse().map(function (se) {
+      var tip = $('tip'), sm = 0, wiersze = kolejnosc(cfg).map(function (se) {
         sm += se.w[i];
         return '<div class="r"><span class="sw" style="background:' + se.kolor + '"></span><span>' + esc(se.nazwa) + '</span><b class="num">' + fmtN(se.w[i]) + '</b></div>';
       }).join('');
