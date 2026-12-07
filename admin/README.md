@@ -5,7 +5,7 @@ Prywatny panel statystyk SURGITOME pod adresem **https://piotrspychalski.pl/surg
 - **Role** — ile osób wybrało w oknie „Kim jesteś?” rolę student / pacjent / lekarz (albo pominęło wybór) i ile jest wizyt w każdej roli, dzień po dniu lub tydzień po tygodniu.
 - **Ruch na stronie** — odwiedziny SURGITOME, źródła wejść (np. kod QR), urządzenia, kraje, przeglądarki.
 - **Zabiegi** — najczęściej oglądane operacje i ich warianty (zdarzenia `zabieg/…`, które strona wysyła przy otwarciu zabiegu), otwarcia w czasie; osobno kopia badawcza STUDY.
-- **SURGITOME-STUDY** — wyniki ankiety ekspertów (CVI, SUS, role), liczone w przeglądarce: odpowiedzi zbiera co tydzień automat z Gmaila, można też dołożyć eksport z Web3Forms.
+- **SURGITOME-STUDY** — wyniki ankiety ekspertów (CVI, SUS, role), liczone w przeglądarce: odpowiedzi zbiera co tydzień automat z Gmaila, można też dołożyć eksport z Web3Forms. Eksport do statystyki: Excel albo CSV (ZIP).
 
 ## Jak to chroni dane
 
@@ -45,6 +45,8 @@ Jeśli publikacja nie dostanie ankiet (brak sekretu `ANKIETY_KLUCZ`, usunięty k
 4. Pliki wskazane ręcznie liczą się razem z odpowiedziami z automatu; to samo zgłoszenie nie liczy się dwa razy.
 5. Panel liczy wyniki według tych samych reguł co `tools/analiza_ankiety.py` z repozytorium surgitome-study. Zgodność sprawdza test `admin/tests/test_study.mjs` na wymyślonym przykładzie. Do artykułu nadal używaj pełnej analizy w Pythonie, bo zapisuje wszystkie tabele.
 
+**Eksport do statystyki (od 7.12.2026).** Karta „Eksport do statystyki” pod ustawieniami: zaznacz tabele i kliknij **„Pobierz Excel (.xlsx)”** (jeden plik, każda tabela w osobnym arkuszu, z zamrożonym nagłówkiem i filtrem) albo **„Pobierz CSV (ZIP)”** (osobne pliki dla R, SPSS, Statistiki, Pythona: UTF-8, przecinek, kropka dziesiętna). Tabele: **uczestnicy** (jeden wiersz na uczestnika: demografia, ocena i status każdej z 31 pozycji, SUS 1–10, przydatność, czasy), **oceny_dlugi** (uczestnik × pozycja — do modeli mieszanych), **wyniki_cvi**, **komentarze**, **sus_pozycje**; zawsze też **opis** (kolumny, role, pozycje i ustawienia eksportu). Domyślnie zaznaczone „uczestnicy” i „format długi”; wybór zapamiętuje przeglądarka. Do pliku trafiają wszyscy uczestnicy (z każdego kodu ostatnie zgłoszenie) bez kodów z „Pomiń kody” i spoza listy zaproszeń — grupę CVI ustawioną w panelu zaznacza kolumna `w_grupie_cvi` (1/0) (decyzja autora 7.12.2026). Liczby są liczbami, tak/nie = 1/0, brak = puste; nazwy kolumn jak w `analiza_ankiety.py`. Plik powstaje w przeglądarce — nic nie jest wysyłane. Tekst z formularza nigdy nie staje się formułą (w Excelu to zwykły tekst; w CSV tekst zaczynający się od = + - @ dostaje apostrof).
+
 Kody zaproszeń są sprawdzane z listą skrótów z publicznego repozytorium surgitome-study. Lista jest dołączana do zaszyfrowanych danych przy publikacji.
 
 ## Pierwsze uruchomienie (raz)
@@ -60,8 +62,8 @@ Kody zaproszeń są sprawdzane z listą skrótów z publicznego repozytorium sur
 ## Dla programisty
 
 - `admin/zbierz.mjs` — pobiera dane z API GoatCountera (`/stats/hits`, `/stats/total`, `/stats/{toprefs,campaigns,sizes,locations,browsers,systems}`), szyfruje je (`admin/src/szyfr.js`) i składa stronę w `--out` (w publikacji: `dist/admin`). Opcja `--przyklad` używa danych wymyślonych, a strona pokazuje wtedy baner. Krok w `.github/workflows/pages.yml`.
-- `admin/src/gc.js` — pobieranie z API GoatCountera, wspólne dla publikacji i przycisku „Odśwież dane”. `admin/src/panel.js` — logowanie, wykresy (SVG, bez bibliotek), zakładki. `admin/src/study.js` — analiza ankiety (przeniesiona z `tools/analiza_ankiety.py`).
-- Testy: `node admin/tests/test_szyfr.mjs`, `node admin/tests/test_study.mjs`, `node admin/tests/test_gc.mjs` (udawane odpowiedzi API), `node admin/tests/test_ankiety.mjs` (ankiety z folderu `ANKIETY_DIR` w zaszyfrowanych danych).
+- `admin/src/gc.js` — pobieranie z API GoatCountera, wspólne dla publikacji i przycisku „Odśwież dane”. `admin/src/panel.js` — logowanie, wykresy (SVG, bez bibliotek), zakładki. `admin/src/study.js` — analiza ankiety (przeniesiona z `tools/analiza_ankiety.py`). `admin/src/eksport.js` — tabele eksportu, CSV, ZIP i XLSX bez bibliotek z zewnątrz.
+- Testy: `node admin/tests/test_szyfr.mjs`, `node admin/tests/test_study.mjs`, `node admin/tests/test_gc.mjs` (udawane odpowiedzi API), `node admin/tests/test_ankiety.mjs` (ankiety z folderu `ANKIETY_DIR` w zaszyfrowanych danych), `node admin/tests/test_eksport.mjs` (tabele eksportu zgodne z panelem i z Pythonem — `tests/dane/oczekiwane_eksport.json`; CSV, ZIP, XLSX; tekst z formularza nie staje się formułą).
 - Ankiety z automatu: `zbierz.mjs` czyta pliki `*.json` z `ANKIETY_DIR` (w publikacji: klon prywatnego `surgitome-ankiety`, folder `odpowiedzi/`; `ANKIETY_STAN` = data ostatniego zapisu) i dodaje je jako `study.odpowiedzi` do zaszyfrowanych danych. Dziennik publikacji nie podaje ich liczby. Z `--przyklad` bez `ANKIETY_DIR` — wymyślone ankiety z `tests/dane`. Po zmianie analizy w STUDY: `python3 admin/tests/fixture_study.py ../surgitome-study`, potem test.
 - Podgląd lokalny: `PANEL_HASLO='…' node admin/zbierz.mjs --przyklad`, a potem `python3 -m http.server 8790 --directory admin/dist`.
 

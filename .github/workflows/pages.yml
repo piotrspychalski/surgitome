@@ -33,6 +33,7 @@ jobs:
           node admin/tests/test_study.mjs
           node admin/tests/test_gc.mjs
           node admin/tests/test_ankiety.mjs
+          node admin/tests/test_eksport.mjs
           if [ -n "$GOATCOUNTER_TOKEN" ] && [ -n "$PANEL_HASLO" ]; then
             # odpowiedzi z ankiety STUDY: prywatne repozytorium surgitome-ankiety, klucz tylko do odczytu (sekret ANKIETY_KLUCZ);
             # trafiają wyłącznie do zaszyfrowanych danych panelu; bez klucza albo przy błędzie — panel bez nich
