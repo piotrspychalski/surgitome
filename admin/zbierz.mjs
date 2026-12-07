@@ -7,7 +7,8 @@
 // Zmienne środowiskowe (na GitHubie: Settings → Secrets and variables → Actions; wpisuje je autor):
 //   GOATCOUNTER_TOKEN — klucz API GoatCountera z uprawnieniem „Read statistics”,
 //   PANEL_HASLO       — hasło panelu (co najmniej 12 znaków),
-//   GC_SITE (surgitome), GC_START (2026-09-27) — opcjonalnie.
+//   GC_SITE (surgitome), GC_START (2026-09-27) — opcjonalnie,
+//   ANKIETY_DIR, ANKIETY_STAN — folder z odpowiedziami ankiety STUDY i data ich ostatniego zapisu (opcjonalnie; patrz ankiety()).
 // --out <folder>: dokąd złożyć stronę (domyślnie admin/dist); --przyklad: dane WYMYŚLONE (bez GoatCountera), do sprawdzania
 // wyglądu — strona pokazuje wtedy wyraźny baner.
 //
@@ -15,7 +16,7 @@
 // tylko wtedy, gdy ma wyłącznie prawo „Read statistics” (sprawdzane przez GET /me). Klucz z szerszymi prawami — panel bez odświeżania.
 //
 // UWAGA: dziennik automatycznej publikacji w publicznym repozytorium jest publiczny — skrypt nie wypisuje żadnych liczb ani danych.
-import { mkdirSync, copyFileSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdirSync, copyFileSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -77,6 +78,23 @@ async function kodyStudy() {
   } catch (e) { return null; }
 }
 
+/* Odpowiedzi z ankiety STUDY zebrane przez automat z Gmaila (zadanie „SURGITOME — ankiety STUDY do panelu”, decyzja autora 2026-12-07).
+   Leżą w PRYWATNYM repozytorium surgitome-ankiety; publikacja pobiera je kluczem tylko do odczytu (sekret ANKIETY_KLUCZ) do ANKIETY_DIR.
+   Do panelu trafia wyłącznie JSON ankiety (pole data z e-maila: kod, rola, oceny, SUS, komentarze) — bez adresów IP i e-maili —
+   i tylko w zaszyfrowanych danych. Brak folderu → null (panel bez ankiet z automatu); --przyklad bez folderu → dane wymyślone z tests/dane. */
+function ankiety() {
+  const dir = process.env.ANKIETY_DIR || (PRZYKLAD ? join(TU, 'tests', 'dane') : '');
+  if (!dir) return null;
+  try {
+    const lista = [];
+    for (const f of readdirSync(dir).filter((x) => /\.json$/i.test(x)).sort()) {
+      const j = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+      for (const p of Array.isArray(j) ? j : [j]) if (p && typeof p === 'object' && p.study === 'SURGITOME-STUDY') lista.push(p);
+    }
+    return { lista, zebrano: process.env.ANKIETY_STAN || null, przyklad: !process.env.ANKIETY_DIR };
+  } catch (e) { return { lista: [], zebrano: null, blad: String(e.message || e).slice(0, 120) }; }
+}
+
 /* puste dane (gdy GoatCounter zawiedzie): panel i tak się publikuje — z komunikatem i działającym „Odśwież dane” — zamiast zniknąć (404) */
 function puste() {
   const D = GC.dni(START, GC.dzien(new Date()));
@@ -101,7 +119,8 @@ else {
   } catch (e) { uwaga = ' UWAGA: nie udało się sprawdzić uprawnień klucza (' + String(e.message || e).slice(0, 120) + ') — bez odświeżania na żywo.'; }
 }
 const dane = Object.assign({ format: 'surgitome-admin', wersja: 1, site: SITE, start: START, utworzono: new Date().toISOString(), przyklad: PRZYKLAD }, gc,
-  { odswiezanie, bladPublikacji, study: { kody: await kodyStudy() } });
+  { odswiezanie, bladPublikacji, study: { kody: await kodyStudy(), odpowiedzi: ankiety() } });
+console.log('Ankiety STUDY z automatu: ' + (!dane.study.odpowiedzi ? 'brak (bez ANKIETY_DIR)' : dane.study.odpowiedzi.blad ? 'BŁĄD odczytu — panel bez nich' : 'dołączone do zaszyfrowanych danych') + '.');
 const klucz = await Szyfr.klucz(HASLO);
 const paczka = await Szyfr.zaszyfruj(dane, klucz);
 

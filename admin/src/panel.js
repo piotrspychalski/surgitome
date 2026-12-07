@@ -110,6 +110,7 @@
     $('weryf').disabled = !(DANE.study && DANE.study.kody);
     if ($('weryf').disabled) { $('weryf').checked = false; $('weryf').parentNode.title = 'Brak listy skrótów kodów STUDY w danych panelu.'; }
     ustawPrzyciski(); pokazTab(); rysujWszystko();
+    studyAutomat();
   }
   function ustawPrzyciski() {
     [['zakres', STAN.zakres], ['grupuj', STAN.grupuj]].forEach(function (p) {
@@ -398,6 +399,24 @@
   ['grupa', 'dostep', 'weryf'].forEach(function (id) { $(id).onchange = liczStudy; });
   $('pomin').onchange = function () { try { localStorage.setItem('surgitome-admin-pomin', $('pomin').value); } catch (e) { /* nic */ } liczStudy(); };
 
+  /* odpowiedzi zebrane przez automat z Gmaila (DANE.study.odpowiedzi, dołączane przy publikacji) — wczytują się same po otwarciu panelu;
+     pliki wskazane ręcznie liczą się razem z nimi (te same zgłoszenia nie liczą się dwa razy, z każdego kodu — ostatnie) */
+  function studyAutomat() {
+    var a = DANE && DANE.study && DANE.study.odpowiedzi, el = $('studyAuto');
+    STUDY_PLIKI = STUDY_PLIKI.filter(function (f) { return !f.auto; });
+    if (!a) el.textContent = 'Automat ankiet: brak odpowiedzi w tej publikacji panelu. Możesz wczytać eksport z Web3Forms.';
+    else if (a.blad) el.textContent = 'Automat ankiet: publikacja nie odczytała odpowiedzi (' + a.blad + '). Możesz wczytać eksport z Web3Forms.';
+    else {
+      var kiedy = a.zebrano ? new Date(a.zebrano).toLocaleString('pl-PL', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+      el.textContent = 'Automat ankiet (Gmail, co tydzień): ' + a.lista.length + ' ' + (a.lista.length === 1 ? 'zgłoszenie' : a.lista.length % 10 >= 2 && a.lista.length % 10 <= 4 && (a.lista.length % 100 < 12 || a.lista.length % 100 > 14) ? 'zgłoszenia' : 'zgłoszeń') +
+        (kiedy ? ', ostatni zapis ' + kiedy : '') + (a.przyklad ? ' (PRZYKŁADOWE)' : '') + '. Wczytane same — wyniki poniżej.';
+      if (a.lista.length) STUDY_PLIKI.unshift({ name: 'automat-gmail.json', etykieta: 'automat z Gmaila', auto: true, text: JSON.stringify(a.lista) });
+    }
+    if (STUDY_PLIKI.length) liczStudy(); else { $('studyWyniki').innerHTML = ''; $('studyStan').textContent = 'Nie wczytano plików.'; }
+  }
+  // wykres liczony przy ukrytej zakładce ma złą szerokość — przerysuj go po jej otwarciu
+  document.querySelector('.tabs button[data-tab="study"]').addEventListener('click', function () { var c = $('chStudy'); if (c && c.__cfg) rysuj(c); });
+
   async function wczytajPliki(lista) {
     var nowe = await Promise.all([].map.call(lista, function (f) { return f.text().then(function (t) { return { name: f.name, text: t }; }); }));
     var nazwy = nowe.map(function (f) { return f.name; });
@@ -417,7 +436,7 @@
   function opisSUS(d) { return d.n ? fmtN(d.srednia, 1) + ' ± ' + fmtN(d.sd, 1) : '—'; }
   function rysujStudy(w, o) {
     var m = w.meta, r = w.res, P = r.participants;
-    var info = ['Pliki: ' + STUDY_PLIKI.map(function (f) { return f.name; }).join(', '), 'zgłoszeń w plikach: ' + m.loaded, 'uczestników: ' + P.length];
+    var info = ['Źródła: ' + STUDY_PLIKI.map(function (f) { return f.etykieta || f.name; }).join(', '), 'zgłoszeń w plikach: ' + m.loaded, 'uczestników: ' + P.length];
     if (m.invalid.length) info.push('odrzucone kody (spoza listy): ' + m.invalid.join(', '));
     if (m.skipped.length) info.push('pominięte: ' + m.skipped.join(', '));
     if (m.superseded) info.push('zastąpione wcześniejsze zgłoszenia: ' + m.superseded);
