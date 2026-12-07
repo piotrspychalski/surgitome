@@ -8,10 +8,13 @@ const ok = (w, opis) => { if (!w) { bledy++; console.log('BŁĄD:', opis); } };
 
 const dzis = new Date().toISOString().slice(0, 10);
 const wczoraj = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-let perm = 64, zapytania = [], stronicowanie = false;
+let perm = 64, zapytania = [], stronicowanie = false, awarie = {}, zawszeZle = '';
+const SZYBKO = { odstep: 0, przerwy: [1, 1, 1, 1] };  // bez czekania w teście
 globalThis.fetch = async (u, o) => {
   const url = new URL(u), p = url.pathname.replace('/api/v0', '');
   zapytania.push({ p, auth: o.headers.Authorization, q: Object.fromEntries(url.searchParams) });
+  if (awarie[p] && awarie[p].length) { const a = awarie[p].shift(); if (a === 'siec') throw new TypeError('Failed to fetch'); return { ok: false, status: a, headers: { get: (h) => (h === 'x-rate-limit-reset' ? '0' : null) }, json: async () => ({ error: 'chwilowo' }) }; }
+  if (zawszeZle && p === zawszeZle) return { ok: false, status: 500, headers: { get: () => null }, json: async () => ({ error: 'serwer' }) };
   const json = (j, status = 200) => ({ ok: status < 300, status, headers: { get: () => null }, json: async () => j });
   if (o.headers.Authorization !== 'Bearer dobry') return json({ error: 'unknown token' }, 401);
   if (p === '/me') return json({ token: { name: 't', permissions: perm } });
@@ -26,7 +29,7 @@ globalThis.fetch = async (u, o) => {
 };
 
 const postep = [];
-const w = await GC.pobierz({ site: 'surgitome', start: wczoraj, token: 'dobry', postep: (n, r) => postep.push([n, r]) });
+const w = await GC.pobierz(Object.assign({ site: 'surgitome', start: wczoraj, token: 'dobry', postep: (n, r) => postep.push([n, r]) }, SZYBKO));
 const d = w.dane;
 ok(d.dni.length === 2 && d.dni[0] === wczoraj && d.dni[1] === dzis, 'dni od startu do dziś');
 ok(JSON.stringify(d.odwiedziny) === '[3,4]', 'odwiedziny bez zdarzeń: ' + JSON.stringify(d.odwiedziny));
@@ -41,17 +44,33 @@ ok(zapytania[0].q.start.endsWith('T00:00:00Z') && /T\d\d:00:00Z$/.test(zapytania
 
 // > 100 ścieżek: pierwsza strona z „more”, następna kończy się 404 — koniec listy, nie błąd (panel znikał przez to od 28.11.2026)
 stronicowanie = true; zapytania = [];
-const w2 = await GC.pobierz({ site: 'surgitome', start: wczoraj, token: 'dobry' });
+const w2 = await GC.pobierz(Object.assign({ site: 'surgitome', start: wczoraj, token: 'dobry' }, SZYBKO));
 ok(JSON.stringify(w2.dane.odwiedziny) === '[3,4]' && Object.keys(w2.dane.zdarzenia).length === 2, '404 na drugiej stronie wyników = koniec listy');
 ok(zapytania.filter((z) => z.p === '/stats/hits').length === 2 && zapytania.find((z) => z.p === '/stats/hits' && z.q.exclude_paths === '1,2,3'), 'druga strona pyta z exclude_paths');
 stronicowanie = false;
 
 for (const [p, oczek] of [[64, true], [65, true], [64 | 2, false], [64 | 4, false], [4, false], [64 | 8, false], [0, false]]) {
   perm = p;
-  ok((await GC.uprawnienia('surgitome', 'dobry')).tylkoOdczyt === oczek, `uprawnienia ${p} → tylko odczyt: ${oczek}`);
+  ok((await GC.uprawnienia('surgitome', 'dobry', SZYBKO)).tylkoOdczyt === oczek, `uprawnienia ${p} → tylko odczyt: ${oczek}`);
 }
 let blad = null;
-try { await GC.pobierz({ site: 'surgitome', start: wczoraj, token: 'zly' }); } catch (e) { blad = e; }
+try { await GC.pobierz(Object.assign({ site: 'surgitome', start: wczoraj, token: 'zly' }, SZYBKO)); } catch (e) { blad = e; }
 ok(blad && blad.status === 401 && /zły klucz/.test(blad.message), 'zły klucz → wyjątek 401');
+// przejściowe błędy GoatCountera (7.12.2026: 429, „Failed to fetch” przy preflight, chwilowe 404) — ponowienie, nie porażka
+perm = 64; awarie = { '/stats/hits': ['siec', 404], '/stats/total': [503, 429] }; zapytania = [];
+const w3 = await GC.pobierz(Object.assign({ site: 'surgitome', start: wczoraj, token: 'dobry' }, SZYBKO));
+ok(JSON.stringify(w3.dane.odwiedziny) === '[3,4]' && w3.dane.total === 10 && w3.zapytan === 26, 'po błędzie sieci, 404, 503 i 429 dane są pobrane');
+ok(zapytania.filter((z) => z.p === '/stats/hits').length === 3 && zapytania.filter((z) => z.p === '/stats/total').length === 3, 'ponowienia: hits ×3, total ×3');
+// jedna lista stale zawodzi → reszta danych wraca, lista oznaczona jako niepełna
+awarie = {}; zawszeZle = '/stats/browsers';
+const w4 = await GC.pobierz(Object.assign({ site: 'surgitome', start: wczoraj, token: 'dobry' }, SZYBKO));
+ok(w4.dane.niepelne.length === 4 && w4.dane.niepelne[0] === 'browsers (7 dni)' && w4.dane.listy['7'].browsers.length === 0 && w4.dane.listy['7'].locations.length === 2, 'niepełne listy: ' + JSON.stringify(w4.dane.niepelne));
+ok(JSON.stringify(w.dane.niepelne) === '[]', 'bez awarii lista niepełnych jest pusta');
+zawszeZle = '';
+// stały błąd na pierwszej stronie → po próbach wyjątek z kodem
+awarie = { '/stats/hits': [404, 404, 404, 404, 404] }; blad = null;
+try { await GC.pobierz(Object.assign({ site: 'surgitome', start: wczoraj, token: 'dobry' }, SZYBKO)); } catch (e) { blad = e; }
+ok(blad && blad.status === 404 && /po 5 próbach/.test(blad.message), 'stały 404 na pierwszej stronie → błąd po 5 próbach: ' + (blad && blad.message));
+awarie = {};
 console.log(bledy ? 'BŁĘDY: ' + bledy : 'gc: errors []');
 process.exit(bledy ? 1 : 0);

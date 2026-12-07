@@ -29,7 +29,7 @@ Hasło musi mieć co najmniej 12 znaków. Najlepsze są 4–5 przypadkowych sł�
 ## Jak odświeżyć dane
 
 - **Same:** codziennie ok. 5:17 (czasu polskiego zimą) i przy każdej publikacji SURGITOME.
-- **Od razu:** kliknij w panelu **„Odśwież dane”**. Panel pobierze aktualne dane prosto z GoatCountera (kilkanaście sekund, postęp widać na przycisku), a przy dacie pojawi się „(pobrane teraz)”. Odświeżone dane są tylko w tym oknie; po ponownym otwarciu panel pokazuje znowu ostatnią publikację.
+- **Od razu:** kliknij w panelu **„Odśwież dane”**. Panel pobierze aktualne dane prosto z GoatCountera (ok. 20 sekund, postęp widać na przycisku; zapytania idą wolniej, żeby nie przekroczyć limitu GoatCountera), a przy dacie pojawi się „(pobrane teraz)”. Odświeżone dane są tylko w tym oknie; po ponownym otwarciu panel pokazuje znowu ostatnią publikację.
 - Jeśli klucz nie został dołączony (ma szersze prawa niż „Read statistics”), przycisk otwiera GitHuba. Kliknij tam **Run workflow → Run workflow** i po kilku minutach przeładuj panel.
 - Panel pokazuje datę danych. Jeśli są starsze niż półtorej doby, wyświetla ostrzeżenie. GitHub wyłącza harmonogram w repozytorium, w którym przez 60 dni nic się nie zmieniło. Wtedy wystarczy raz kliknąć „Run workflow” albo włączyć harmonogram w zakładce Actions.
 

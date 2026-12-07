@@ -97,11 +97,12 @@
     var ban = [];
     if (DANE.przyklad) ban.push('DANE PRZYKŁADOWE — wymyślone, tylko do sprawdzenia wyglądu panelu.');
     if (blad) ban.push('Nie udało się pobrać danych z GoatCountera: ' + blad + ' Widać dane z ostatniej publikacji.');
+    if (DANE.niepelne && DANE.niepelne.length) ban.push('GoatCounter nie oddał części list (' + DANE.niepelne.join(', ') + ') — pozostałe dane są kompletne; spróbuj „Odśwież dane” za chwilę.');
     if (DANE.bladPublikacji && !DANE.naZywo) ban.push('Nocna publikacja nie pobrała danych z GoatCountera (' + DANE.bladPublikacji + '), więc wykresy są puste. Kliknij „Odśwież dane”.');
     if (godz > 36 && !DANE.naZywo) ban.push('Dane mają ' + fmtN(godz / 24) + ' dni. Automatyczne odświeżanie mogło się zatrzymać (GitHub wyłącza harmonogram po 60 dniach bez zmian w repozytorium) — kliknij „Odśwież dane”.');
     $('baner').hidden = !ban.length; $('baner').textContent = ban.join(' ');
     var zyw = !!(DANE.odswiezanie && DANE.odswiezanie.klucz);
-    $('odswiez').title = zyw ? 'Pobiera aktualne dane z GoatCountera (kilkanaście sekund)' : 'Otwiera GitHuba: kliknij „Run workflow”, nowe dane będą po kilku minutach';
+    $('odswiez').title = zyw ? 'Pobiera aktualne dane z GoatCountera (ok. 20 sekund)' : 'Otwiera GitHuba: kliknij „Run workflow”, nowe dane będą po kilku minutach';
   }
   function pokazApp() {
     $('login').hidden = true; $('app').hidden = false;

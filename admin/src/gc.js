@@ -19,42 +19,54 @@
     return out;
   }
 
-  /* jedno zapytanie; błąd → wyjątek z polem status (401 zły klucz, 403 brak uprawnienia) */
-  function klient(site, token, postep) {
-    var k = { zapytan: 0 };
-    k.api = async function (sciezka, params) {
+  /* Odstęp między zapytaniami i przerwy przed ponowieniem. W przeglądarce każde zapytanie z kluczem poprzedza zapytanie
+   * sprawdzające (CORS „preflight”), więc do GoatCountera idą dwa — przy odstępie 300 ms przekraczało to limit 4/s:
+   * odpowiedzi 429, „Failed to fetch” (odrzucony preflight) i przejściowe 404 (stwierdzone 7.12.2026). */
+  var ODSTEP = 650, PRZERWY = [1500, 3000, 5000, 8000];
+
+  /* jedno zapytanie z ponawianiem przejściowych błędów (429, 404, 5xx, błąd sieci); 401/403 i opcje.bez404 (404 = koniec listy)
+   * kończą od razu. Błąd → wyjątek z polem status (0 = błąd sieci). */
+  function klient(site, token, postep, ustawienia) {
+    var k = { zapytan: 0 }, odstep = ustawienia && ustawienia.odstep !== undefined ? ustawienia.odstep : ODSTEP;
+    var przerwy = (ustawienia && ustawienia.przerwy) || PRZERWY;
+    k.api = async function (sciezka, params, opcje) {
       var u = new URL('https://' + site + '.goatcounter.com/api/v0' + sciezka);
       Object.keys(params || {}).forEach(function (p) { if (params[p] !== undefined && params[p] !== '') u.searchParams.set(p, params[p]); });
-      for (var proba = 0; proba < 6; proba++) {
-        var r = await fetch(u, { headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' } });
-        k.zapytan++;
-        if (postep) postep(Math.min(k.zapytan, ZAPYTAN), ZAPYTAN);
-        if (r.status === 429) { await sleep((+r.headers.get('x-rate-limit-reset') || 1) * 1000 + 250); continue; }
-        if (!r.ok) {
-          var opis = '';
-          try { var j = await r.json(); opis = j.error || JSON.stringify(j.errors || ''); } catch (e) { /* bez treści */ }
-          var err = new Error('GoatCounter ' + sciezka + ': HTTP ' + r.status + (r.status === 401 ? ' (zły klucz)' : r.status === 403 ? ' (klucz bez uprawnienia „Read statistics”)' : '') + ' ' + String(opis).slice(0, 120));
-          err.status = r.status;
-          throw err;
+      for (var proba = 0; ; proba++) {
+        var r = null, opis = '';
+        try { r = await fetch(u, { headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' } }); }
+        catch (e) { opis = 'błąd sieci (' + (e.message || e) + ')'; }
+        if (proba === 0) { k.zapytan++; if (postep) postep(Math.min(k.zapytan, ZAPYTAN), ZAPYTAN); }
+        if (r && r.ok) { await sleep(odstep); return r.json(); }
+        var status = r ? r.status : 0;
+        if (r) { try { var j = await r.json(); opis = j.error || JSON.stringify(j.errors || ''); } catch (e) { /* bez treści */ } }
+        var stale = status === 401 || status === 403 || (status === 404 && opcje && opcje.bez404);
+        if (!stale && proba < przerwy.length) {
+          var reset = status === 429 ? (+((r.headers && r.headers.get && r.headers.get('x-rate-limit-reset')) || 1)) * 1000 + 250 : 0;
+          await sleep(Math.max(przerwy[proba], reset));
+          continue;
         }
-        await sleep(300);
-        return r.json();
+        var err = new Error('GoatCounter ' + sciezka + ': ' + (status ? 'HTTP ' + status : 'brak odpowiedzi') +
+          (status === 401 ? ' (zły klucz)' : status === 403 ? ' (klucz bez uprawnienia „Read statistics”)' : '') + ' ' + String(opis).slice(0, 120) +
+          (stale ? '' : ' — po ' + (proba + 1) + ' próbach'));
+        err.status = status;
+        throw err;
       }
-      throw new Error('GoatCounter ' + sciezka + ': wciąż przekroczony limit zapytań');
     };
     return k;
   }
 
   /* uprawnienia klucza (GET /me): tylkoOdczyt = wyłącznie „Read statistics” */
-  async function uprawnienia(site, token) {
-    var me = await klient(site, token).api('/me');
+  async function uprawnienia(site, token, ustawienia) {
+    var me = await klient(site, token, null, ustawienia).api('/me');
     var p = (me.token && me.token.permissions) || 0;
     return { permissions: p, tylkoOdczyt: (p & PERM_STATY) !== 0 && (p & ~(PERM_STATY | PERM_NIC)) === 0 };
   }
 
-  /* o: { site, start (RRRR-MM-DD), token, postep(n, razem) } → dane panelu (bez daty utworzenia) */
+  /* o: { site, start (RRRR-MM-DD), token, postep(n, razem), odstep?, przerwy? } → dane panelu (bez daty utworzenia);
+   * dane.niepelne = listy, których nie udało się pobrać (reszta danych i tak wraca) */
   async function pobierz(o) {
-    var k = klient(o.site, o.token, o.postep);
+    var k = klient(o.site, o.token, o.postep, o);
     var teraz = new Date();
     var koniec = new Date(Date.UTC(teraz.getUTCFullYear(), teraz.getUTCMonth(), teraz.getUTCDate(), teraz.getUTCHours() + 1));
     var start = new Date(o.start + 'T00:00:00Z');
@@ -69,7 +81,7 @@
     for (var strona = 0; strona < 20; strona++) {
       var r;
       try {
-        r = await k.api('/stats/hits', { start: iso(start), end: iso(koniec), limit: 100, group: 'day', exclude_paths: Object.keys(widziane).join(',') });
+        r = await k.api('/stats/hits', { start: iso(start), end: iso(koniec), limit: 100, group: 'day', exclude_paths: Object.keys(widziane).join(',') }, { bez404: strona > 0 });
       } catch (e) {
         if (strona > 0 && e.status === 404) break;
         throw e;
@@ -92,17 +104,19 @@
     (tot.stats || []).forEach(function (s) { if (s.day in idx) lacznie[idx[s.day]] += s.daily || 0; });
 
     // listy (źródła, urządzenia, kraje…) dla zakresów 7 / 30 / 90 dni i całości
-    var listy = {};
+    var listy = {}, niepelne = [];
     for (var z in ZAKRESY) {
       var n = ZAKRESY[z], od = n ? new Date(Date.UTC(teraz.getUTCFullYear(), teraz.getUTCMonth(), teraz.getUTCDate() - n + 1)) : start;
       listy[z] = {};
       for (var i = 0; i < LISTY.length; i++) {
-        var rl = await k.api('/stats/' + LISTY[i], { start: iso(od < start ? start : od), end: iso(koniec), limit: 15 });
+        var rl;
+        try { rl = await k.api('/stats/' + LISTY[i], { start: iso(od < start ? start : od), end: iso(koniec), limit: 15 }); }
+        catch (e) { if (e.status === 401 || e.status === 403) throw e; rl = { stats: [] }; niepelne.push(LISTY[i] + ' (' + (z === 'all' ? 'całość' : z + ' dni') + ')'); }
         listy[z][LISTY[i]] = (rl.stats || []).map(function (s) { return { name: s.name || '(brak)', count: s.count || 0 }; });
       }
     }
     return { dane: { dni: D, odwiedziny: odwiedziny, lacznie: lacznie, zdarzenia: zdarzenia, tytuly: tytuly, sciezki: sciezki.slice(0, 15), listy: listy,
-      total: tot.total || 0, total_events: tot.total_events || 0 }, zapytan: k.zapytan };
+      total: tot.total || 0, total_events: tot.total_events || 0, niepelne: niepelne }, zapytan: k.zapytan };
   }
 
   var API = { LISTY: LISTY, ZAKRESY: ZAKRESY, dni: dni, dzien: dzien, pobierz: pobierz, uprawnienia: uprawnienia };
