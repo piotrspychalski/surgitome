@@ -55,6 +55,8 @@
   var FAV_KEY = 'surgitome-fav', FAV_DEFAULT = ['esoph', 'whip', 'rygb', 'rh', 'ar'], FAV;
   try { FAV = JSON.parse(localStorage.getItem(FAV_KEY)); } catch (e) { FAV = null; }
   if (!Array.isArray(FAV)) FAV = FAV_DEFAULT.slice();
+  // karty scalone w jedną (osie wariantów): gwiazdka zapisana pod dawnym id przechodzi na nową kartę (ANAT.ALIAS)
+  FAV = FAV.map(function (id) { return (A.ALIAS || {})[id] ? A.ALIAS[id][0] : id; }).filter(function (id, k, a) { return a.indexOf(id) === k; });
   FAV = FAV.filter(function (id) { return A.PROCS.some(function (p) { return p.id === id; }); });
   function favIdx() { return FAV.map(function (id) { for (var i = 0; i < A.PROCS.length; i++) if (A.PROCS[i].id === id) return i; return -1; }).filter(function (i) { return i >= 0; }); }
   function isFav(i) { return FAV.indexOf(A.PROCS[i].id) >= 0; }
@@ -104,6 +106,31 @@
       var P = curProc(), v = P.variants[S.vi || 0], multi = P.variants.length > 1;
       try { g.count({ path: 'zabieg/' + P.id + (multi ? '/' + (v.id || S.vi) : ''), title: !multi || !v.short ? P.short : v.short.indexOf(P.short) === 0 ? v.short : P.short + ' — ' + v.short, event: true }); } catch (e) {}
     }, 2000);
+  }
+  /* ---------- osie wariantów: karta = jedna operacja, wariant wybierany w osiach (ANAT.PROCS[].axes, wariant .ax; docs/TECHNICAL.md) ----------
+     Wartość osi ai jest dostępna, gdy istnieje wariant z tą wartością i z wartościami osi wcześniejszych jak w bieżącym wariancie (pierwsza oś — zawsze).
+     Kliknięcie: wariant z tą wartością, osie wcześniejsze bez zmian, w dalszych najbliższy (najmniejsza różnica pozycji wartości; przy remisie wcześniejszy na liście).
+     Oś, w której bieżący wariant nie ma wartości („nie dotyczy”, np. zespolenie tylko przy części operacji), jest ukryta (axShown); brak wartości liczy się jak pozycja -1.
+     Oś z jedną dostępną wartością zostaje widoczna — wybrana wartość i wyszarzone pozostałe (układ wierszy nie skacze przy zmianie wariantu). */
+  function axIdx(ax, id) { for (var i = 0; i < ax.vals.length; i++) if (ax.vals[i].id === id) return i; return -1; }
+  function axTarget(P, ai, val) {
+    var cur = P.variants[S.vi || 0].ax, best = -1, bs = Infinity;
+    P.variants.forEach(function (v, k) {
+      if (v.ax[P.axes[ai].id] !== val) return;
+      for (var j = 0, s = 0; j < P.axes.length; j++) {
+        var a = P.axes[j]; if (j === ai) continue;
+        if (j < ai && v.ax[a.id] !== cur[a.id]) return;
+        s += Math.abs(axIdx(a, v.ax[a.id]) - axIdx(a, cur[a.id]));
+      }
+      if (s < bs) { bs = s; best = k; }
+    });
+    return best;
+  }
+  // przyciski osi ai bieżącej karty: { id, name, title, on — wybrana, ok — dostępna, k — wariant po kliknięciu }
+  function axShown(P, ai) { return P.variants[S.vi || 0].ax[P.axes[ai].id] !== undefined; }
+  function axButtons(P, ai) {
+    var ax = P.axes[ai], cur = P.variants[S.vi || 0].ax[ax.id];
+    return ax.vals.map(function (q) { var k = q.id === cur ? (S.vi || 0) : axTarget(P, ai, q.id); return { id: q.id, name: q.name, title: q.title, on: q.id === cur, ok: k >= 0, k: k }; });
   }
   function switchVariant(k, frame) {
     S.vi = k; S.highlight = null;
@@ -161,7 +188,7 @@
       nav.appendChild(b);
     });
     var all = $('tabsAll'); all.textContent = tr('Wszystkie') + ' (' + L.length + ') ▾'; all.title = tr('Pokaż wszystkie zabiegi kategorii');
-    var P = curProc(), vb = $('variants'); vb.innerHTML = '';
+    var P = curProc(), vb = $('variants'); vb.innerHTML = ''; vb.classList.toggle('axes', !!(P.axes && !P.split));
     // warianty tylko dla zabiegu widocznego w bieżącej zakładce (np. po odgwiazdkowaniu go w Ulubionych — ukryte)
     var showV = P.variants.length > 1 && L.indexOf(S.an) >= 0;
     vb.hidden = !showV;
@@ -170,6 +197,21 @@
       P.variants.forEach(function (v, k) {
         if (k) { var vs = document.createElement('span'); vs.className = 'armvs'; vs.textContent = 'vs'; vb.appendChild(vs); }
         var t = document.createElement('span'); t.className = 'armtag arm' + k; setT(t, v.vshort); vb.appendChild(t);
+      });
+    } else if (showV && P.axes) {
+      // osie wariantów: rząd przycisków na oś (z małą etykietą); wartość bez wariantu przy wybranych osiach wcześniejszych — wyszarzona i niedostępna
+      P.axes.forEach(function (ax, ai) {
+        if (!axShown(P, ai)) return;
+        var g = document.createElement('span'); g.className = 'vaxis'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', tr(ax.name));
+        var lb = document.createElement('span'); lb.className = 'vlabel'; setT(lb, ax.name); g.appendChild(lb);
+        axButtons(P, ai).forEach(function (q) {
+          var b = document.createElement('button'); b.className = 'vbtn'; setT(b, q.name); b.dataset.ax = ax.id; b.dataset.val = q.id;
+          b.setAttribute('aria-pressed', q.on ? 'true' : 'false'); b.disabled = !q.ok;
+          b.title = q.ok ? tr(q.title || q.name) : tr('Brak takiego połączenia');
+          b.onclick = function () { if (!q.on && q.k >= 0) switchVariant(q.k); };
+          g.appendChild(b);
+        });
+        vb.appendChild(g);
       });
     } else if (showV) {
       var lb = document.createElement('span'); lb.className = 'vlabel'; setT(lb, 'Wariant:'); vb.appendChild(lb);

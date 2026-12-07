@@ -10,7 +10,8 @@
   // hyb — dostęp hybrydowy (esofagektomia: laparoskopia + torakotomia)
   var ACC_KINDS = ['open', 'open2', 'hyb', 'lap', 'rob'];
   try { var acc0 = localStorage.getItem(ACC_KEY); if (ACC_KINDS.indexOf(acc0) >= 0) ACC.kind = acc0; } catch (e) {}
-  var ACC_VAR = { 'rh-iso': { open: 'rh-anti' }, 'rh-anti': { lap: 'rh-iso', rob: 'rh-iso' } };
+  // poszerzona: laparoskopia i robot opisane z zespoleniem wewnątrzbrzusznym (izo); dostęp otwarty opisany dla obu zespoleń — bez przełączania
+  var ACC_VAR = { 'rh-iso': { open: 'rh-anti' }, 'rh-anti': { lap: 'rh-iso', rob: 'rh-iso' }, 'rh-ext-anti': { lap: 'rh-ext', rob: 'rh-ext' } };
   var ACC_SKIN = '#e2b59c';
   // podpis okna wyboru — tylko dostępy oferowane w zabiegu (np. bez robota w jelicie cienkim i ileostomii)
   function accPrompt(X) {

@@ -16,7 +16,7 @@ function boot(lang){ const dom=new JSDOM(html,{runScripts:'outside-only',pretend
   w.matchMedia=()=>({matches:false,addEventListener(){}});
   w.HTMLCanvasElement.prototype.getContext=function(){return new Proxy({},{get(_,k){ if(k==='createImageData') return (a,b)=>({data:new Uint8ClampedArray(a*b*4)}); if(k==='measureText') return ()=>({width:10}); return ()=>null; }, set(){return true}})};
   w.THREE=T; w.eval(orbit); w.addEventListener('error',e=>errs.push(e.message||String(e.error))); w.eval(sc[0]); w.eval(sc[1]); return w; }
-const NEW={ tcei:'colon', hrev:'colon', iclo:'colon', appy:'colon', chole:'hpb', gstom:'upper', witzel:'sb' };
+const NEW={ ira:'colon', hrev:'colon', iclo:'colon', appy:'colon', chole:'hpb', gstom:'upper', witzel:'sb' };
 const lblOn=w=>[...w.document.querySelectorAll('#labels .lbl')].filter(e=>e.style.display!=='none'&&e.style.opacity!=='0');
 (async()=>{
   let w=boot(); await sleep(300); const A=w.ANAT, S=w.__sgTest.state();

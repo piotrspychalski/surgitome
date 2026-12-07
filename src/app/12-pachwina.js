@@ -129,14 +129,10 @@
         return { lower: lower, top: top, bot: bot, edges: edges, nt: nt, tr: tr };
       }
       ant.slabs = [slab(true), slab(false)];
-      // skóra podbrzusza poza bryłą (orientacja): przesunięta w głąb bufora głębi — w miejscu styku wygrywa bryła
-      var mBody = mat(GR_COL.skin, { rough: 0.8 }); mBody.polygonOffset = true; mBody.polygonOffsetFactor = 2; mBody.polygonOffsetUnits = 4;
+      // tułów ze slajdu „Dostęp” (12-powloki: wallTorso) wokół bryły pachwiny — ten sam model ściany; skóra cofnięta w buforze głębi: na styku wygrywa bryła
       (function () {
-        var X0 = -12.4, X1 = 7.5, Y0 = -17.5, Y1 = -1.5, nx = 100, ny = 80, P = [], idx = [], g = track(new THREE.BufferGeometry());
-        for (var j = 0; j <= ny; j++) for (var i = 0; i <= nx; i++) { var y = Y0 + (Y1 - Y0) * j / ny, x = X0 + (X1 - X0) * i / nx, w = B.W(y) * 0.995; x = Math.max(-w, Math.min(w, x)); var p = B.at(x, y, 0, 0); P.push(p.x, p.y, p.z); }
         function inBlock(x, y) { var q = G.st(x, y); return q[0] > S0 + 0.01 && q[0] < S1 - 0.01 && q[1] > TB + 0.06 && q[1] < TT - 0.06; }
-        for (var j2 = 0; j2 < ny; j2++) for (var i2 = 0; i2 < nx; i2++) { var a = j2 * (nx + 1) + i2, b = a + nx + 1, cx = (P[a * 3] + P[(b + 1) * 3]) / 2, cy = (P[a * 3 + 1] + P[(b + 1) * 3 + 1]) / 2; if (!inBlock(cx, cy)) idx.push(a, a + 1, b, b, a + 1, b + 1); }
-        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setIndex(idx); g.computeVertexNormals(); ant.body = new THREE.Mesh(g, mBody); grp.add(ant.body);
+        ant.torso = wallTorso({ clip: inBlock, behind: true, op: 1.2, res: 2.5 }); ant.body = ant.torso.grp; grp.add(ant.body);
       })();
       ant.updSkin = function (st) {
         ant.slabs.forEach(function (sl) {
@@ -317,18 +313,19 @@
       lap.sut = tubeMesh(mSut); (function () { var pts = []; for (var i = 0; i <= 26; i++) { var s = SA + (SB - SA) * i / 26, t = tInc(s) + (i % 2 ? 0.1 : -0.1); pts.push(IS(s, t, per0(s, t) + 0.04)); } setTube(lap.sut, pts, 0.03, 300); })();
       // siatka 15 × 10 cm na otworze mięśniowo-łonowym; pinezki (TAPP); strefy bez mocowania (trójkąt zagłady i bólu)
       var MP = G.MESH_P, mMesh = wallMeshMat(), mEdge = wallMeshEdgeMat(), edP = tubeMesh(mEdge);   // siatka wyróżniona (12-powloki) z obramowaniem
-      lap.mesh = surf(60, 46, MP.s, function () { return MP.t; }, mMesh, null, function (s, t) { return [s * L / 0.32, t / 0.32]; }); lap.mesh.mesh.renderOrder = 3;
+      lap.mesh = surf(60, 46, MP.s, function () { return MP.t; }, mMesh, null, function (s, t) { return [s * L / 0.32, t / 0.32]; }); lap.mesh.mesh.renderOrder = edP.renderOrder = 5;   // po otrzewnej (4) — siatka bez zamglenia
       (function () { var c = []; for (var j = 0; j <= 46; j++) for (var i = 0; i <= 60; i++) { var s = MP.s[0] + (MP.s[1] - MP.s[0]) * i / 60, t = MP.t[0] + (MP.t[1] - MP.t[0]) * j / 46, P = V(), N = V(); ISpair(s, t, P, N); c.push({ P: P, N: N, b: Math.max(0.19, cover(s, t) + 0.05) }); } lap.mesh.c = c; })();
       lap.mesh.update(function (s, t, u, v, q) { IS(s, t, 0.2, q); });   // UV
       lap.updMesh = function (st) {
         var vis = st.mesh > 0.01; lap.mesh.mesh.visible = edP.visible = vis; mMesh.opacity = mEdge.opacity = st.mesh; if (!vis) return;
+        lap.mesh.mesh.renderOrder = edP.renderOrder = st.close > 0.3 ? 3 : 5;   // po zamknięciu otrzewnej siatka pod nią
         var P = lap.mesh.P; lap.mesh.c.forEach(function (c, k) { var off = c.b + 1.0 * (1 - st.mesh); P[k * 3] = c.P.x + c.N.x * off; P[k * 3 + 1] = c.P.y + c.N.y * off; P[k * 3 + 2] = c.P.z + c.N.z * off; }); done(lap.mesh.g);
         wallMeshEdgeSet(edP, wallGridRim(P, 60, 46), 0.05, true);
       };
       lap.tacks = new THREE.Group(); grp.add(lap.tacks);
       if (op === 'tapp') G.TACKS.forEach(function (p) { var m = new THREE.Mesh(track(new THREE.TorusGeometry(0.13, 0.04, 6, 16)), mat('#9aa5ae', { rough: 0.3 })), c = Math.max(0.19, cover(p[0], p[1]) + 0.05); m.position.copy(IS(p[0], p[1], c + 0.04)); m.lookAt(IS(p[0], p[1], c + 1)); lap.tacks.add(m); });
       function zone(edgeA, edgeB, col) { var g = surf(10, 16, [0, 1], function () { return [0, 1]; }, mat(col, { op: 0, dw: false, rough: 0.9 }));
-        g.update(function (s, t, u, v, q) { var a = lerpPL(edgeA, v), b = lerpPL(edgeB, v); IS(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, 0.23, q); }); g.mesh.renderOrder = 5; return g; }
+        g.update(function (s, t, u, v, q) { var a = lerpPL(edgeA, v), b = lerpPL(edgeB, v); IS(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, 0.23, q); }); g.mesh.renderOrder = 6; return g; }
       var vasD = [[0.47, 0.6], [0.41, -0.15], [0.34, -0.95], [0.25, -1.45]], testD = [[0.53, 0.6], [0.54, -0.2], [0.57, -1.0], [0.6, -1.9]];
       lap.doom = zone(vasD, testD, GR_COL.doom);
       lap.pain = zone([[0.56, 0.12], [0.56, -0.3], [0.58, -1.0], [0.61, -1.9]], [[0.98, 0.12], [0.97, -0.3], [0.96, -1.0], [0.95, -1.9]], GR_COL.pain);

@@ -52,12 +52,12 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   $('strip').querySelectorAll('.step')[1].click(); await sleep(400);
   ok(!w.__sgTest.model().access.grp.visible&&$('acc').hidden&&$('ctxAcc').hidden,'powłoki lub okno widoczne poza slajdem „Dostęp”');
   // wszystkie zabiegi jelitowe: slajd „Dostęp”; porty na skórze, w obrębie powłok, co ≥ 6 cm (3,66 j.), trokary laparoskopowe 12 mm w mięśniu prostym
-  const BOW=['sb','witzel','rh','sf','lh','sig','ar','apr','ira','ipaa','tcei','hartmann','hrev','ileo','appy'], CM=1/1.64;
+  const BOW=['sb','witzel','rh','sf','lh','sig','ar','apr','ira','hartmann','hrev','ileo','appy'], CM=1/1.64;   // ira = karta „Kolektomia” (dawne ipaa i tcei to jej warianty)
   A.PROCS.filter(p=>p.cat==='colon'||p.cat==='sb').forEach(p=>{ if(p.id==='zakres') return; ok(BOW.includes(p.id)||p.id==='iclo','zabieg jelitowy bez slajdu „Dostęp”: '+p.id); });
   // zamknięcie ileostomii: tylko dostęp przez miejsce stomii (cięcie wokół stomii), bez laparoskopii i robota
   ok(A.ACCESS.iclo&&A.ACCESS.iclo.open&&!A.ACCESS.iclo.lap&&!A.ACCESS.iclo.rob&&A.ACCESS.iclo.open.cuts[0].disc,'zamknięcie ileostomii: dostęp inny niż przez miejsce stomii');
-  BOW.forEach(id=>{ const X=A.ACCESS[id]; ok(X&&X.open&&X.lap,id+': brak dostępu otwartego lub laparoskopowego');
-    A.PROCS.find(p=>p.id===id).variants.forEach(v=>ok(v.access===id||(v.access===v.id&&A.ACCESS[v.id]),v.id+': brak slajdu „Dostęp”'));   // wariant może mieć własny dostęp (rh-ext)
+  BOW.forEach(id=>A.PROCS.find(p=>p.id===id).variants.forEach(v=>ok(v.access===id||(v.access===v.id&&A.ACCESS[v.id]),v.id+': brak slajdu „Dostęp”')));   // wariant może mieć własny dostęp (rh-ext, warianty kolektomii)
+  [...new Set(BOW.flatMap(id=>[id].concat(A.PROCS.find(p=>p.id===id).variants.map(v=>v.access))))].forEach(id=>{ const X=A.ACCESS[id]; ok(X&&X.open&&X.lap,id+': brak dostępu otwartego lub laparoskopowego');
     ['open','lap','rob'].forEach(k=>{ const D=X[k]; if(!D) return;
       ok(D.title&&D.text&&D.short,id+'/'+k+': brak tytułu, opisu lub podpisu w oknie');
       (D.ports||[]).forEach((P,i)=>{ ok(Math.abs(P.at[0])<B.W(P.at[1])*0.85&&P.at[1]<B.LM.xiph[1]&&P.at[1]>B.LM.pubis[1]+1.2,id+'/'+k+': port '+i+' poza powłokami brzucha');
