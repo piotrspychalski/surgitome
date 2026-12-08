@@ -1088,7 +1088,7 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 
 ## Endokrynologia
 
-### Tyreoidektomia — warianty zakresu (`thyr`)
+### Tyreoidektomia — zakres operacji i limfadenektomia (`thyr`)
 
 389. Randolph GW, Dralle H, Abdullah H, Barczynski M, Bellantone R, Brauckhoff M, et al.; International Intraoperative Monitoring Study Group. Electrophysiologic recurrent laryngeal nerve monitoring during thyroid and parathyroid surgery: international standards guideline statement. Laryngoscope. 2011;121 Suppl 1:S1-16. [PubMed 21181860](https://pubmed.ncbi.nlm.nih.gov/21181860/) · [doi:10.1002/lary.21119](https://doi.org/10.1002/lary.21119)  
    *wytyczne / konsensus* — Neuromonitoring nerwu krtaniowego wstecznego: standard L1–V1–R1–R2–V2–L2 (laryngoskopia przed operacją i po niej)
