@@ -299,6 +299,8 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 
 ### Dywersja żółciowo-trzustkowa — rodzaj operacji (`ds`)
 
+*Warianty `bpdds`, `sadis` (dawna karta `ds`):*
+
 99. Marceau P, Biron S, Bourque RA, Potvin M, Hould FS, Simard S. Biliopancreatic Diversion with a New Type of Gastrectomy. Obes Surg. 1993;3(1):29-35. [PubMed 10757900](https://pubmed.ncbi.nlm.nih.gov/10757900/) · [doi:10.1381/096089293765559728](https://doi.org/10.1381/096089293765559728)  
    *opis oryginalny* — Gastrektomia „parietalna” (rękaw) z odźwiernikiem i zespoleniem dwunastniczo-krętniczym — prekursor DS.
 100. Parrott J, Frank L, Rabena R, Craggs-Dino L, Isom KA, Greiman L. American Society for Metabolic and Bariatric Surgery Integrated Health Nutritional Guidelines for the Surgical Weight Loss Patient 2016 Update: Micronutrients. Surg Obes Relat Dis. 2017;13(5):727-41. [PubMed 28392254](https://pubmed.ncbi.nlm.nih.gov/28392254/) · [doi:10.1016/j.soard.2016.12.018](https://doi.org/10.1016/j.soard.2016.12.018)  
