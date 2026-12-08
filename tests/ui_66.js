@@ -2,7 +2,7 @@
 // Wspólne elementy kart scalonych (docs/TECHNICAL.md „Osie wariantów”): p.vdef — wariant otwierany kliknięciem karty i wyszukaniem karty, „Dalej” z poprzedniej
 // karty od pierwszego wariantu; v.base — piśmiennictwo dawnej karty (karta z refsByVariant, okienko wariantu i pełna lista); wariant przebudowany dla guza
 // zachowuje base i ax; wyszukiwarka — słowa spoza nazwy karty muszą wszystkie trafić w nazwę wariantu, pełny tytuł wariantu przed trafieniem tylko w opisie.
-// Żadna karta na main nie używa jeszcze vdef ani base — test dopisuje je między rdzeniem a aplikacją (Kolektomia: vdef = ipaa, stc.base = apr).
+// Test dopisuje vdef i base między rdzeniem a aplikacją (Kolektomia: vdef = ipaa, stc.base = apr); karty kategorii z vdef / base — w ich testach (lista niżej).
 const {JSDOM}=require('jsdom'); const fs=require('fs'), path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'../dist/surgitome.html'),'utf8').replace(/<script src[^>]*><\/script>/g,'');
 const T=Object.assign({},require('three'));
@@ -37,7 +37,9 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   // --- wariant przebudowany dla położenia guza zachowuje dawną kartę (base) i położenie w osiach (ax)
   { const v=P('rh').variants.find(v=>v.id==='rh-ext'); v.base='rh'; const a=v.adapt(0.36); delete v.base;
     ok(!!a&&a.base==='rh'&&JSON.stringify(a.ax)===JSON.stringify(v.ax),'adapt: base/ax '+(a&&a.base)+' '+JSON.stringify(a&&a.ax)); }
-  ok(!A.PROCS.some(p=>p.vdef&&p.id!=='ira')&&!A.PROCS.some(p=>p.variants.some(v=>v.base&&v.id!=='stc')),'karta z vdef albo wariant z base poza danymi testu — dopisz do tego testu albo do testu kategorii');
+  // vdef / base sprawdzane gdzie indziej — id i test kategorii: bpdds, sadis (base 'ds') — ui_63 (bariatria)
+  const VDEF_OK={ ira: 1 }, BASE_OK={ stc: 1, bpdds: 1, sadis: 1 };
+  ok(!A.PROCS.some(p=>p.vdef&&!VDEF_OK[p.id])&&!A.PROCS.some(p=>p.variants.some(v=>v.base&&!BASE_OK[v.id])),'karta z vdef albo wariant z base poza danymi testu — dopisz do tego testu albo do testu kategorii');
 
   // --- p.vdef: kliknięcie karty i wyszukanie karty otwierają wariant domyślny; karta bez vdef — pierwszy wariant
   await tab('Kolektomia'); ok(card()==='ira'&&vid()==='ipaa','karta Kolektomia otwiera '+card()+'/'+vid()+' zamiast vdef (ipaa)');
