@@ -56,7 +56,7 @@
   // widok laparoskopowy (model obrócony: x' = −x, y' = z, z' = y): kamera od strony pępka, w jamie brzusznej (powłoki uniesione odmą)
   var CP = { t: [4.8, 2.3, -12.6], tp: [4.8, 2.3, -12.6], az: -24, el: 28, k: 0.34, kp: 0.3 }, CP2 = { t: [4.7, 2.2, -12.7], tp: [4.7, 2.2, -12.7], az: -24, el: 30, k: 0.31, kp: 0.27 };   // optyka w jamie (sprawdzone: 2 j. pod otrzewną)
   var LICH_FR = [
-    { k: 'normal', kind: 'orbit', m0: 0, m1: 0, cam: 'custom', camP: CL, short: 'Pachwina', title: 'Przepuklina pachwinowa skośna',
+    { k: 'normal', kind: 'orbit', m0: 0, m1: 0, cam: 'custom', camP: { t: [-3.6, -11, 4], tp: [-3.6, -11.2, 4], az: -10, el: -6, k: 1.4, kp: 1.6 },   /* tułów — gdzie jest pachwina */ short: 'Pachwina', title: 'Przepuklina pachwinowa skośna',
       cap: 'Okolica pachwinowa prawa od przodu. Więzadło pachwinowe biegnie od kolca biodrowego przedniego górnego do guzka łonowego; nad pierścieniem pachwinowym powierzchownym uwypuklenie przepukliny. Linia przerywana — planowane cięcie.' },
     { k: 'inc', kind: 'orbit', m0: 0, m1: 1, dur: 5, cam: 'custom', camP: CL, short: 'Cięcie', title: 'Cięcie skóry i tkanki podskórnej',
       cap: 'Cięcie 5–6 cm od guzka łonowego bocznie, równolegle do więzadła pachwinowego, ok. 2 cm nad nim. Po rozsunięciu tkanki podskórnej widać rozcięgno mięśnia skośnego zewnętrznego i pierścień pachwinowy powierzchowny, z którego wychodzi powrózek nasienny.' },

@@ -29,9 +29,12 @@ const linked=li=>li.className==='rbook'||[...li.querySelectorAll('a')].some(a=>/
     for(let si=0; si<sn; si++){ if(!subs.hidden){ subs.querySelectorAll('.sub')[si].click(); await sleep(30); }
     for(let ti=0; ti<D.querySelectorAll('#tabs .tab').length; ti++){
       D.querySelectorAll('#tabs .tab')[ti].click(); await sleep(30);
-      const vb=[...D.querySelectorAll('#variants .vbtn')], vn=Math.max(1,vb.length);
+      // karta z osiami wariantów: każdy wariant wybierany przyciskami jego wartości na osiach (przycisków jest inna liczba niż wariantów)
+      const S_=w.__sgTest.state(), PR=w.ANAT.PROCS[S_.an], vb=[...D.querySelectorAll('#variants .vbtn')], vn=PR.axes?PR.variants.length:Math.max(1,vb.length);
       for(let vi=0; vi<vn; vi++){
-        if(vb.length){ D.querySelectorAll('#variants .vbtn')[vi].click(); await sleep(30); }
+        if(PR.axes){ const V=PR.variants[vi]; for(const a of PR.axes){ const val=(V.ax||{})[a.id]; if(val===undefined) continue; const b=D.querySelector('#variants .vbtn[data-ax="'+a.id+'"][data-val="'+val+'"]'); if(b&&b.getAttribute('aria-pressed')!=='true'){ b.click(); await sleep(30); } }
+          ok((S_.vi||0)===vi,'wariant '+V.id+' nieosiągalny przyciskami osi'); }
+        else if(vb.length){ D.querySelectorAll('#variants .vbtn')[vi].click(); await sleep(30); }
         const st=w.__sgTest.state(), L=refs(), who=c.textContent+' / '+D.getElementById('pTitle').textContent+' #'+vi;
         ok(!D.getElementById('pRefs').hidden && L.length>=2,'za mało piśmiennictwa: '+who+' ('+L.length+')');
         ok(L.every(linked),'pozycja bez odnośnika: '+who);
