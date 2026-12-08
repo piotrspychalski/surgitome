@@ -200,6 +200,11 @@
       var AX_KOL = [{ id: 'zakres', name: 'Zakres', vals: [{ id: 'sub', name: 'Subtotalna', title: 'Z pozostawieniem odbytnicy' }, { id: 'prokto', name: 'Proktokolektomia', title: 'Z usunięciem odbytnicy' }] },
         { id: 'zesp', name: 'Zespolenie', vals: [{ id: 'ira', name: 'IRA', title: 'Zespolenie krętniczo-odbytnicze' }, { id: 'ipaa', name: 'IPAA', title: 'Zbiornik J z zespoleniem krętniczo-odbytowym' },
           { id: 'endi', name: 'Ileostomia końcowa', title: 'Bez zespolenia' }] }];
+      // bariatria (7.12.2026): 3 karty zamiast 5 — „Bypass żołądkowy” (dawne rygb + oagb) i „Dywersja żółciowo-trzustkowa” (dawne ds + bpd); ANAT.ALIAS niżej
+      var AX_BYP = [{ id: 'zesp', name: 'Zespolenie', vals: [{ id: 'ry', name: 'Roux-en-Y (RYGB)', title: 'Dwa zespolenia: żołądkowo-jelitowe i jelitowo-jelitowe' },
+        { id: 'oagb', name: 'Jednozespoleniowe (OAGB)', title: 'Jedno zespolenie z pętlą jelita czczego (MGB)' }] }];
+      var AX_DYW = [{ id: 'rodzaj', name: 'Rodzaj', vals: [{ id: 'scop', name: 'Scopinaro', title: 'Resekcja dystalna żołądka, pętla Roux' },
+        { id: 'bpdds', name: 'BPD-DS', title: 'Przełączenie dwunastnicze: rękaw, pętla Roux' }, { id: 'sadis', name: 'SADI-S', title: 'Przełączenie dwunastnicze: rękaw, jedno zespolenie' }] }];
       var esoP = multi('eso', 'esoph', 'Esofagektomia', 'Esofagektomia — warianty resekcji i rekonstrukcji', [P(esoAnat('il'), 'Ivor Lewis'), P(esoAnat('il', true), 'Ivor Lewis — bok-do-boku'), P(esoAnat('mck'), 'McKeown'), P(esoAnat('mck', true), 'McKeown — bok-do-boku'), P(esoAnat('the'), 'Przezrozworowa (Orringer)'), P(esoAnat('aki'), 'Akiyama'), P(esoAnat('col'), 'Interpozycja okrężnicy')]);
       esoP.distinct = true;
       var LIST = [
@@ -207,12 +212,12 @@
         multi('upper', 'dg', 'Resekcja dystalna', 'Resekcja dystalna żołądka — warianty rekonstrukcji', [P(BI, 'Billroth I'), P(B2, 'Billroth II'), P(B2BR, 'Billroth II + Braun'), P(DGRY, 'Roux-en-Y')]),
         one(TG, 'Gastrektomia całkowita', 'Gastrektomia całkowita z rekonstrukcją Roux-en-Y'),
         one(SLV, 'Rękawowa resekcja (sleeve)', 'Rękawowa resekcja żołądka (sleeve gastrectomy)'),
-        one(RYGB, 'Bypass Roux-en-Y (RYGB)', 'Pomostowanie żołądkowe Roux-en-Y (RYGB)'),
-        one(OAGB, 'Bypass jednozespoleniowy (OAGB)', 'Jednozespoleniowe pomostowanie żołądkowe (OAGB / MGB)'),
+        multi('upper', 'rygb', 'Bypass żołądkowy', 'Pomostowanie żołądkowe (bypass) — rodzaj zespolenia', [P(RYGB, 'Roux-en-Y (RYGB)', { zesp: 'ry' }),
+          P(OAGB, 'Jednozespoleniowy (OAGB)', { zesp: 'oagb' })], AX_BYP, true),
         one(GEBP, 'Gastroenterostomia omijająca', 'Gastroenterostomia omijająca'),
         multi('upper', 'gstom', 'Gastrostomia', 'Gastrostomia — warianty', [P(gstomAnat(true), 'PEG'), P(gstomAnat(false), 'Stamm')]),
-        one(SCOP, 'BPD (Scopinaro)', 'Wyłączenie żółciowo-trzustkowe sposobem Scopinaro'),
-        multi('upper', 'ds', 'Przełączenie dwunastnicze', 'Przełączenie dwunastnicze — warianty', [P(SADIS, 'SADI-S'), P(BPDDS, 'BPD-DS')]),
+        multi('upper', 'ds', 'Dywersja żółciowo-trzustkowa', 'Dywersja żółciowo-trzustkowa — rodzaj operacji', [P(SCOP, 'Scopinaro (BPD)', { rodzaj: 'scop' }),
+          P(BPDDS, 'BPD-DS', { rodzaj: 'bpdds' }), P(SADIS, 'SADI-S', { rodzaj: 'sadis' })], AX_DYW),   // piśmiennictwo: wspólne „ds” + wariantu (do czasu v.base)
         multi('hpb', 'whip', 'Whipple (klasyczny)', 'Pankreatoduodenektomia sposobem Whipple’a — warianty zespolenia trzustkowego', [P(whipple(false, false), 'PJ + HJ + GJ'), P(whipple(false, true), 'PG + HJ + GJ')]),
         multi('hpb', 'pppd', 'Traverso-Longmire (PPPD)', 'Pankreatoduodenektomia z zachowaniem odźwiernika (Traverso-Longmire)', [P(whipple(true, false), 'PJ + HJ + DJ'), P(whipple(true, true), 'PG + HJ + DJ')]),
         one(HJ, 'Hepatikojejunostomia (Roux-en-Y)'),
@@ -302,9 +307,9 @@
         var f = ADAPT[v.id]; if (!f) return;
         v.adapt = function (t) { var r = f(t); if (!r) return null; var a = prepare(r[0]); a.vshort = v.vshort; a.cutTools = a.cutTools.concat([r[1]]); a.tumour = true; a.tumourDef = v.tumourDef; if (/^(lh|ar|apr|sig|sf)/.test(v.id)) tiBg(a); a.adapted = t; a.access = v.access; return a; };   // tumourDef: bez niego guz wracał na wstępnicę (GUZ_DEF)
       }); });
-      var BAR = { sleeve: 1, rygb: 1, oagb: 1, ds: 1, bpd: 1 }, ORDER = ['eso', 'upper', 'bar', 'hpb', 'sb', 'colon'];
+      var BAR = { sleeve: 1, rygb: 1, ds: 1 }, ORDER = ['eso', 'upper', 'bar', 'hpb', 'sb', 'colon'];
       LIST.forEach(function (p) { if (BAR[p.id]) p.cat = 'bar'; });
-      var SEQ = ['esoph', 'dg', 'tg', 'gebp', 'gstom', 'sleeve', 'rygb', 'oagb', 'ds', 'bpd', 'whip', 'pppd', 'dp', 'hj', 'cdd', 'drain',
+      var SEQ = ['esoph', 'dg', 'tg', 'gebp', 'gstom', 'sleeve', 'rygb', 'ds', 'whip', 'pppd', 'dp', 'hj', 'cdd', 'drain',
         'sb', 'witzel', 'zakres', 'rh', 'sf', 'lh', 'sig', 'ar', 'apr', 'ira', 'hartmann', 'hrev', 'ileo', 'iclo', 'appy'];
       LIST.forEach(checkAxes);   // osie wariantów — poprawność danych (wyżej)
       return LIST.map(function (p, i) { var s = SEQ.indexOf(p.id); return [ORDER.indexOf(p.cat) * 100 + (s < 0 ? 90 + i : s), p]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
@@ -315,7 +320,7 @@
     SUBS: { colon: [{ name: 'Kolektomie', ids: ['zakres', 'rh', 'sf', 'lh', 'sig', 'ira'] }, { name: 'Odbytnica', ids: ['ar', 'apr'] },
       { name: 'Stomie', ids: ['hartmann', 'hrev', 'ileo', 'iclo'] }, { name: 'Wyrostek', ids: ['appy'] }] },
     // dawne id kart scalonych w jedną (osie wariantów): stare id → [id karty, id wariantu] — ulubione zapisane pod starym id trafiają do nowej karty
-    ALIAS: { ipaa: ['ira', 'ipaa'], tcei: ['ira', 'stc'] },
+    ALIAS: { ipaa: ['ira', 'ipaa'], tcei: ['ira', 'stc'], oagb: ['rygb', 'oagb'], bpd: ['ds', 'bpd'] },
     checkAxes: checkAxes,
     resectionFor: resectionFor, COL: COL, BODY: BODY, ACCESS: ACCESS, curveOf: curveOf, buildTube: buildTube, nearestT: nearestT, papillaPoint: papillaPoint, V: V, endoGeometries: endoGeometries,
     // klocki dla modułu badań (09-badania.js); tylko funkcje i krzywe

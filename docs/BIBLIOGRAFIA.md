@@ -259,7 +259,7 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 83. Oshiro T, Ohta M, Nabekura T, Seki Y, Nagao Y, Tsuboi K, et al. Staple line leakage after laparoscopic sleeve gastrectomy in Japan: a nationwide survey. Surg Today. 2025;55(11):1535-41. [PubMed 40369377](https://pubmed.ncbi.nlm.nih.gov/40369377/) · [doi:10.1007/s00595-025-03057-3](https://doi.org/10.1007/s00595-025-03057-3)  
    *wyniki badań* — Przeciek z linii zszywek po SG w ponad 90% przy kącie Hisa.
 
-### Pomostowanie żołądkowe Roux-en-Y (RYGB) (`rygb`)
+### Pomostowanie żołądkowe (bypass) — rodzaj zespolenia (`rygb`)
 
 84. Mason EE, Ito C. Gastric bypass in obesity. Surg Clin North Am. 1967;47(6):1345-51. [PubMed 6073761](https://pubmed.ncbi.nlm.nih.gov/6073761/) · [doi:10.1016/s0039-6109(16)38384-0](https://doi.org/10.1016/s0039-6109(16)38384-0)  
    *opis oryginalny* — Oryginalny opis pomostowania żołądkowego (gastric bypass) w leczeniu otyłości.
@@ -278,7 +278,7 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 91. Coblijn UK, Goucham AB, Lagarde SM, Kuiken SD, van Wagensveld BA. Development of ulcer disease after Roux-en-Y gastric bypass, incidence, risk factors, and patient presentation: a systematic review. Obes Surg. 2014;24(2):299-309. [PubMed 24234733](https://pubmed.ncbi.nlm.nih.gov/24234733/) · [doi:10.1007/s11695-013-1118-5](https://doi.org/10.1007/s11695-013-1118-5)  
    *wyniki badań* — Owrzodzenie brzeżne na GJ po RYGB: częstość ok. 4,6%, czynniki ryzyka.
 
-### Jednozespoleniowe pomostowanie żołądkowe (OAGB / MGB) (`oagb`)
+*Tylko wariant `oagb`:*
 
 92. Rutledge R. The mini-gastric bypass: experience with the first 1,274 cases. Obes Surg. 2001;11(3):276-80. [PubMed 11433900](https://pubmed.ncbi.nlm.nih.gov/11433900/) · [doi:10.1381/096089201321336584](https://doi.org/10.1381/096089201321336584)  
    *opis oryginalny* — Oryginalny opis mini-gastric bypass: długi wąski zbiornik i pętla omega.
@@ -295,53 +295,53 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 98. Mitra A, Bhambri A, Fehervari M, Parmar C. Long-Term Outcomes of One Anastomosis Gastric Bypass: A Systematic Review and Meta-Analysis of 5-Year and Beyond. Obes Surg. 2026;36(1):71-87. [PubMed 41094294](https://pubmed.ncbi.nlm.nih.gov/41094294/) · [doi:10.1007/s11695-025-08339-w](https://doi.org/10.1007/s11695-025-08339-w)  
    *wyniki badań* — Metaanaliza ≥5 lat po OAGB: refluks żółciowy ok. 4%, owrzodzenie brzeżne ok. 2%.
 
-### Przełączenie dwunastnicze — warianty (`ds`)
+### Dywersja żółciowo-trzustkowa — rodzaj operacji (`ds`)
 
 99. Marceau P, Biron S, Bourque RA, Potvin M, Hould FS, Simard S. Biliopancreatic Diversion with a New Type of Gastrectomy. Obes Surg. 1993;3(1):29-35. [PubMed 10757900](https://pubmed.ncbi.nlm.nih.gov/10757900/) · [doi:10.1381/096089293765559728](https://doi.org/10.1381/096089293765559728)  
    *opis oryginalny* — Gastrektomia „parietalna” (rękaw) z odźwiernikiem i zespoleniem dwunastniczo-krętniczym — prekursor DS.
 100. Parrott J, Frank L, Rabena R, Craggs-Dino L, Isom KA, Greiman L. American Society for Metabolic and Bariatric Surgery Integrated Health Nutritional Guidelines for the Surgical Weight Loss Patient 2016 Update: Micronutrients. Surg Obes Relat Dis. 2017;13(5):727-41. [PubMed 28392254](https://pubmed.ncbi.nlm.nih.gov/28392254/) · [doi:10.1016/j.soard.2016.12.018](https://doi.org/10.1016/j.soard.2016.12.018)  
    *wytyczne / konsensus* — Wytyczne ASMBS: suplementacja i kontrola niedoborów (A, D, E, K, żelazo, wapń) po BPD/DS.
 
-*Tylko wariant `sadis`:*
+*Tylko wariant `bpd`:*
 
-101. Sánchez-Pernaute A, Rubio Herrera MA, Pérez-Aguirre E, García Pérez JC, Cabrerizo L, Díez Valladares L, et al. Proximal duodenal-ileal end-to-side bypass with sleeve gastrectomy: proposed technique. Obes Surg. 2007;17(12):1614-8. [PubMed 18040751](https://pubmed.ncbi.nlm.nih.gov/18040751/) · [doi:10.1007/s11695-007-9287-8](https://doi.org/10.1007/s11695-007-9287-8)  
-   *opis oryginalny* — Oryginalny opis SADI-S: rękaw i zespolenie dwunastniczo-krętnicze koniec-do-boku, pętla omega.
-102. Kallies K, Rogers AM; American Society for Metabolic and Bariatric Surgery Clinical Issues Committee. American Society for Metabolic and Bariatric Surgery updated statement on single-anastomosis duodenal switch. Surg Obes Relat Dis. 2020;16(7):825-30. [PubMed 32371036](https://pubmed.ncbi.nlm.nih.gov/32371036/) · [doi:10.1016/j.soard.2020.03.020](https://doi.org/10.1016/j.soard.2020.03.020)  
-   *wytyczne / konsensus* — Stanowisko ASMBS 2020: SADI-S zaakceptowany jako zabieg bariatryczny; przegląd techniki i wyników.
-103. Brown WA, de Leon Ballesteros GP, Ooi G, Higa K, Himpens J, Torres A, et al.; IFSO appointed task force reviewing the literature on SADI-S/OADS. Single Anastomosis Duodenal-Ileal Bypass with Sleeve Gastrectomy/One Anastomosis Duodenal Switch (SADI-S/OADS) IFSO Position Statement-Update 2020. Obes Surg. 2021;31(1):3-25. [PubMed 33409979](https://pubmed.ncbi.nlm.nih.gov/33409979/) · [doi:10.1007/s11695-020-05134-7](https://doi.org/10.1007/s11695-020-05134-7)  
-   *wytyczne / konsensus* — Stanowisko IFSO 2020: SADI-S/OADS — wskazania, technika, konieczność długoterminowej opieki.
-104. Ponce de Leon-Ballesteros G, Romero-Velez G, Higa K, Himpens J, O'Kane M, Torres A, et al. Single Anastomosis Duodeno-Ileostomy with Sleeve Gastrectomy/Single Anastomosis Duodenal Switch (SADI-S/SADS) IFSO Position Statement-Update 2023. Obes Surg. 2024;34(10):3639-85. [PubMed 39264553](https://pubmed.ncbi.nlm.nih.gov/39264553/) · [doi:10.1007/s11695-024-07490-0](https://doi.org/10.1007/s11695-024-07490-0)  
-   *wytyczne / konsensus* — Stanowisko IFSO 2023 (aktualizacja wersji 2020): SADI-S/SADS — częste niedobory, dożywotnia suplementacja i kontrola.
-105. Sánchez-Pernaute A, Rubio MÁ, Cabrerizo L, Ramos-Levi A, Pérez-Aguirre E, Torres A. Single-anastomosis duodenoileal bypass with sleeve gastrectomy (SADI-S) for obese diabetic patients. Surg Obes Relat Dis. 2015;11(5):1092-8. [PubMed 26048517](https://pubmed.ncbi.nlm.nih.gov/26048517/) · [doi:10.1016/j.soard.2015.01.024](https://doi.org/10.1016/j.soard.2015.01.024)  
-   *technika* — Technika SADI-S: sonda 54 Fr, wspólna pętla wydłużona z 200 do 250 cm.
-106. Sánchez-Pernaute A, Herrera MÁR, Ferré NP, Rodríguez CS, Marcuello C, Pañella C, et al. Long-Term Results of Single-Anastomosis Duodeno-ileal Bypass with Sleeve Gastrectomy (SADI-S). Obes Surg. 2022;32(3):682-9. [PubMed 35032311](https://pubmed.ncbi.nlm.nih.gov/35032311/) · [doi:10.1007/s11695-021-05879-9](https://doi.org/10.1007/s11695-021-05879-9)  
-   *wyniki badań* — Wyniki 10-letnie SADI-S; wspólna pętla 200–300 cm, rewizje z powodu hipoproteinemii.
-107. Sánchez-Pernaute A, Lasses B, Antoñanzas LL, Rubio MÁ, Marcuello C, Ferré NP, et al. Revisional surgery for malnutrition after SADI-S: prevalence, indications, techniques and outcomes. Updates Surg. 2024;76(5):1879-85. [PubMed 38805173](https://pubmed.ncbi.nlm.nih.gov/38805173/) · [doi:10.1007/s13304-024-01900-9](https://doi.org/10.1007/s13304-024-01900-9)  
-   *wyniki badań* — Niedożywienie po SADI-S z krótką pętlą: rewizje, najczęściej wydłużenie wspólnej pętli.
+101. Scopinaro N, Gianetta E, Civalleri D, Bonalumi U, Bachi V. Bilio-pancreatic bypass for obesity: 1. An experimental study in dogs. Br J Surg. 1979;66(9):613-7. [PubMed 497644](https://pubmed.ncbi.nlm.nih.gov/497644/) · [doi:10.1002/bjs.1800660905](https://doi.org/10.1002/bjs.1800660905)  
+   *opis oryginalny* — Oryginalny opis BPD (Scopinaro), cz. I: badanie doświadczalne na psach.
+102. Scopinaro N, Gianetta E, Civalleri D, Bonalumi U, Bachi V. Bilio-pancreatic bypass for obesity: II. Initial experience in man. Br J Surg. 1979;66(9):618-20. [PubMed 497645](https://pubmed.ncbi.nlm.nih.gov/497645/) · [doi:10.1002/bjs.1800660906](https://doi.org/10.1002/bjs.1800660906)  
+   *opis oryginalny* — BPD cz. II: pierwsze zastosowanie u ludzi, krótki wspólny odcinek jelita krętego.
+103. Parrott J, Frank L, Rabena R, Craggs-Dino L, Isom KA, Greiman L. American Society for Metabolic and Bariatric Surgery Integrated Health Nutritional Guidelines for the Surgical Weight Loss Patient 2016 Update: Micronutrients. Surg Obes Relat Dis. 2017;13(5):727-41. [PubMed 28392254](https://pubmed.ncbi.nlm.nih.gov/28392254/) · [doi:10.1016/j.soard.2016.12.018](https://doi.org/10.1016/j.soard.2016.12.018)  
+   *wytyczne / konsensus* — Wytyczne ASMBS: suplementacja mikroskładników i kontrola niedoborów po BPD.
+104. Scopinaro N, Gianetta E, Adami GF, Friedman D, Traverso E, Marinari GM, et al. Biliopancreatic diversion for obesity at eighteen years. Surgery. 1996;119(3):261-8. [PubMed 8619180](https://pubmed.ncbi.nlm.nih.gov/8619180/) · [doi:10.1016/s0039-6060(96)80111-5](https://doi.org/10.1016/s0039-6060(96)80111-5)  
+   *technika* — BPD „ad hoc stomach”: żołądek 200–500 ml, pętla alimentacyjna 200 cm, wspólna 50 cm.
+105. Scopinaro N, Adami GF, Marinari GM, Gianetta E, Traverso E, Friedman D, et al. Biliopancreatic diversion. World J Surg. 1998;22(9):936-46. [PubMed 9717419](https://pubmed.ncbi.nlm.nih.gov/9717419/) · [doi:10.1007/s002689900497](https://doi.org/10.1007/s002689900497)  
+   *wyniki badań* — BPD po 21 latach: owrzodzenie brzeżne, niedokrwistość, niedożywienie białkowe — konieczna suplementacja.
 
 *Tylko wariant `bpdds`:*
 
-108. Hess DS, Hess DW. Biliopancreatic diversion with a duodenal switch. Obes Surg. 1998;8(3):267-82. [PubMed 9678194](https://pubmed.ncbi.nlm.nih.gov/9678194/) · [doi:10.1381/096089298765554476](https://doi.org/10.1381/096089298765554476)  
+106. Hess DS, Hess DW. Biliopancreatic diversion with a duodenal switch. Obes Surg. 1998;8(3):267-82. [PubMed 9678194](https://pubmed.ncbi.nlm.nih.gov/9678194/) · [doi:10.1381/096089298765554476](https://doi.org/10.1381/096089298765554476)  
    *opis oryginalny* — Oryginalny opis BPD-DS (Hess): rękaw z zachowanym odźwiernikiem, bez owrzodzeń brzeżnych.
-109. Marceau P, Hould FS, Simard S, Lebel S, Bourque RA, Potvin M, et al. Biliopancreatic diversion with duodenal switch. World J Surg. 1998;22(9):947-54. [PubMed 9717420](https://pubmed.ncbi.nlm.nih.gov/9717420/) · [doi:10.1007/s002689900498](https://doi.org/10.1007/s002689900498)  
+107. Marceau P, Hould FS, Simard S, Lebel S, Bourque RA, Potvin M, et al. Biliopancreatic diversion with duodenal switch. World J Surg. 1998;22(9):947-54. [PubMed 9717420](https://pubmed.ncbi.nlm.nih.gov/9717420/) · [doi:10.1007/s002689900498](https://doi.org/10.1007/s002689900498)  
    *opis oryginalny* — BPD-DS (Marceau): rękaw zamiast resekcji dystalnej, kanał wspólny 100 cm, mniej niedoborów.
-110. Ren CJ, Patterson E, Gagner M. Early results of laparoscopic biliopancreatic diversion with duodenal switch: a case series of 40 consecutive patients. Obes Surg. 2000;10(6):514-23; discussion 524. [PubMed 11175958](https://pubmed.ncbi.nlm.nih.gov/11175958/) · [doi:10.1381/096089200321593715](https://doi.org/10.1381/096089200321593715)  
+108. Ren CJ, Patterson E, Gagner M. Early results of laparoscopic biliopancreatic diversion with duodenal switch: a case series of 40 consecutive patients. Obes Surg. 2000;10(6):514-23; discussion 524. [PubMed 11175958](https://pubmed.ncbi.nlm.nih.gov/11175958/) · [doi:10.1381/096089200321593715](https://doi.org/10.1381/096089200321593715)  
    *technika* — Laparoskopowy BPD-DS: rękaw, zespolenie z dystalnymi 250 cm jelita krętego, kanał wspólny 100 cm.
-111. Søvik TT, Aasheim ET, Taha O, Engström M, Fagerland MW, Björkman S, et al. Weight loss, cardiovascular risk factors, and quality of life after gastric bypass and duodenal switch: a randomized trial. Ann Intern Med. 2011;155(5):281-91. [PubMed 21893621](https://pubmed.ncbi.nlm.nih.gov/21893621/) · [doi:10.7326/0003-4819-155-5-201109060-00005](https://doi.org/10.7326/0003-4819-155-5-201109060-00005)  
+109. Søvik TT, Aasheim ET, Taha O, Engström M, Fagerland MW, Björkman S, et al. Weight loss, cardiovascular risk factors, and quality of life after gastric bypass and duodenal switch: a randomized trial. Ann Intern Med. 2011;155(5):281-91. [PubMed 21893621](https://pubmed.ncbi.nlm.nih.gov/21893621/) · [doi:10.7326/0003-4819-155-5-201109060-00005](https://doi.org/10.7326/0003-4819-155-5-201109060-00005)  
    *wyniki badań* — RCT DS vs RYGB: większa utrata masy, więcej niedoborów (wit. A, D) po DS.
 
-### Wyłączenie żółciowo-trzustkowe sposobem Scopinaro (`bpd`)
+*Tylko wariant `sadis`:*
 
-112. Scopinaro N, Gianetta E, Civalleri D, Bonalumi U, Bachi V. Bilio-pancreatic bypass for obesity: 1. An experimental study in dogs. Br J Surg. 1979;66(9):613-7. [PubMed 497644](https://pubmed.ncbi.nlm.nih.gov/497644/) · [doi:10.1002/bjs.1800660905](https://doi.org/10.1002/bjs.1800660905)  
-   *opis oryginalny* — Oryginalny opis BPD (Scopinaro), cz. I: badanie doświadczalne na psach.
-113. Scopinaro N, Gianetta E, Civalleri D, Bonalumi U, Bachi V. Bilio-pancreatic bypass for obesity: II. Initial experience in man. Br J Surg. 1979;66(9):618-20. [PubMed 497645](https://pubmed.ncbi.nlm.nih.gov/497645/) · [doi:10.1002/bjs.1800660906](https://doi.org/10.1002/bjs.1800660906)  
-   *opis oryginalny* — BPD cz. II: pierwsze zastosowanie u ludzi, krótki wspólny odcinek jelita krętego.
-114. Parrott J, Frank L, Rabena R, Craggs-Dino L, Isom KA, Greiman L. American Society for Metabolic and Bariatric Surgery Integrated Health Nutritional Guidelines for the Surgical Weight Loss Patient 2016 Update: Micronutrients. Surg Obes Relat Dis. 2017;13(5):727-41. [PubMed 28392254](https://pubmed.ncbi.nlm.nih.gov/28392254/) · [doi:10.1016/j.soard.2016.12.018](https://doi.org/10.1016/j.soard.2016.12.018)  
-   *wytyczne / konsensus* — Wytyczne ASMBS: suplementacja mikroskładników i kontrola niedoborów po BPD.
-115. Scopinaro N, Gianetta E, Adami GF, Friedman D, Traverso E, Marinari GM, et al. Biliopancreatic diversion for obesity at eighteen years. Surgery. 1996;119(3):261-8. [PubMed 8619180](https://pubmed.ncbi.nlm.nih.gov/8619180/) · [doi:10.1016/s0039-6060(96)80111-5](https://doi.org/10.1016/s0039-6060(96)80111-5)  
-   *technika* — BPD „ad hoc stomach”: żołądek 200–500 ml, pętla alimentacyjna 200 cm, wspólna 50 cm.
-116. Scopinaro N, Adami GF, Marinari GM, Gianetta E, Traverso E, Friedman D, et al. Biliopancreatic diversion. World J Surg. 1998;22(9):936-46. [PubMed 9717419](https://pubmed.ncbi.nlm.nih.gov/9717419/) · [doi:10.1007/s002689900497](https://doi.org/10.1007/s002689900497)  
-   *wyniki badań* — BPD po 21 latach: owrzodzenie brzeżne, niedokrwistość, niedożywienie białkowe — konieczna suplementacja.
+110. Sánchez-Pernaute A, Rubio Herrera MA, Pérez-Aguirre E, García Pérez JC, Cabrerizo L, Díez Valladares L, et al. Proximal duodenal-ileal end-to-side bypass with sleeve gastrectomy: proposed technique. Obes Surg. 2007;17(12):1614-8. [PubMed 18040751](https://pubmed.ncbi.nlm.nih.gov/18040751/) · [doi:10.1007/s11695-007-9287-8](https://doi.org/10.1007/s11695-007-9287-8)  
+   *opis oryginalny* — Oryginalny opis SADI-S: rękaw i zespolenie dwunastniczo-krętnicze koniec-do-boku, pętla omega.
+111. Kallies K, Rogers AM; American Society for Metabolic and Bariatric Surgery Clinical Issues Committee. American Society for Metabolic and Bariatric Surgery updated statement on single-anastomosis duodenal switch. Surg Obes Relat Dis. 2020;16(7):825-30. [PubMed 32371036](https://pubmed.ncbi.nlm.nih.gov/32371036/) · [doi:10.1016/j.soard.2020.03.020](https://doi.org/10.1016/j.soard.2020.03.020)  
+   *wytyczne / konsensus* — Stanowisko ASMBS 2020: SADI-S zaakceptowany jako zabieg bariatryczny; przegląd techniki i wyników.
+112. Brown WA, de Leon Ballesteros GP, Ooi G, Higa K, Himpens J, Torres A, et al.; IFSO appointed task force reviewing the literature on SADI-S/OADS. Single Anastomosis Duodenal-Ileal Bypass with Sleeve Gastrectomy/One Anastomosis Duodenal Switch (SADI-S/OADS) IFSO Position Statement-Update 2020. Obes Surg. 2021;31(1):3-25. [PubMed 33409979](https://pubmed.ncbi.nlm.nih.gov/33409979/) · [doi:10.1007/s11695-020-05134-7](https://doi.org/10.1007/s11695-020-05134-7)  
+   *wytyczne / konsensus* — Stanowisko IFSO 2020: SADI-S/OADS — wskazania, technika, konieczność długoterminowej opieki.
+113. Ponce de Leon-Ballesteros G, Romero-Velez G, Higa K, Himpens J, O'Kane M, Torres A, et al. Single Anastomosis Duodeno-Ileostomy with Sleeve Gastrectomy/Single Anastomosis Duodenal Switch (SADI-S/SADS) IFSO Position Statement-Update 2023. Obes Surg. 2024;34(10):3639-85. [PubMed 39264553](https://pubmed.ncbi.nlm.nih.gov/39264553/) · [doi:10.1007/s11695-024-07490-0](https://doi.org/10.1007/s11695-024-07490-0)  
+   *wytyczne / konsensus* — Stanowisko IFSO 2023 (aktualizacja wersji 2020): SADI-S/SADS — częste niedobory, dożywotnia suplementacja i kontrola.
+114. Sánchez-Pernaute A, Rubio MÁ, Cabrerizo L, Ramos-Levi A, Pérez-Aguirre E, Torres A. Single-anastomosis duodenoileal bypass with sleeve gastrectomy (SADI-S) for obese diabetic patients. Surg Obes Relat Dis. 2015;11(5):1092-8. [PubMed 26048517](https://pubmed.ncbi.nlm.nih.gov/26048517/) · [doi:10.1016/j.soard.2015.01.024](https://doi.org/10.1016/j.soard.2015.01.024)  
+   *technika* — Technika SADI-S: sonda 54 Fr, wspólna pętla wydłużona z 200 do 250 cm.
+115. Sánchez-Pernaute A, Herrera MÁR, Ferré NP, Rodríguez CS, Marcuello C, Pañella C, et al. Long-Term Results of Single-Anastomosis Duodeno-ileal Bypass with Sleeve Gastrectomy (SADI-S). Obes Surg. 2022;32(3):682-9. [PubMed 35032311](https://pubmed.ncbi.nlm.nih.gov/35032311/) · [doi:10.1007/s11695-021-05879-9](https://doi.org/10.1007/s11695-021-05879-9)  
+   *wyniki badań* — Wyniki 10-letnie SADI-S; wspólna pętla 200–300 cm, rewizje z powodu hipoproteinemii.
+116. Sánchez-Pernaute A, Lasses B, Antoñanzas LL, Rubio MÁ, Marcuello C, Ferré NP, et al. Revisional surgery for malnutrition after SADI-S: prevalence, indications, techniques and outcomes. Updates Surg. 2024;76(5):1879-85. [PubMed 38805173](https://pubmed.ncbi.nlm.nih.gov/38805173/) · [doi:10.1007/s13304-024-01900-9](https://doi.org/10.1007/s13304-024-01900-9)  
+   *wyniki badań* — Niedożywienie po SADI-S z krótką pętlą: rewizje, najczęściej wydłużenie wspólnej pętli.
 
 ## Trzustka i drogi żółciowe
 
