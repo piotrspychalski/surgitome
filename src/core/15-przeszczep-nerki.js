@@ -34,8 +34,8 @@
     IEA: [[-4.45, -13.1, 2.75], [-4.4, -12.3, 3.35], [-4.35, -11.2, 3.7], [-4.3, -9.5, 3.9], [-4.25, -7.5, 4.05]],
     // moczowód własny: przez rozwidlenie tętnicy biodrowej wspólnej do dna pęcherza
     URN: [[-1.9, -3.6, -0.5], [-2.25, -6.2, -0.55], [-2.25, -8.2, -0.3], [-2.0, -10.3, -1.2], [-1.75, -12.2, -1.15], [-1.2, -13.4, -0.3]],
-    // mięsień lędźwiowy większy (oś, promień) i mięsień biodrowy (powierzchnia dołu biodrowego z(x, y))
-    PSOAS: { pts: [[-2.9, -3.6, -2.6], [-3.75, -7.3, -1.95], [-4.65, -10.4, -0.75], [-5.25, -12.5, 0.75], [-5.6, -13.8, 1.75]], r: [1.25, 0.85] },
+    // mięsień lędźwiowy większy (oś, promień; nieco bocznie i ku tyłowi od naczyń biodrowych — miejsce na żyłę nerkową za t. biodrową zewnętrzną) i mięsień biodrowy (powierzchnia dołu biodrowego z(x, y))
+    PSOAS: { pts: [[-2.9, -3.6, -2.6], [-3.95, -7.3, -2.2], [-5.05, -10.4, -1.25], [-5.45, -12.5, 0.45], [-5.7, -13.8, 1.55]], r: [1.25, 0.85] },
     iliacZ: function (x, y) { var sm = function (u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }; return -1.0 + 3.6 * sm((-x - 3.8) / 5.0) + 1.7 * sm((-y - 11.6) / 2.2); },
     ILIAC: { x: [-10.6, -3.9], y: [-13.6, -4.6] },
     // kości (orientacja): grzebień biodrowy do kolca przedniego górnego, gałąź górna kości łonowej i spojenie
@@ -49,9 +49,9 @@
     // cięcie Gibsona na skórze (x, y): od okolicy 2 cm nad spojeniem, równolegle do więzadła pachwinowego (ok. 2,5 cm nad nim), łukiem ku górze
     // przyśrodkowo od kolca biodrowego przedniego górnego; ok. 14 cm
     GIBSON: [[-1.3, -13.9], [-2.6, -13.15], [-4.5, -11.75], [-6.0, -10.4], [-7.0, -8.9], [-7.5, -7.2]],
-    // miejsca zespoleń: t na krzywej naczynia biorcy; nerka lewa — żyła wyżej (przyśrodkowo od tętnicy biodrowej zewnętrznej), tętnica niżej;
+    // miejsca zespoleń: t na krzywej naczynia biorcy; nerka lewa — żyła wyżej (za tętnicą biodrową zewnętrzną, przyśrodkowo i głębiej od niej), tętnica niżej;
     // nerka prawa (żyła z przodu wnęki) — tętnica wyżej, żyła niżej; iia — żyła jak przy nerce lewej
-    AT: { eia: 0.62, eiv: 0.3, eiaR: 0.35, eivR: 0.55, iiaCut: 0.36 },
+    AT: { eia: 0.62, eiv: 0.14, eiaR: 0.35, eivR: 0.55, iiaCut: 0.36 },
     COL: { art: root.ANAT.BODY.COL.art, vein: root.ANAT.BODY.COL.vein,   // naczynia w kolorach wspólnego modelu ściany
       kid0: '#c29487', kid1: '#8c3532', ure: '#e3c26a', blad: '#e6b2a6', mus: '#b07a6c', bone: '#ece2c8', per: '#efcfc6' }
   };
@@ -81,6 +81,16 @@
     rv: { art: 'carrel', vein: 'ext', ure: 'lg', side: 'R', dd: true, vshort: 'Nerka prawa — wydłużenie żyły' },
     pl: { art: 'carrel', vein: 'std', ure: 'pl', side: 'L', dd: true, vshort: 'Politano–Leadbetter' }
   };
+  // osie wariantów (docs/TECHNICAL.md „Osie wariantów”; układ zatwierdzony przez autora 2026-12-07): tętnica × moczowód × nerka dawcy;
+  // połączenia bez wariantu (np. bez łaty + Politano–Leadbetter, nerka prawa z tętnicą bez łaty) wyszarzone; identyfikatory wariantów bez zmian
+  var AX_KTX = [
+    { id: 'tetnica', name: 'Tętnica', vals: [{ id: 'carrel', name: 'Łata Carrela → biodrowa zewnętrzna', title: 'Koniec-do-boku z łatą ściany aorty dawcy (dawca zmarły)' },
+      { id: 'nopatch', name: 'Bez łaty → biodrowa zewnętrzna', title: 'Koniec-do-boku bez łaty (dawca żywy)' },
+      { id: 'iia', name: 'Koniec-do-końca → biodrowa wewnętrzna', title: 'Tętnica nerkowa koniec-do-końca z tętnicą biodrową wewnętrzną' }] },
+    { id: 'moczowod', name: 'Moczowód', vals: [{ id: 'lg', name: 'Lich–Gregoir', title: 'Zewnątrzpęcherzowo, na cewniku JJ' },
+      { id: 'pl', name: 'Politano–Leadbetter', title: 'Wewnątrzpęcherzowo, tunel podśluzówkowy' }] },
+    { id: 'nerka', name: 'Nerka', vals: [{ id: 'L', name: 'Lewa', title: 'Nerka lewa w prawym dole biodrowym — miedniczka z przodu, żyła z tyłu' },
+      { id: 'R', name: 'Prawa z wydłużeniem żyły', title: 'Krótka prawa żyła nerkowa przedłużona odcinkiem żyły głównej dolnej dawcy' }] }];
   var CAM_ACC = { t: [-3.5, -11.3, 4.0], tp: [-4.0, -10.6, 4.0], az: -15, el: 10, k: 1.0, kp: 0.95 },
     CAM_INC = { t: [-4.6, -11.0, 3.2], tp: [-4.8, -10.8, 3.2], az: -15, el: 22, k: 0.66, kp: 0.8 },
     CAM_FOS = { t: [-4.0, -11.0, 0.6], tp: [-3.4, -10.6, 0.6], az: 20, el: 22, k: 0.95, kp: 0.88 },
@@ -101,7 +111,7 @@
     }[key];
     var veinCap = o.vein === 'ext'
       ? 'Żyła biodrowa zewnętrzna zaciśnięta i nacięta wzdłuż; przedłużenie z żyły głównej dolnej dawcy wszyte koniec-do-boku szwem ciągłym niewchłanialnym. Dzięki przedłużeniu zespolenie leży bez napięcia.'
-      : 'Żyła biodrowa zewnętrzna zaciśnięta (zacisk boczny albo dwa zaciski) i nacięta wzdłuż; żyła nerkowa wszyta koniec-do-boku szwem ciągłym niewchłanialnym (np. 5-0–6-0).';
+      : 'Żyła biodrowa zewnętrzna zaciśnięta (zacisk boczny albo dwa zaciski) i nacięta wzdłuż, przyśrodkowo od tętnicy biodrowej zewnętrznej; żyła nerkowa przeprowadzona za tętnicą (na rycinie przezroczystą) i wszyta koniec-do-boku szwem ciągłym niewchłanialnym (np. 5-0–6-0).';
     var artT = { carrel: 'Zespolenie tętnicze z łatą Carrela i reperfuzja', nopatch: 'Zespolenie tętnicze bez łaty i reperfuzja', iia: 'Tętnica biodrowa wewnętrzna: koniec-do-końca, reperfuzja' }[o.art];
     var artCaps = {
       carrel: [[3, 'Tętnica biodrowa zewnętrzna zaciśnięta i nacięta podłużnie; łata Carrela wszyta koniec-do-boku szwem ciągłym (np. 6-0).'],
@@ -124,7 +134,7 @@
     var sub = { carrel: 'Dawca zmarły: łata Carrela koniec-do-boku do tętnicy biodrowej zewnętrznej, moczowód sposobem Lich–Gregoir',
       nopatch: 'Dawca żywy: tętnica bez łaty koniec-do-boku do tętnicy biodrowej zewnętrznej', iia: 'Tętnica nerkowa koniec-do-końca do tętnicy biodrowej wewnętrznej',
       rv: 'Krótka żyła nerkowa prawa przedłużona odcinkiem żyły głównej dolnej dawcy', pl: 'Moczowód wszczepiony od środka pęcherza, w tunelu podśluzówkowym' }[key];
-    return { cat: 'tx', id: 'ktx-' + key, vshort: o.vshort, short: 'Przeszczepienie nerki', title: 'Przeszczepienie nerki — ' + o.vshort, sub: sub,
+    return { cat: 'tx', id: 'ktx-' + key, vshort: o.vshort, ax: { tetnica: o.art, moczowod: o.ure, nerka: o.side }, short: 'Przeszczepienie nerki', title: 'Przeszczepienie nerki — ' + o.vshort, sub: sub,
       notes: notes, objects: [], marks: [], cutTools: [Object.assign({ type: 'ktx', key: key }, o)], anastTools: [], commonCuts: 0, mEnd: 5, single: true,
       box: [[-11, -15, -4], [3, -4, 7]],
       singleFrames: [
@@ -149,7 +159,8 @@
       ] };
   }
   var KTXP = { cat: 'tx', id: 'ktx', short: 'Przeszczepienie nerki', title: 'Przeszczepienie nerki — warianty zespoleń naczyniowych i moczowodu',
-    variants: ['carrel', 'nopatch', 'iia', 'rv', 'pl'].map(ktxVar) };
+    variants: ['carrel', 'nopatch', 'iia', 'rv', 'pl'].map(ktxVar), axes: AX_KTX };
+  A.checkAxes(KTXP);
   // kategoria „Transplantologia” po herniologii (przed badaniami); przeszczepienie nerki przed przeszczepieniem wątroby (OLTx, 10-watroba.js)
   var at = A.PROCS.length; A.PROCS.forEach(function (p, i) { if (p.id === 'oltx') at = i; });
   A.PROCS.splice(at, 0, KTXP);
