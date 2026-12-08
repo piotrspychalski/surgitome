@@ -1,6 +1,7 @@
 # SURGITOME — panel autora. Przykład do testu zgodności modułu STUDY (src/study.js) z tools/analiza_ankiety.py (repozytorium surgitome-study).
 # Odtwarza uczestników z tests/test_analiza.py (dane WYMYŚLONE, kody testowe AAAAAA…), zapisuje je jak eksport Web3Forms (CSV) i pliki JSON,
-# liczy wyniki analizą w Pythonie i zapisuje je do admin/tests/dane/oczekiwane.json. Uruchamiać tylko po zmianie analizy w STUDY:
+# liczy wyniki analizą w Pythonie i zapisuje je do admin/tests/dane/oczekiwane.json (oraz pełne wiersze uczestników i SUS po pozycjach
+# do testu eksportu — oczekiwane_eksport.json). Uruchamiać tylko po zmianie analizy w STUDY:
 #   python3 admin/tests/fixture_study.py [ścieżka do surgitome-study]
 import hashlib, json, os, shutil, sys, tempfile
 
@@ -47,10 +48,12 @@ try:
     os.makedirs(src)
     for n in ('ankieta_A_stare.json', 'ankieta_A.json', 'ankieta_web3forms.csv'):
         shutil.copy(os.path.join(D_DIR, n), src)
-    out = {}
+    out, eks = {}, None
     for name, extra in (('domyslnie', []), ('grupa_wszyscy', ['--grupa-cvi', 'wszyscy']), ('dostep_wszyscy', ['--cvi-dostep', 'wszyscy']),
                         ('pomin_C', ['--pomin', 'cccccc'])):
         res, meta = AN.main([src, '--out', os.path.join(tmp, 'w_' + name), '--kody', kody, '--codes', os.path.join(tmp, 'brak.csv')] + extra)
+        if name == 'domyslnie':
+            eks = {'participants': sorted(res['participants'], key=lambda x: x['kod']), 'sus_items': res['sus_items']}
         out[name] = {
             'meta': {'loaded': meta['loaded'], 'invalid': sorted(meta['invalid']), 'skipped': sorted(meta['skipped']), 'superseded': meta['superseded'],
                      'duplicates': meta['duplicates'], 'recoded': meta['recoded']},
@@ -65,6 +68,8 @@ try:
         }
     with open(os.path.join(D_DIR, 'oczekiwane.json'), 'w') as f:
         json.dump(out, f, indent=1, ensure_ascii=False, default=float)
-    print('zapisano admin/tests/dane/oczekiwane.json (%d wariantów)' % len(out))
+    with open(os.path.join(D_DIR, 'oczekiwane_eksport.json'), 'w') as f:
+        json.dump(eks, f, indent=1, ensure_ascii=False, default=float)
+    print('zapisano admin/tests/dane/oczekiwane.json (%d wariantów) i oczekiwane_eksport.json' % len(out))
 finally:
     shutil.rmtree(tmp)

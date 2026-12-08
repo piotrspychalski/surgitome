@@ -44,7 +44,7 @@
     else if (!curProc().split && (S.vi || 0) < curProc().variants.length - 1) switchVariant((S.vi || 0) + 1, curProc().distinct ? 'first' : 'firstVar');
     // „Wybór zakresu resekcji”: dalej — do resekcji wskazanej przez położenie guza (jak przycisk „Przejdź do resekcji”), nie do kolejnego zabiegu na liście
     else if (M && M.zakresGo && !SPLIT.on) switchAn(M.zakresGo.pi, 0, M.zakresGo.vi);
-    else { var L = navList(), p = L.indexOf(S.an); if (p >= 0 && p < L.length - 1) switchAn(L[p + 1], 0); }
+    else { var L = navList(), p = L.indexOf(S.an); if (p >= 0 && p < L.length - 1) switchAn(L[p + 1], 0, 0); }   // „Dalej” — od pierwszego wariantu (nie vdef), by przejść przez wszystkie
   }
   function prev() {
     if (S.frame > 0) goTo(S.frame - 1);
@@ -87,10 +87,12 @@
     S.cat = id; var L = catProcs(id);
     if (L.length && L.indexOf(S.an) < 0) switchAn(L[0], 0); else renderTabs();
   }
+  // wariant otwierany po wejściu w kartę: P.vdef (np. „Lewa połowa okrężnicy” → resekcja esicy), inaczej pierwszy
+  function vdefOf(P) { var k = P.vdef ? P.variants.map(function (v) { return v.id; }).indexOf(P.vdef) : 0; return k > 0 ? k : 0; }
   function switchAn(idx, frame, vi) {
     S.an = (idx + A.PROCS.length) % A.PROCS.length; S.highlight = null;
     if (S.cat !== A.PROCS[S.an].cat && !(S.cat === 'fav' && isFav(S.an))) S.cat = A.PROCS[S.an].cat;
-    S.vi = vi != null ? vi : frame === 'last' ? curProc().variants.length - 1 : 0;
+    S.vi = vi != null ? vi : frame === 'last' ? curProc().variants.length - 1 : vdefOf(curProc());
     FR = framesFor(curProc(), S.vi);
     renderTabs(); renderStrip();
     goTo(frame === 'last' ? FR.length - 1 : (frame || 0), { fade: true });
