@@ -102,6 +102,7 @@ Zachowanie (`src/app/08-nawigacja-ui.js`: `axIdx`, `axTarget`, `axButtons`; tele
 Karty z osiami:
 - `rh` „Hemikolektomia prawa”: Zakres (`typ` Typowa / `posz` Poszerzona) × Zespolenie (`izo` Izoperystaltyczne / `feea` Antyperystaltyczne (FEEA)) — warianty `rh-iso`, `rh-anti`, `rh-ext`, `rh-ext-anti` (nowy 7.12.2026); wszystkie 4 połączenia istnieją.
 - `ira` „Kolektomia”: Zakres (`sub` Subtotalna — z pozostawieniem odbytnicy / `prokto` Proktokolektomia) × Zespolenie (`ira` IRA / `ipaa` IPAA / `endi` Ileostomia końcowa) — warianty `ira` (sub + IRA), `stc` (sub + ileostomia, kikut odbytnicy), `ipaa` (prokto + IPAA), `pce` (prokto + ileostomia); „Subtotalna + IPAA” i „Proktokolektomia + IRA” nie istnieją.
+- `thyr` „Tyreoidektomia”: Zakres (`lob` Lobektomia / `cal` Całkowita) × Węzły (`bez` Bez limfadenektomii / `vi` Przedział VI / `boczna` VI + boczna II–V) — warianty `thyr-tt` (cal + bez), `thyr-lob` (lob + bez), `thyr-cnd` (cal + VI), `thyr-lnd` (cal + boczna); lobektomia z limfadenektomią wyszarzona (decyzja autora 7.12.2026).
 
 Scalanie kart: id nowej karty = najczęściej oglądana z dawnych kart (panel autora, zakładka „Zabiegi”); id kart, które zniknęły, dopisać do tabeli niżej i do `ANAT.ALIAS`. Wariant z dawnej karty o innym id dostaje `base` (czwarty argument `P`) — klucze `ACCESS`, `BIB.P`, `ML` dawnej karty zostają bez przenoszenia; karta, która ma się otwierać na innym wariancie niż pierwszy, dostaje `vdef`.
 
