@@ -63,7 +63,7 @@
       an.pouchGia.forEach(function (G, i) { var mi = -1; an.marks.forEach(function (mk, j) { if (mk.pouchLine === i) mi = j; }); t.push(giaAt(G.at, va(G.j), va(G.s), G.len, 0.7, { side: true, reveal: [mi] })); });
     }
     if (an.eea) {
-      t.push({ type: 'eea', face: an.eea.face, dir: an.eea.dir, anvil: an.eea.anvil, path: an.eea.path, reveal: [markIdx(an, 'Zespolenie okrężne staplerem (EEA)'), markIdx(an, 'Zespolenie staplerem okrężnym na przedniej ścianie odbytnicy')].filter(function (x) { return x >= 0; }) });
+      t.push({ type: 'eea', face: an.eea.face, dir: an.eea.dir, anvil: an.eea.anvil, path: an.eea.path, extract: an.eea.extract, reveal: [markIdx(an, 'Zespolenie okrężne staplerem (EEA)'), markIdx(an, 'Zespolenie staplerem okrężnym na przedniej ścianie odbytnicy')].filter(function (x) { return x >= 0; }) });
     }
     return t.filter(function (x) { return !x.reveal || x.reveal.every(function (r) { return r >= 0; }); });
   }
@@ -99,6 +99,7 @@
     an.objects = an.objects.map(function (o0) {
       var o = Object.assign({}, o0);
       if (o.morph) o.morph = o.morph.map(g);
+      if (o.morph2) o.morph2 = o.morph2.map(g);   // trzy stany (o.mid): przed → mid w oknie morph, mid → po w oknie morph2 (wydobycie przed zespoleniem EEA)
       if (lf[o.id]) o.lift = { dir: lf[o.id][0], k: lf[o.id][1], max: lf[o.id][2] };
       o.opacity = mapKF(o.opacity); o.colors = mapKF(o.colors); o.offset = mapKF(o.offset);
       if (o.labels) o.labels = o.labels.map(function (l) { return { text: l.text, t: l.t, sub: l.sub, win: l.win.map(g) }; });
@@ -141,7 +142,11 @@
     if (ana.length && an.eea) {
       var e = ana[0].w, tr = [[e[0], 1], [e[0] + 0.05, 0.3], [e[1] - 0.06, 0.3], [e[1], 1]];
       an.objects.forEach(function (o) { if (o.id === 'rect' || o.id === 'prox') o.opacity = tr; });
+      // wydobycie: okrężnica półprzezroczysta przy wprowadzaniu kowadełka do światła i wiązaniu szwu kapciuchowego
+      // i dalej, póki kowadełko jest w jej końcu (odłożenie, zespolenie) — kowadełko widoczne w świetle
+      if (an.extract) an.objects.forEach(function (o) { if (o.id === 'prox') o.opacity = [[2.72, 1], [2.76, 0.45], [e[0], 0.45]].concat(tr.slice(1)); });
     }
+    an.extractTools = an.extract ? an.extract.tools : [];
     an.cutTools = cuts.concat(lates); an.commonCuts = cuts.length; an.anastTools = ana; an.anastText = ANAST_TEXT[an.id] || null;
     // TK: zawartość światła i opisy
     an.ctMap = {}; an.ctNames = {};
@@ -274,7 +279,9 @@
       // ileostomie: krezka końcowego odcinka jelita krętego przechodzi z pętlą do stomii
       LIST.forEach(function (p) { if (p.id === 'ileo') p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([v.ileoMeso]); delete v.ileoMeso; }); });
       LIST.forEach(function (p) { if (p.id === 'appy') p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([v.appyMeso]); delete v.appyMeso; }); });   // krezka wyrostka
-      LIST.forEach(function (p) { p.variants.forEach(function (v) { var k = MLV[v.id] || ML[v.base || p.id]; if (k) v.cutTools = v.cutTools.concat([mesoLeft(v.id === 'ar-side' ? 'arp' : k)]); }); });
+      // wydobycie przed zespoleniem EEA (v.extract): krezka usuwana i krezka odcinka przemieszczanego znikają, gdy preparat i koniec okrężnicy wychodzą przez ranę
+      function exMeso(v, t) { if (v.extract && t) { t.offset = [[0, [0, 0, 0]]]; t.opacity = [[2.04, 1], [2.3, 0]]; if (t.mobOpacity) t.mobOpacity = [[2.04, 1], [2.3, 0]]; } return t; }
+      LIST.forEach(function (p) { p.variants.forEach(function (v) { var k = MLV[v.id] || ML[v.base || p.id]; if (k) v.cutTools = v.cutTools.concat([exMeso(v, mesoLeft(v.id === 'ar-side' ? 'arp' : k))]); }); });
       // APR: krocze — cięcie wokół odbytu, rana i jej zamknięcie (po krezce, czasy w skali po przygotowaniu)
       LIST.forEach(function (p) { p.variants.forEach(function (v) { if (v.krocze) { v.cutTools = v.cutTools.concat([v.krocze]); delete v.krocze; } }); });   // APR, proktokolektomia
       // guz (przeciągany w kadrze „Prawidłowa”, położenie wspólne z „Wyborem zakresu resekcji”): także resekcje lewostronne i APR
@@ -303,7 +310,7 @@
       };
       LIST.forEach(function (p) { p.variants.forEach(function (v) {
         var f = ADAPT[v.id]; if (!f) return;
-        v.adapt = function (t) { var r = f(t); if (!r) return null; var a = prepare(r[0]); a.vshort = v.vshort; a.cutTools = a.cutTools.concat([r[1]]); a.tumour = true; a.tumourDef = v.tumourDef; if (/^(lh|ar|apr|sig|sf)/.test(v.id)) tiBg(a); a.adapted = t; a.access = v.access; a.base = v.base; a.ax = v.ax; return a; };   // tumourDef: bez niego guz wracał na wstępnicę (GUZ_DEF); base, ax: dawna karta i położenie w osiach także po przebudowie dla guza
+        v.adapt = function (t) { var r = f(t); if (!r) return null; var a = prepare(r[0]); a.vshort = v.vshort; a.cutTools = a.cutTools.concat([exMeso(a, r[1])]); a.tumour = true; a.tumourDef = v.tumourDef; if (/^(lh|ar|apr|sig|sf)/.test(v.id)) tiBg(a); a.adapted = t; a.access = v.access; a.base = v.base; a.ax = v.ax; return a; };   // tumourDef: bez niego guz wracał na wstępnicę (GUZ_DEF); base, ax: dawna karta i położenie w osiach także po przebudowie dla guza
       }); });
       var BAR = { sleeve: 1, rygb: 1, oagb: 1, ds: 1, bpd: 1 }, ORDER = ['eso', 'upper', 'bar', 'hpb', 'sb', 'colon'];
       LIST.forEach(function (p) { if (BAR[p.id]) p.cat = 'bar'; });
