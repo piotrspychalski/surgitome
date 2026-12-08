@@ -35,7 +35,7 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 <!-- /autor -->
 ## Przełyk
 
-### Esofagektomia — warianty resekcji i rekonstrukcji (`esoph`)
+### Esofagektomia — operacja i zespolenie (`esoph`)
 
 1. Low DE, Alderson D, Cecconello I, Chang AC, Darling GE, DʼJourno XB, et al. International Consensus on Standardization of Data Collection for Complications Associated With Esophagectomy: Esophagectomy Complications Consensus Group (ECCG). Ann Surg. 2015;262(2):286-94. [PubMed 25607756](https://pubmed.ncbi.nlm.nih.gov/25607756/) · [doi:10.1097/SLA.0000000000001098](https://doi.org/10.1097/SLA.0000000000001098)  
    *wytyczne / konsensus* — Konsensus ECCG: definicje nieszczelności, martwicy rury i porażenia nerwu krtaniowego
