@@ -34,7 +34,7 @@ const START = process.env.GC_START || '2026-09-27';
 const TOKEN = process.env.GOATCOUNTER_TOKEN || '';
 const HASLO = process.env.PANEL_HASLO || '';
 const KODY_URL = 'https://raw.githubusercontent.com/piotrspychalski/surgitome-study/main/src/app/12-badanie-kody.js';
-const PLIKI = ['index.html', 'panel.css', 'panel.js', 'study.js', 'szyfr.js', 'gc.js'];
+const PLIKI = ['index.html', 'panel.css', 'panel.js', 'study.js', 'eksport.js', 'szyfr.js', 'gc.js'];
 
 function stop(msg) { console.error('BŁĄD: ' + msg); process.exit(1); }
 if (HASLO.length < 12) stop('brak hasła panelu albo krótsze niż 12 znaków (sekret PANEL_HASLO).');

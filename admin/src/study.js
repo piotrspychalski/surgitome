@@ -276,7 +276,7 @@
     var parts = sel.chosen.map(function (e) { return e.p; });
     meta.recoded = recodeFields(parts);
     var res = analyse(parts, CVI_GROUPS[o.grupa || 'chirurdzy'], (o.dostep || 'zaproszeni') === 'zaproszeni' ? ['invited'] : ['invited', 'open']);
-    return { meta: meta, res: res };
+    return { meta: meta, res: res, parts: parts };  // parts (w kolejności res.participants) — do eksportu (src/eksport.js)
   }
 
   var API = { ITEMS: ITEMS, ROLES: ROLES, CVI_GROUPS: CVI_GROUPS, parseCSV: parseCSV, loadFile: loadFile, payloadsFromText: payloadsFromText,

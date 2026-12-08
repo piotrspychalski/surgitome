@@ -85,7 +85,7 @@
   });
   $('wyloguj').onclick = async function () {
     try { await kluczUsun(); } catch (e) { /* nic */ }
-    DANE = null; STUDY_PLIKI = []; $('studyWyniki').innerHTML = ''; $('studyStan').textContent = 'Nie wczytano plików.';
+    DANE = null; STUDY_PLIKI = []; STUDY_WYNIK = null; $('eksport').hidden = true; $('studyWyniki').innerHTML = ''; $('studyStan').textContent = 'Nie wczytano plików.';
     pokazLogin();
   };
 
@@ -427,7 +427,7 @@
   document.addEventListener('toggle', function () { /* tabela nie zmienia wykresu */ }, true);
 
   /* ---------- zakładka: SURGITOME-STUDY ---------- */
-  var STUDY_PLIKI = [];
+  var STUDY_PLIKI = [], STUDY_WYNIK = null;  // ostatnia analiza (do eksportu)
   var ROLA_PL = { surgeon: 'chirurg — specjalista', resident: 'rezydent chirurgii', physician: 'lekarz innej specjalności', student: 'student medycyny',
     professional: 'inny profesjonalista medyczny', patient: 'pacjent', unknown: 'nieznana' };
   try { $('pomin').value = localStorage.getItem('surgitome-admin-pomin') || ''; } catch (e) { /* nic */ }
@@ -456,7 +456,7 @@
         (kiedy ? ', ostatni zapis ' + kiedy : '') + (a.przyklad ? ' (PRZYKŁADOWE)' : '') + '. Wczytane same — wyniki poniżej.';
       if (a.lista.length) STUDY_PLIKI.unshift({ name: 'automat-gmail.json', etykieta: 'automat z Gmaila', auto: true, text: JSON.stringify(a.lista) });
     }
-    if (STUDY_PLIKI.length) liczStudy(); else { $('studyWyniki').innerHTML = ''; $('studyStan').textContent = 'Nie wczytano plików.'; }
+    if (STUDY_PLIKI.length) liczStudy(); else { STUDY_WYNIK = null; $('eksport').hidden = true; $('studyWyniki').innerHTML = ''; $('studyStan').textContent = 'Nie wczytano plików.'; }
   }
   // wykres liczony przy ukrytej zakładce ma złą szerokość — przerysuj go po jej otwarciu
   document.querySelector('.tabs button[data-tab="study"]').addEventListener('click', function () { var c = $('chStudy'); if (c && c.__cfg) rysuj(c); });
@@ -473,9 +473,40 @@
     $('studyStan').textContent = 'Liczę…';
     var o = { pomin: $('pomin').value, grupa: $('grupa').value, dostep: $('dostep').value, kody: $('weryf').checked && DANE && DANE.study ? DANE.study.kody : null };
     var w;
-    try { w = await Study.analizuj(STUDY_PLIKI, o); } catch (e) { $('studyStan').textContent = 'Błąd analizy: ' + e.message; return; }
+    try { w = await Study.analizuj(STUDY_PLIKI, o); } catch (e) { STUDY_WYNIK = null; $('eksport').hidden = true; $('studyStan').textContent = 'Błąd analizy: ' + e.message; return; }
+    o.zrodla = STUDY_PLIKI.map(function (f) { return f.etykieta || f.name; });
+    STUDY_WYNIK = { w: w, o: o }; $('eksport').hidden = false; $('eksStan').textContent = 'Gotowe do pobrania: ' + w.parts.length + ' ' + odmiana(w.parts.length, 'uczestnik', 'uczestników', 'uczestników') + '.';
     rysujStudy(w, o);
   }
+
+  /* eksport do statystyki (src/eksport.js): tabele do wyboru (zapamiętane w tej przeglądarce), Excel albo CSV w ZIP — plik powstaje tutaj */
+  var EKS_KLUCZ = 'surgitome-admin-eksport';
+  (function () {
+    var zap = null; try { zap = JSON.parse(localStorage.getItem(EKS_KLUCZ) || 'null'); } catch (e) { zap = null; }
+    $('eksTabele').innerHTML = Eksport.TABELE.map(function (t) {
+      var on = Array.isArray(zap) ? zap.indexOf(t.id) >= 0 : t.domyslnie;
+      return '<label><input type="checkbox" value="' + esc(t.id) + '"' + (on ? ' checked' : '') + '><span>' + esc(t.nazwa) + '</span><small>' + esc(t.opis) + '</small></label>';
+    }).join('');
+    $('eksTabele').addEventListener('change', function () { try { localStorage.setItem(EKS_KLUCZ, JSON.stringify(eksWybrane())); } catch (e) { /* nic */ } });
+  })();
+  function eksWybrane() { return [].filter.call(document.querySelectorAll('#eksTabele input'), function (i) { return i.checked; }).map(function (i) { return i.value; }); }
+  function eksPobierz(rodzaj) {
+    if (!STUDY_WYNIK) return;
+    var wyb = eksWybrane();
+    if (!wyb.length) { $('eksStan').textContent = 'Zaznacz co najmniej jedną tabelę.'; return; }
+    var kiedy = new Date(), tabs = Eksport.tabele(STUDY_WYNIK.w, STUDY_WYNIK.o, wyb, kiedy);
+    var dzien = kiedy.getFullYear() + '-' + ('0' + (kiedy.getMonth() + 1)).slice(-2) + '-' + ('0' + kiedy.getDate()).slice(-2);
+    var bajty = rodzaj === 'xlsx' ? Eksport.xlsx(tabs, kiedy) : Eksport.zipCSV(tabs, kiedy);
+    var blob = new Blob([bajty], { type: rodzaj === 'xlsx' ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'application/zip' });
+    var a = document.createElement('a'), url = URL.createObjectURL(blob);
+    a.href = url; a.download = 'surgitome-study_' + dzien + (rodzaj === 'xlsx' ? '.xlsx' : '_csv.zip');
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    $('eksStan').textContent = 'Pobrano ' + a.download + ': ' + tabs.map(function (t) { return t.id; }).join(', ') + ' (' + STUDY_WYNIK.w.parts.length + ' ' +
+      odmiana(STUDY_WYNIK.w.parts.length, 'uczestnik', 'uczestników', 'uczestników') + ').';
+  }
+  $('eksXlsx').onclick = function () { eksPobierz('xlsx'); };
+  $('eksCsv').onclick = function () { eksPobierz('csv'); };
 
   function sdSUS(d) { return d.n >= 2 ? fmtN(d.sd, 1) : '—'; }  // przy jednej odpowiedzi odchylenie nie ma sensu
   function opisSUS(d) { return d.n ? fmtN(d.srednia, 1) + ' ± ' + sdSUS(d) : '—'; }
