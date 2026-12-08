@@ -261,6 +261,8 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 
 ### Pomostowanie żołądkowe (bypass) — rodzaj zespolenia (`rygb`)
 
+*Tylko wariant `rygb`:*
+
 84. Mason EE, Ito C. Gastric bypass in obesity. Surg Clin North Am. 1967;47(6):1345-51. [PubMed 6073761](https://pubmed.ncbi.nlm.nih.gov/6073761/) · [doi:10.1016/s0039-6109(16)38384-0](https://doi.org/10.1016/s0039-6109(16)38384-0)  
    *opis oryginalny* — Oryginalny opis pomostowania żołądkowego (gastric bypass) w leczeniu otyłości.
 85. Wittgrove AC, Clark GW, Tremblay LJ. Laparoscopic Gastric Bypass, Roux-en-Y: Preliminary Report of Five Cases. Obes Surg. 1994;4(4):353-7. [PubMed 10742801](https://pubmed.ncbi.nlm.nih.gov/10742801/) · [doi:10.1381/096089294765558331](https://doi.org/10.1381/096089294765558331)  
