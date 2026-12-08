@@ -13,6 +13,7 @@
     // schemat: warstwy mięśniowo-powięziowe i głębsze pogrubione KM razy (czytelność przekroju); D2 — głębokość rysowana
     function D2(d) { return d > DF ? DF + (d - DF) * KM : d; }
     var Y0 = H.y0, YT = H.y1, NY = Math.round((YT - Y0) / (UMB ? 0.2 : 0.3)), ROWS = [];
+    var DY = (YT - Y0) / NY;   // odstęp wierszy; warstwy głębsze sięgają dalej ku głowie (terr) — okno ze stopniami jak w atlasie
     for (var ri = 0; ri <= NY; ri++) ROWS.push(Y0 + (YT - Y0) * ri / NY);
     // przekrój: bryła od wiersza iCutCut (poziom cut) w górę; widok od strony stóp
     var iCutCut = NY; for (var rc = NY; rc >= 0; rc--) if (ROWS[rc] >= H.cut - 1e-6) iCutCut = rc;
@@ -83,20 +84,20 @@
       fat: { xa: function (y, st) { return skinGap(y, st); }, xb: Wd, dep: function (x0, y, st) { var b = bulge(x0, y, st), f = gF(x0, y, st); return [-b - f + T.skin, fatBot(x0, y, st) - f]; }, col: HW_COL.fat, nx: 34 },
       // powięź Scarpy (warstwa błoniasta tkanki podskórnej) — w podbrzuszu; płat skórno-tłuszczowy unosi się razem z nią
       scarpa: { xa: function (y, st) { return skinGap(y, st); }, xb: Wd, dep: function (x0, y, st) { var t0 = -bulge(x0, y, st) + T.skin, a = t0 + 0.55 * (fatBot(x0, y, st) - t0) - gF(x0, y, st); return [a, a + T.scarpa]; }, col: HW_COL.scarpa, nx: 34 },
-      eoM: { xa: function () { return 0; }, xb: eoCutX, dep: function (x0, y) { return [DF, DF + eoTh(x0, y)]; }, disp: hwA, col: HW_COL.apo, vcol: function (x0, y) { return x0 > W.eoApo(y) ? HW_COL.eo : HW_COL.apo; }, nx: 16 },
-      eoL: { xa: eoCutX, xb: function (y) { return Wd(y) * 0.995; }, dep: function (x0, y, st) { var g = gE(x0, y, st); return [DF - g, DF + eoTh(x0, y) - g]; },
+      eoM: { terr: 0.5, xa: function () { return 0; }, xb: eoCutX, dep: function (x0, y) { return [DF, DF + eoTh(x0, y)]; }, disp: hwA, col: HW_COL.apo, vcol: function (x0, y) { return x0 > W.eoApo(y) ? HW_COL.eo : HW_COL.apo; }, nx: 16 },
+      eoL: { terr: 0.5, xa: eoCutX, xb: function (y) { return Wd(y) * 0.995; }, dep: function (x0, y, st) { var g = gE(x0, y, st); return [DF - g, DF + eoTh(x0, y) - g]; },
         disp: function (y, st) { return op === 'acs' && st.eoCut > 0 ? hwAt(y) : hwA(y, st); }, col: HW_COL.eo, vcol: function (x0, y) { return x0 > W.eoApo(y) ? HW_COL.eo : HW_COL.apo; }, nx: 22 },
-      alba: { xa: function () { return 0; }, xb: function () { return RM; }, dep: function () { return [DF + 0.04, DF + 0.7]; }, disp: hwA, col: HW_COL.apo, nx: 3 },
-      rect: { xa: function () { return RM; }, xb: semi, dep: function (x0, y) { var r = WL.rect(x0, y); return [DF + r[0], DF + r[1]]; }, disp: hwA, col: HW_COL.rect, nx: 16 },
-      io: { xa: function (y) { return semi(y) + 0.04; }, xb: function (y) { return Wd(y) * 0.99; }, dep: function (x0, y) { var r = WL.io(x0, y); return [DF + r[0], DF + r[1]]; }, disp: hwA, col: HW_COL.io, nx: 22 },
-      postM: { y0: ARC, xa: function () { return 0; }, xb: tarX, dep: function (x0, y, st) { var g = gR(x0, y, st); return [DF + 0.7 + g, DF + 0.75 + g]; }, disp: hwP, col: HW_COL.apo, nx: 14 },
-      postL: { y0: ARC, xa: tarX, xb: function (y) { return semi(y) + 0.12; }, dep: function (x0, y, st) { var g = gR(x0, y, st); return [DF + 0.7 + g, DF + 0.75 + g]; }, disp: function (y, st) { return st.tarCut > 0.5 ? hwA(y, st) : hwP(y, st); }, col: HW_COL.apo, nx: 4 },
-      taM: { xa: function (y) { return Math.min(tarX(y), semi(y) - taMed(y)); }, xb: tarX, dep: function (x0, y, st) { var g = gR(x0, y, st), t0 = taTop(x0, y); return [DF + t0 + g, DF + t0 + 0.2 + g]; }, disp: hwP, col: HW_COL.ta, nx: 6 },
-      taL: { xa: tarX, xb: function (y) { return Wd(y) * 0.99; }, dep: function (x0, y, st) { var g = x0 < semi(y) ? gR(x0, y, st) : 0, t0 = taTop(x0, y); return [DF + t0 + g, DF + t0 + 0.2 + 0.04 * sm(x0 - semi(y)) + g]; },
+      alba: { terr: 0.5, xa: function () { return 0; }, xb: function () { return RM; }, dep: function () { return [DF + 0.04, DF + 0.7]; }, disp: hwA, col: HW_COL.apo, nx: 3 },
+      rect: { terr: 0.5, xa: function () { return RM; }, xb: semi, dep: function (x0, y) { var r = WL.rect(x0, y); return [DF + r[0], DF + r[1]]; }, disp: hwA, col: HW_COL.rect, nx: 16 },
+      io: { terr: 1.0, xa: function (y) { return semi(y) + 0.04; }, xb: function (y) { return Wd(y) * 0.99; }, dep: function (x0, y) { var r = WL.io(x0, y); return [DF + r[0], DF + r[1]]; }, disp: hwA, col: HW_COL.io, nx: 22 },
+      postM: { terr: 1.0, y0: ARC, xa: function () { return 0; }, xb: tarX, dep: function (x0, y, st) { var g = gR(x0, y, st); return [DF + 0.7 + g, DF + 0.75 + g]; }, disp: hwP, col: HW_COL.apo, nx: 14 },
+      postL: { terr: 1.0, y0: ARC, xa: tarX, xb: function (y) { return semi(y) + 0.12; }, dep: function (x0, y, st) { var g = gR(x0, y, st); return [DF + 0.7 + g, DF + 0.75 + g]; }, disp: function (y, st) { return st.tarCut > 0.5 ? hwA(y, st) : hwP(y, st); }, col: HW_COL.apo, nx: 4 },
+      taM: { terr: 1.0, xa: function (y) { return Math.min(tarX(y), semi(y) - taMed(y)); }, xb: tarX, dep: function (x0, y, st) { var g = gR(x0, y, st), t0 = taTop(x0, y); return [DF + t0 + g, DF + t0 + 0.2 + g]; }, disp: hwP, col: HW_COL.ta, nx: 6 },
+      taL: { terr: 1.0, xa: tarX, xb: function (y) { return Wd(y) * 0.99; }, dep: function (x0, y, st) { var g = x0 < semi(y) ? gR(x0, y, st) : 0, t0 = taTop(x0, y); return [DF + t0 + g, DF + t0 + 0.2 + 0.04 * sm(x0 - semi(y)) + g]; },
         disp: function (y, st) { return st.tarCut > 0.5 ? hwA(y, st) : hwP(y, st); }, col: HW_COL.ta, nx: 22 },
-      tf: { xa: function () { return 0; }, xb: function (y) { return Wd(y) * 0.985; }, dep: function (x0, y, st) { var b = DF + tfD(x0, y) + gR(x0, y, st) + gT(x0, y, st); return [b, b + T.tf]; }, disp: hwP, col: HW_COL.tf, nx: 26 },
-      pre: { xa: function () { return 0; }, xb: function (y) { return Wd(y) * 0.98; }, dep: function (x0, y, st) { var b = DF + tfD(x0, y) + gR(x0, y, st) + gT(x0, y, st) + T.tf, g = gPre(x0, y, st); return [b + g, b + T.pre + g]; }, disp: hwP, col: HW_COL.pre, nx: 26 },
-      per: { xa: function () { return 0; }, xb: function (y) { return Wd(y) * 0.975; }, dep: function (x0, y, st) { var b = DF + tfD(x0, y) + gR(x0, y, st) + gT(x0, y, st) + T.tf + T.pre + gPre(x0, y, st); return [b, b + T.per]; }, disp: hwP, col: HW_COL.per, nx: 26 },
+      tf: { terr: 1.5, xa: function () { return 0; }, xb: function (y) { return Wd(y) * 0.985; }, dep: function (x0, y, st) { var b = DF + tfD(x0, y) + gR(x0, y, st) + gT(x0, y, st); return [b, b + T.tf]; }, disp: hwP, col: HW_COL.tf, nx: 26 },
+      pre: { terr: 1.5, xa: function () { return 0; }, xb: function (y) { return Wd(y) * 0.98; }, dep: function (x0, y, st) { var b = DF + tfD(x0, y) + gR(x0, y, st) + gT(x0, y, st) + T.tf, g = gPre(x0, y, st); return [b + g, b + T.pre + g]; }, disp: hwP, col: HW_COL.pre, nx: 26 },
+      per: { terr: 1.5, xa: function () { return 0; }, xb: function (y) { return Wd(y) * 0.975; }, dep: function (x0, y, st) { var b = DF + tfD(x0, y) + gR(x0, y, st) + gT(x0, y, st) + T.tf + T.pre + gPre(x0, y, st); return [b, b + T.per]; }, disp: hwP, col: HW_COL.per, nx: 26 },
       // przestrzenie otwierane w czasie zabiegu (wypełnienie półprzezroczyste): zamięśniowa, przed powięzią poprzeczną (TAR), pod płatem skórnym, między mięśniami skośnymi, przedotrzewnowa
       spR: { space: 1, xa: function () { return 0; }, xb: function (y) { return semi(y) + 0.05; }, dep: function (x0, y, st) { return [DF + 0.7, DF + 0.7 + gR(x0, y, st)]; }, disp: hwA, nx: 18 },
       spT: { space: 1, xa: tarX, xb: function (y) { return Wd(y) * 0.95; }, dep: function (x0, y, st) { var a = DF + taTop(x0, y) + 0.2 + 0.04 * sm(x0 - semi(y)) + (x0 < semi(y) ? gR(x0, y, st) : 0); return [a, Math.max(a, DF + tfD(x0, y) + gR(x0, y, st) + gT(x0, y, st))]; }, disp: hwA, nx: 22 },
@@ -115,13 +116,13 @@
       var gi = []; for (var r = 0; r < nr - 1; r++) for (var j = 0; j < nx; j++) { var a = r * (nx + 1) + j, b = a + nx + 1; gi.push(a, b, a + 1, b, b + 1, a + 1); }
       var si = []; for (var r2 = 0; r2 < nr - 1; r2++) { var a2 = r2 * 2; si.push(a2, a2 + 2, a2 + 1, a2 + 2, a2 + 3, a2 + 1); }
       var ci = []; for (var j2 = 0; j2 < nx; j2++) { var a3 = j2 * 2; ci.push(a3, a3 + 2, a3 + 1, a3 + 2, a3 + 3, a3 + 1); }
-      var G = { front: geo(nv, gi, vc), back: geo(nv, gi, vc), ea: geo(nr * 2, si), eb: geo(nr * 2, si), cut: geo((nx + 1) * 2, ci, vc) };
+      var G = { front: geo(nv, gi, vc), back: geo(nv, gi, vc), ea: geo(nr * 2, si), eb: geo(nr * 2, si), cut: geo((nx + 1) * 2, ci, vc), top: geo((nx + 1) * 2, ci, vc) };   // top — brzeg okna (stopień warstwy)
       var col = L.space ? HW_COL.space : L.col, mat = matOf(col, L.space ? 0.35 : 1, vc), g = new THREE.Group();
       // ściana przekroju: kolory płaskie (bez oświetlenia), jak na rycinie przekroju
       var cmat = track(new THREE.MeshBasicMaterial({ color: vc ? '#ffffff' : col, vertexColors: vc, side: THREE.DoubleSide, transparent: true, opacity: L.space ? 0.55 : 1, depthWrite: !L.space }));
       if (L.space) { mat.depthWrite = false; g.renderOrder = 2; }
       var emat = vc ? matOf(L.col, 1, false) : mat;   // brzegi (ea, eb) bez atrybutu koloru — materiał bez kolorów wierzchołków
-      Object.keys(G).forEach(function (k) { g.add(new THREE.Mesh(G[k], k === 'cut' ? cmat : k === 'ea' || k === 'eb' ? emat : mat)); });
+      Object.keys(G).forEach(function (k) { g.add(new THREE.Mesh(G[k], k === 'cut' || k === 'top' ? cmat : k === 'ea' || k === 'eb' ? emat : mat)); });
       grp.add(g);
       var o = { key: key, s: s, L: L, i0: i0, nr: nr, nx: nx, G: G, mat: mat, cmat: cmat, emat: emat, g: g, cols: vc ? {} : null };
       bands.push(o); return o;
@@ -129,9 +130,9 @@
     var SPV = { spR: function (st) { return st.rr * (1 - st.cA); }, spT: function (st) { return st.tar * (1 - st.cA); }, spF: function (st) { return st.flap * (1 - st.close); }, spE: function (st) { return st.eo; }, spP: function (st) { return st.pre * (1 - st.mesh); } };
     var C3 = new THREE.Color();
     function bandUpdate(o, st, iCut, iTop) {
-      var L = o.L, nx = o.nx, s = o.s, P = o.G.front.attributes.position.array, Q = o.G.back.attributes.position.array, EA = o.G.ea.attributes.position.array, EB = o.G.eb.attributes.position.array, CU = o.G.cut.attributes.position.array;
-      var CF = o.cols ? o.G.front.attributes.color.array : null, CB = o.cols ? o.G.back.attributes.color.array : null, CC = o.cols ? o.G.cut.attributes.color.array : null;
-      var rCut = Math.max(0, Math.min(o.nr - 1, iCut - o.i0));
+      var L = o.L, nx = o.nx, s = o.s, P = o.G.front.attributes.position.array, Q = o.G.back.attributes.position.array, EA = o.G.ea.attributes.position.array, EB = o.G.eb.attributes.position.array, CU = o.G.cut.attributes.position.array, TO = o.G.top.attributes.position.array;
+      var CF = o.cols ? o.G.front.attributes.color.array : null, CB = o.cols ? o.G.back.attributes.color.array : null, CC = o.cols ? o.G.cut.attributes.color.array : null, CT = o.cols ? o.G.top.attributes.color.array : null;
+      var rCut = Math.max(0, Math.min(o.nr - 1, iCut - o.i0)), rTop = Math.max(rCut, Math.min(o.nr - 1, iTop - o.i0));
       for (var r = 0; r < o.nr; r++) {
         var i = o.i0 + r, y = ROWS[i], xa = L.xa(y, st), xb = Math.max(xa + 1e-4, L.xb(y, st)), dsp = L.disp ? L.disp(y, st) : 0;
         for (var j = 0; j <= nx; j++) {
@@ -141,16 +142,21 @@
           Q[k] = q[0] - q[3] * dd[1]; Q[k + 1] = q[1] - q[4] * dd[1]; Q[k + 2] = q[2] - q[5] * dd[1];
           if (CF) { C3.set(L.vcol(x0, y)); CF[k] = CB[k] = C3.r; CF[k + 1] = CB[k + 1] = C3.g; CF[k + 2] = CB[k + 2] = C3.b; }
           if (j === 0 || j === nx) { var E = j === 0 ? EA : EB, e = r * 6, mid = j === 0 && Math.abs(X) < 0.015, Z = mid ? P : Q; E[e] = P[k]; E[e + 1] = P[k + 1]; E[e + 2] = P[k + 2]; E[e + 3] = Z[k]; E[e + 4] = Z[k + 1]; E[e + 5] = Z[k + 2]; }   // brzeg przy linii pośrodkowej bez szczeliny — bez ściany
+          if (r === rTop) { var c2 = j * 6; TO[c2] = P[k]; TO[c2 + 1] = P[k + 1]; TO[c2 + 2] = P[k + 2]; TO[c2 + 3] = Q[k]; TO[c2 + 4] = Q[k + 1]; TO[c2 + 5] = Q[k + 2]; if (CT) { CT[c2] = CT[c2 + 3] = CF[k]; CT[c2 + 1] = CT[c2 + 4] = CF[k + 1]; CT[c2 + 2] = CT[c2 + 5] = CF[k + 2]; } }
           if (r === rCut) { var c = j * 6; CU[c] = P[k]; CU[c + 1] = P[k + 1]; CU[c + 2] = P[k + 2]; CU[c + 3] = Q[k]; CU[c + 4] = Q[k + 1]; CU[c + 5] = Q[k + 2]; if (CC) { CC[c] = CC[c + 3] = CF[k]; CC[c + 1] = CC[c + 4] = CF[k + 1]; CC[c + 2] = CC[c + 5] = CF[k + 2]; } }
         }
       }
-      ['front', 'back', 'ea', 'eb', 'cut'].forEach(function (k2) { var g = o.G[k2]; g.attributes.position.needsUpdate = true; if (g.attributes.color) g.attributes.color.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); });
+      ['front', 'back', 'ea', 'eb', 'cut', 'top'].forEach(function (k2) { var g = o.G[k2]; g.attributes.position.needsUpdate = true; if (g.attributes.color) g.attributes.color.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); });
       var nRows = Math.max(0, Math.min(o.nr - 1, iTop - o.i0) - rCut);   // wiersze od przekroju w górę, do górnej granicy plastra
       o.G.front.setDrawRange(rCut * nx * 6, nRows * nx * 6); o.G.back.setDrawRange(rCut * nx * 6, nRows * nx * 6); o.G.ea.setDrawRange(rCut * 6, nRows * 6); o.G.eb.setDrawRange(rCut * 6, nRows * 6);
       o.g.visible = nRows > 0 && (!L.space || (L.space && SPV[o.key](st) > 0.01));
     }
     var KEYS = ['skin', 'fat', 'scarpa', 'eoM', 'eoL', 'alba', 'rect', 'io', 'postM', 'postL', 'taM', 'taL', 'tf', 'pre', 'per'].concat(op === 'tar' ? ['spR', 'spT'] : op === 'acs' ? ['spF', 'spE'] : ['spP']);
     [-1, 1].forEach(function (s) { KEYS.forEach(function (k) { band(k, s); }); });
+    /* tułów ze slajdu „Dostęp” (12-powloki: wallTorso) nad oknem: przekrój jest wycięty z tej samej ściany; skóra tułowia zaczyna się nad najgłębszym
+       stopniem okna i ma to samo uwypuklenie przepukliny (odświeżane, gdy worek się cofa); w kadrze TK i w widoku całej bryły — ukryty */
+    var yTorso = ROWS[Math.min(NY, iTopCut + Math.round(1.5 / DY))] + 0.25, torsoK = -1, torso = wallTorso({ clip: function (x, y) { return y < yTorso; }, off: function (x, y) { return -bulge(x, y, { k: 1 }); } });
+    grp.add(torso.grp);
     // worek przepuklinowy: kopuła między przyśrodkowymi brzegami otrzewnej (x = ±hwP) a tkanką podskórną; zawartość: pętle jelita (przepuklina w bliźnie) albo tłuszcz (pępkowa)
     var SNX = 16, sacNV = (NY + 1) * (SNX + 1), sacG = track(new THREE.BufferGeometry());
     sacG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(sacNV * 3), 3));
@@ -239,7 +245,7 @@
           var y = ROWS[i], xb = meshDomain(y, st), dsp = meshKind === 'on' ? 0 : hwA(y, st);
           for (var j = 0; j <= o.nx; j++) {
             var x0 = xb * j / o.nx, X = o.s * (x0 + dsp * gLat(x0, y) * sm(x0 / 1.6)), dd = D2(meshDep(x0, y, st)), q = base(X, i), k = (i * (o.nx + 1) + j) * 3;
-            Pp[k] = q[0] - q[3] * dd; Pp[k + 1] = q[1] - q[4] * dd; Pp[k + 2] = q[2] - q[5] * dd; U[(i * (o.nx + 1) + j) * 2] = X / 0.55; U[(i * (o.nx + 1) + j) * 2 + 1] = y / 0.55;
+            Pp[k] = q[0] - q[3] * dd; Pp[k + 1] = q[1] - q[4] * dd; Pp[k + 2] = q[2] - q[5] * dd; U[(i * (o.nx + 1) + j) * 2] = X / 0.8; U[(i * (o.nx + 1) + j) * 2 + 1] = y / 0.8;   // oczka czytelne z odległości przekroju
           }
         }
         o.g.attributes.position.needsUpdate = true; o.g.attributes.uv.needsUpdate = true; o.g.computeVertexNormals(); o.g.computeBoundingSphere();
@@ -360,9 +366,11 @@
         var key = m.toFixed(4) + (isCT ? 't' : full ? 'f' : 'c');
         if (key !== lastKey) {
           lastKey = key;
-          bands.forEach(function (o) { bandUpdate(o, st, iCut, iTop); });
-          sacUpdate(st, iCut, iTop); meshUpdate(st, iCut, iTop); nerveUpdate(st, cutY, ROWS[iTop]); vesUpdate(st, isCT, fr.wall === 'full', m);
+          bands.forEach(function (o) { bandUpdate(o, st, iCut, full ? iTop : Math.min(NY, iTop + Math.round((o.L.terr || 0) / DY))); });
+          sacUpdate(st, iCut, iTop); meshUpdate(st, iCut, iTop); nerveUpdate(st, cutY, ROWS[iTop]);
+          if (Math.abs(st.k - torsoK) > 1e-3) { torsoK = st.k; torso.refresh(function (x, y) { return -bulge(x, y, st); }); } vesUpdate(st, isCT, fr.wall === 'full', m);
         }
+        torso.grp.visible = !full && !isCT;
         var fa = st.fade;
         bands.forEach(function (o) { if (o.L.space) { var fm = 1 - 0.85 * st.mesh; o.mat.opacity = 0.35 * fm; o.cmat.opacity = 0.55 * fm; return; } var f = o.L.fade != null ? 1 - (1 - o.L.fade) * fa : 1; o.mat.opacity = o.cmat.opacity = o.emat.opacity = f; o.mat.depthWrite = o.cmat.depthWrite = o.emat.depthWrite = f > 0.99; });
         sacM.opacity = 0.9 * st.sac; sac.visible = st.sac > 0.01;

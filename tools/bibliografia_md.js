@@ -27,18 +27,22 @@ let md = `# SURGITOME — piśmiennictwo do zabiegów
 ${intro}
 `;
 let n = 0, lastCat = null;
-function section(title, ids) {
+function section(title, ids, P) {
   let out = '';
   ids.forEach((id, i) => {
     const l = sortRefs(B.P[id] || []); if (!l.length) return;
-    if (i) out += `\n*Tylko wariant \`${id}\`:*\n\n`;
+    // karta scalona (osie wariantów): klucz dawnej karty (v.base) — pozycje wspólne dla jej wariantów
+    const of = P ? P.variants.filter(v => v.base === id && v.id !== id).map(v => '`' + v.id + '`') : [];
+    // w karcie z refsByVariant pozycje pod id karty należą tylko do wariantów o tym id lub base — też z podpisem
+    if (i || (P && P.refsByVariant)) out += of.length && !(P.variants.some(v => v.id === id)) ? `\n*Warianty ${of.join(', ')} (dawna karta \`${id}\`):*\n\n` : `\n*Tylko wariant \`${id}\`:*\n\n`;
     l.forEach(([k, role, claim]) => { n++; const r = B.R[k]; out += `${n}. ${r.c} ${link(r)}  \n   *${ROLE_PL[role]}*${claim ? ' — ' + claim : ''}\n`; });
   });
-  return out ? `### ${title}\n\n${out}\n` : '';
+  return out ? `### ${title}\n\n${out.replace(/^\n/, '')}\n` : '';
 }
 A.PROCS.forEach(P => {
   if (P.cat !== lastCat) { lastCat = P.cat; md += `## ${catName[P.cat] || P.cat}\n\n`; }
-  md += section(`${P.title || P.short} (\`${P.id}\`)`, [P.id].concat(P.variants.filter(v => v.id !== P.id).map(v => v.id)));
+  const ids = [P.id]; P.variants.forEach(v => [v.base, v.id].forEach(k => { if (k && !ids.includes(k)) ids.push(k); }));
+  md += section(`${P.title || P.short} (\`${P.id}\`)`, ids, P);
 });
 (B.EXTRA || []).forEach(e => { md += `## ${e.name}\n\n` + section(e.name, [e.id]); });
 fs.writeFileSync(path.join(R, 'docs/BIBLIOGRAFIA.md'), md);
