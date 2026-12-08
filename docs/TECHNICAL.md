@@ -99,6 +99,8 @@ Zachowanie (`src/app/08-nawigacja-ui.js`: `axIdx`, `axTarget`, `axButtons`; tele
 Karty z osiami:
 - `rh` „Hemikolektomia prawa”: Zakres (`typ` Typowa / `posz` Poszerzona) × Zespolenie (`izo` Izoperystaltyczne / `feea` Antyperystaltyczne (FEEA)) — warianty `rh-iso`, `rh-anti`, `rh-ext`, `rh-ext-anti` (nowy 7.12.2026); wszystkie 4 połączenia istnieją.
 - `ira` „Kolektomia”: Zakres (`sub` Subtotalna — z pozostawieniem odbytnicy / `prokto` Proktokolektomia) × Zespolenie (`ira` IRA / `ipaa` IPAA / `endi` Ileostomia końcowa) — warianty `ira` (sub + IRA), `stc` (sub + ileostomia, kikut odbytnicy), `ipaa` (prokto + IPAA), `pce` (prokto + ileostomia); „Subtotalna + IPAA” i „Proktokolektomia + IRA” nie istnieją.
+- `ktx` „Przeszczepienie nerki” (`src/core/15-przeszczep-nerki.js`, `AX_KTX`): Tętnica (`carrel` Łata Carrela → biodrowa zewnętrzna / `nopatch` Bez łaty → biodrowa zewnętrzna / `iia` Koniec-do-końca → biodrowa wewnętrzna) × Moczowód (`lg` Lich–Gregoir / `pl` Politano–Leadbetter) × Nerka (`L` Lewa / `R` Prawa z wydłużeniem żyły) — warianty `ktx-carrel`, `ktx-nopatch`, `ktx-iia`, `ktx-pl`, `ktx-rv` (Carrel + L–G + prawa); pozostałe połączenia wyszarzone. Karta dodana po `08`, więc `ANAT.checkAxes(KTXP)` wywołane w pliku karty.
+- `oltx` „Przeszczepienie wątroby” (`src/core/10-watroba.js`): Żyła główna (`classic` Klasyczna / `pb` Piggyback) × Drogi żółciowe (`d2d` Przewód–przewód / `roux` Roux-en-Y) — 2 × 2, warianty `oltx-<ivc>-<zolc>`; `ANAT.checkAxes(OLT)` w pliku karty.
 
 Scalanie kart: id nowej karty = najczęściej oglądana z dawnych kart (panel autora, zakładka „Zabiegi”); id kart, które zniknęły, dopisać do tabeli niżej i do `ANAT.ALIAS`.
 
