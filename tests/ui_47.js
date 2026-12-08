@@ -51,8 +51,11 @@ function ok(c,m){ if(!c) fails.push(m); }
     const vb=[...$('variants').querySelectorAll('.vbtn')]; for(let i=0;i<Math.max(1,Math.min(nv,vb.length));i++){ if(vb[i]){ vb[i].click(); await sleep(300); } ok(!$('togMeso').hidden&&!$('togNodes').hidden,tab+' '+i+': brak przełączników'); for(const s of [...$('strip').querySelectorAll('.step')].slice(0,5)){ s.click(); await sleep(100); } } };
   await visit('Żołądek','Gastrektomia całkowita',1); await visit('Żołądek','Resekcja dystalna',4);
   await visit('Trzustka i drogi żółciowe','Whipple',2); await visit('Trzustka i drogi żółciowe','Traverso',2); await visit('Trzustka i drogi żółciowe','Pankreatektomia dystalna',1);
-  await visit('Przełyk','Esofagektomia',6);
-  const vb6=[...$('variants').querySelectorAll('.vbtn')]; vb6[vb6.length-1].click(); await sleep(400); ok($('togMeso').hidden&&$('togNodes').hidden,'interpozycja okrężnicy: przełączniki widoczne: '+vb6.map(b=>b.textContent).join('/')+' meso:'+$('togMeso').hidden+' nodes:'+$('togNodes').hidden);
+  // esofagektomia: jedna karta z osiami „Operacja” × „Zespolenie” (przyciski data-ax / data-val, pasek przebudowywany po każdym kliknięciu)
+  await visit('Przełyk','Esofagektomia',1); const axb=(a,v)=>$('variants').querySelector('.vbtn[data-ax="'+a+'"][data-val="'+v+'"]');
+  for(const [o,z] of [['il','kdb'],['il','bdb'],['mck','kdb'],['mck','bdb'],['the'],['aki']]){ axb('op',o).click(); await sleep(300); if(z){ axb('zesp',z).click(); await sleep(300); }
+    ok(!$('togMeso').hidden&&!$('togNodes').hidden,'Esofagektomia '+o+(z?'/'+z:'')+': brak przełączników'); for(const s of [...$('strip').querySelectorAll('.step')].slice(0,5)){ s.click(); await sleep(100); } }
+  axb('op','col').click(); await sleep(400); ok($('togMeso').hidden&&$('togNodes').hidden,'interpozycja okrężnicy: przełączniki widoczne: meso:'+$('togMeso').hidden+' nodes:'+$('togNodes').hidden);
   [...$('cats').children].find(b=>b.textContent==='Bariatria').click(); await sleep(300); ok($('togMeso').hidden,'bariatria: przełącznik krezki widoczny');
   [...$('cats').children].find(b=>b.textContent==='Żołądek').click(); await sleep(300); [...$('tabs').children].find(b=>b.textContent.startsWith('Gastrektomia całkowita')).click(); await sleep(400);
   $('strip').querySelectorAll('.step')[1].click(); await sleep(200); $('optNodes').click(); await sleep(200); $('btnLang').click(); await sleep(300);
