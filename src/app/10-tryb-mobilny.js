@@ -27,7 +27,16 @@
       st.setAttribute('aria-label', tr(isFav(i) ? 'Usuń z ulubionych' : 'Dodaj do ulubionych')); st.onclick = function () { toggleFav(i); };
       w.appendChild(st); rp.appendChild(w);
     });
-    if (P.variants.length > 1 && !P.split && L.indexOf(S.an) >= 0) { var rv = sec('Wariant'); P.variants.forEach(function (v, k) { btn(rv, tr(v.vshort), k === (S.vi || 0), function () { if (k !== (S.vi || 0)) switchVariant(k); mMenu(false); }); }); }
+    // osie wariantów (08-nawigacja-ui): sekcja na oś; menu zostaje otwarte, by wybrać też drugą oś
+    if (P.axes && !P.split && L.indexOf(S.an) >= 0) P.axes.forEach(function (ax, ai) {
+      if (!axShown(P, ai)) return;   // oś „nie dotyczy” bieżącego wariantu
+      var ra = sec(ax.name); ra.classList.add('maxis');
+      axButtons(P, ai).forEach(function (q) {
+        var b = btn(ra, tr(q.name), q.on, function () { if (!q.on && q.k >= 0) { switchVariant(q.k); renderMobileMenu(); } });
+        b.disabled = !q.ok; b.dataset.ax = ax.id; b.dataset.val = q.id; if (!q.ok) b.title = tr('Brak takiego połączenia');
+      });
+    });
+    else if (P.variants.length > 1 && !P.split && L.indexOf(S.an) >= 0) { var rv = sec('Wariant'); P.variants.forEach(function (v, k) { btn(rv, tr(v.vshort), k === (S.vi || 0), function () { if (k !== (S.vi || 0)) switchVariant(k); mMenu(false); }); }); }
     var rs = sec('Ustawienia');
     btn(rs, tr(isDark() ? 'Jasny' : 'Ciemny'), false, function () { $('btnTheme').click(); renderMobileMenu(); });
     btn(rs, tr('Samouczek'), false, function () { tourStart(); });
@@ -69,7 +78,10 @@
     var t;
     if (isEndo) t = endo.playing ? 'Pauza' : (endo.route && endo.s >= endo.route.total - 0.01 ? 'Powtórz' : 'Dalej');
     else if (anim) t = S.m >= fr.m1 - 1e-4 ? 'Powtórz animację' : (S.playing ? 'Pauza' : 'Wznów');
-    $('btnPlay').textContent = tr(t || '');
+    // stała szerokość: niewidoczny ::after z wszystkimi napisami tego trybu (CSS) — przycisk ma szerokość najdłuższego, pasek nie skacze
+    var bp = $('btnPlay'), w = (isEndo ? ['Pauza', 'Powtórz', 'Dalej'] : ['Powtórz animację', 'Pauza', 'Wznów']).map(function (s) { return tr(s); }).join('\n');
+    if (bp.dataset.w !== w) bp.dataset.w = w;
+    bp.textContent = tr(t || '');
   }
   // lista grup węzłów w panelu (przy włączonym przełączniku): kod, nazwa, czy z preparatem; grupa rozdzielona — „częściowo z preparatem”
   function nodeList(ng) {
@@ -200,16 +212,30 @@
   function fsFail() { var t = $('toast'); t.textContent = tr('Pełny ekran jest tu zablokowany. Użyj F11 lub pełnego ekranu przeglądarki.'); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 3800); }
 
   /* ---------- informacja przy pierwszym wejściu (raz na urządzenie, localStorage) ---------- */
-  var INTRO_KEY = 'surgitome-intro';
-  function introClose() {
+  // wybór roli (student / pacjent / lekarz) w tym samym oknie: zapis na urządzeniu i anonimowe zdarzenia GoatCounter (tylko na stronie publicznej,
+  // gdzie wczytany jest licznik): rola-wybor/<rola> — raz, przy wyborze (pominięcie: rola-wybor/pominieto); rola-wizyta/<rola> — przy każdym wejściu
+  var INTRO_KEY = 'surgitome-intro', ROLE_KEY = 'surgitome-rola', USER_ROLES = { student: 1, pacjent: 1, lekarz: 1 };
+  function gcEvent(path, title) {
+    var n = 0;
+    (function f() { var g = window.goatcounter; if (g && typeof g.count === 'function') { try { g.count({ path: path, title: title, event: true }); } catch (e) {} } else if (n++ < 40) setTimeout(f, 500); })();
+  }
+  window.__sgTest.gcEvent = gcEvent;
+  function introClose(role) {
+    if ($('intro').hidden) return;
     $('intro').hidden = true;
-    try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) {}
+    role = USER_ROLES[role] ? role : null;
+    try { localStorage.setItem(INTRO_KEY, '1'); if (role) localStorage.setItem(ROLE_KEY, role); } catch (e) {}
+    gcEvent('rola-wybor/' + (role || 'pominieto'), 'Rola — wybór: ' + (role || 'pominięto'));
+    if (role) gcEvent('rola-wizyta/' + role, 'Rola — wizyta: ' + role);
     tourAuto(250); // samouczek zaraz po informacji (raz na urządzenie)
   }
-  $('introOk').onclick = introClose;
-  $('intro').onclick = function (e) { if (e.target === this) introClose(); };
+  [].forEach.call(document.querySelectorAll('#intro .rolebtn'), function (b) { b.onclick = function () { introClose(b.dataset.role); }; });
+  $('intro').onclick = function (e) { if (e.target === this) introClose(null); };
   $('introLang').onclick = function () { setLang(LANG === 'pl' ? 'en' : 'pl'); };
-  try { if (localStorage.getItem(INTRO_KEY) !== '1') { $('intro').hidden = false; setTimeout(function () { $('introOk').focus(); }, 0); } } catch (e) {}
+  try {
+    if (localStorage.getItem(INTRO_KEY) !== '1') { $('intro').hidden = false; setTimeout(function () { $('intro').querySelector('.introbox').focus(); }, 0); }
+    else { var r0 = localStorage.getItem(ROLE_KEY); if (USER_ROLES[r0]) gcEvent('rola-wizyta/' + r0, 'Rola — wizyta: ' + r0); }
+  } catch (e) {}
 
   function qrShow(on) {
     if (on) { var h = $('qrOverlay').querySelector('.qrhint'); h.dataset.pl = MOBILE ? 'Dotknij, aby zamknąć' : 'Kliknij, aby zamknąć'; h.textContent = tr(h.dataset.pl); }
@@ -223,7 +249,7 @@
     if (!$('fb').hidden) { if (e.key === 'Escape') { e.preventDefault(); fbShow(false); } return; } // formularz uwag: klawisze do pisania
     if (!$('cite').hidden) { if (e.key === 'Escape') { e.preventDefault(); citeShow(false); } return; } // okienko cytowania: Tab/Enter na przyciskach
     if (!$('bib').hidden) { if (e.key === 'Escape') { e.preventDefault(); bibShow(false); } return; } // okno „Źródła”: klawisze do przewijania
-    if (!$('intro').hidden) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); introClose(); } return; }
+    if (!$('intro').hidden) { if (e.key === 'Escape') { e.preventDefault(); introClose(null); } return; }   // Enter / spacja — na przycisku roli (domyślne działanie przycisku)
     if (!$('qrOverlay').hidden) { if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); qrShow(false); } return; }
     if (!$('acc').hidden) { accKey(e); return; } // okno wyboru dostępu: 1 / 2 / 3, Esc (pod oknami „Źródła”, cytowania, uwag)
     var tg = e.target, tag = tg && tg.tagName;

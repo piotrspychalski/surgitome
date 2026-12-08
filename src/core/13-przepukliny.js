@@ -16,16 +16,10 @@
   'use strict';
   var A = root.ANAT, B = A.BODY;
   function sm(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  // warstwy, grubości, kresa łukowata, mięśnie i nerwy — ze wspólnego modelu ściany (ANAT.BODY, 03z-powloki.js); tu tylko przepukliny
   var WALL = {
     CM: 1.45,
-    ARC: -8.8,   // kresa łukowata: poniżej niej rozcięgna wszystkich trzech mięśni bocznych przechodzą przed mięśniem prostym (pochewka tylna — tylko powięź poprzeczna)
-    T: { skin: 0.12, fat: 1.05, ant: 0.06, rect: 0.62, post: 0.05, ta: 0.2, eo: 0.22, io: 0.24, tf: 0.045, pre: 0.16, per: 0.035 },
-    // brzusiec mięśnia poprzecznego przyśrodkowo od kresy półksiężycowatej (w nadbrzuszu, za mięśniem prostym) — szerokość [j.]
-    taMed: function (y) { return 2.0 * sm((y + 6) / 8); },
-    // mięsień skośny zewnętrzny: przyśrodkowo od tej linii rozcięgno (od chrząstki IX żebra do kolca biodrowego przedniego górnego), bocznie brzusiec
-    eoApo: function (y) { return B.rectLat(y) + 1.4 + 0.12 * (y + 5); },
-    // nerwy międzyżebrowe i podżebrowy: [poziom y przy brzegu bocznym mięśnia prostego, nazwa]
-    NV: [[5.4, 'T7'], [2.6, 'T8'], [-1.4, 'T9'], [-5.5, 'T10'], [-8.4, 'T11'], [-11.0, 'T12']],
+    ARC: B.ARC, T: B.T, taMed: B.taMed, eoApo: B.eoApo, NV: B.NV,
     // przepukliny: yc — środek ubytku, hl/hw — połowa długości/szerokości ubytku, bulge — uwypuklenie skóry, fat — grubość tkanki podskórnej;
     // bryła powłok od y0 do y1, w kadrach zabiegu widoczna część nad poziomem przekroju cut (widok od strony stóp jak w TK: przód u góry, prawa strona chorego po lewej)
     HER: {
@@ -48,9 +42,11 @@
     return Object.assign({ cat: 'hernia', objects: [], marks: [], anastTools: [], commonCuts: 0, single: true }, o);
   }
   var CAMV = { t: [-2.2, -2.4, 4.2], tp: [0, -2.4, 3.6], az: 0, el: -50, k: 0.72 }, CAMS = { t: [5.2, -2.4, 3.0], tp: [6.4, -2.4, 3.0], az: 0, el: -52, k: 0.46 }, CAMT = { t: [-2.0, -5.0, 5.4], tp: [0, -5.0, 5.4], az: 18, el: 10, k: 0.95 };   // widok od strony stóp na przekrój (przód u góry)
+  // pierwszy kadr: cały tułów (jak na slajdzie „Dostęp”) z przekrojem wyciętym w ścianie; kolejne kadry przybliżają przekrój
+  var CAMW = { t: [-1, -1, 3.2], tp: [-0.6, -1, 3.2], az: -20, el: -30, k: 1.15, kp: 1.45 };
   var LAP_TXT = 'Cięcie pośrodkowe nad przepukliną (przez starą bliznę), otwarcie worka przepuklinowego, uwolnienie zrostów i odprowadzenie trzewi do jamy brzusznej; nadmiar worka i blizny wycięty.';
   var TAR_FR = [
-    { k: 'normal', kind: 'orbit', m0: 0, m1: 0, cam: 'custom', camP: CAMV, short: 'Przepuklina', title: 'Przepuklina w bliźnie pośrodkowej',
+    { k: 'normal', kind: 'orbit', m0: 0, m1: 0, cam: 'custom', camP: CAMW, short: 'Przepuklina', title: 'Przepuklina w bliźnie pośrodkowej',
       cap: 'Przekrój poprzeczny powłok na wysokości środka przepukliny. Mięśnie proste odsunięte bocznie, między nimi ubytek w linii białej; worek (otrzewna z tłuszczem przedotrzewnowym) z pętlami jelita uwypukla skórę.' },
     { k: 'lap', kind: 'orbit', m0: 0, m1: 1, dur: 5, cam: 'custom', camP: CAMV, short: 'Laparotomia', title: 'Laparotomia i otwarcie worka', cap: LAP_TXT },
     { k: 'rr', kind: 'orbit', m0: 1, m1: 2, dur: 5, cam: 'custom', camP: CAMS, short: 'Rives–Stoppa', title: 'Przestrzeń zamięśniowa (Rives–Stoppa)',
@@ -108,7 +104,7 @@
   function umbFrames(mesh) {
     var cam = { t: [0, -5.5, 4.9], az: 0, el: -48, k: 0.62 }, camC = { t: [0, -5.5, 4.7], az: 0, el: -50, k: 0.48 }, camF = { t: [0, -5.8, 6.0], az: 0, el: 6, k: 1.7 };
     var F = [
-      { k: 'normal', kind: 'orbit', m0: 0, m1: 0, cam: 'custom', camP: cam, short: 'Przepuklina', title: 'Przepuklina pępkowa',
+      { k: 'normal', kind: 'orbit', m0: 0, m1: 0, cam: 'custom', camP: { t: [0, -4.8, 3.6], tp: [0, -4.8, 3.6], az: -20, el: -30, k: 0.95, kp: 1.2 }, short: 'Przepuklina', title: 'Przepuklina pępkowa',
         cap: mesh ? 'Ubytek w pierścieniu pępkowym (ok. 2 cm); w worku tłuszcz przedotrzewnowy i sieć. Przekrój przez środek pępka.' : 'Mały ubytek w pierścieniu pępkowym (poniżej 1 cm); w worku tłuszcz przedotrzewnowy. Przekrój przez środek pępka.' },
       { k: 'inc', kind: 'orbit', m0: 0, m1: 1, dur: 4, cam: 'custom', camP: camF, wall: 'full', short: 'Cięcie', title: 'Cięcie pod pępkiem',
         cap: 'Cięcie łukowate pod pępkiem; worek przepuklinowy oddzielony od skóry pępka (zachowana jej łączność z powłokami) i od brzegów ubytku.' },

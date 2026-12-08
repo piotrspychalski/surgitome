@@ -80,6 +80,7 @@
     'rh-iso': 'Branże staplera w jelicie krętym i poprzecznicy — wspólne światło; otwór po staplerze zamknięty szwem ciągłym (typu V-Loc).',
     'rh-anti': 'Branże staplera w obu końcach — wspólne światło; końce zamknięte poprzecznie drugim staplerem liniowym.',
     'rh-ext': 'Branże staplera w jelicie krętym i lewej części poprzecznicy — wspólne światło; otwór po staplerze zamknięty szwem ciągłym (typu V-Loc).',
+    'rh-ext-anti': 'Branże staplera w końcach jelita krętego i lewej części poprzecznicy — wspólne światło; końce zamknięte poprzecznie drugim staplerem liniowym.',
     'sf': 'Szew ciągły nicią z zadziorami (typu V-Loc) na całym obwodzie — koniec poprzecznicy do końca zstępnicy.',
     'b2br': 'Branże staplera w pętli doprowadzającej i odprowadzającej — wspólne światło; otwór zamknięty szwem ciągłym (typu V-Loc).'
   };
@@ -155,11 +156,53 @@
     return an;
   }
 
+  /* osie wariantów (docs/TECHNICAL.md „Osie wariantów”): sprawdzenie karty z p.axes przy wczytaniu rdzenia; wyjątek przy błędzie danych.
+     Każdy wariant ma wartość pierwszej osi; w dalszych osiach wartości może nie być (oś „nie dotyczy”, np. zespolenie tylko w części operacji),
+     ale wtedy żaden wariant o tych samych wartościach osi wcześniejszych nie może jej mieć (inaczej wariantu nie dałoby się wybrać przyciskami).
+     Wartości muszą być zadeklarowane w axes[].vals, a każde połączenie wartości — najwyżej raz. */
+  function checkAxes(p) {
+    if (!p.axes) return;
+    var err = function (m) { throw new Error('Osie wariantów: ' + p.id + ' — ' + m); }, seen = {};
+    if (!p.axes.length) err('pusta lista osi');
+    p.variants.forEach(function (v) {
+      var ax = v.ax || {};
+      Object.keys(ax).forEach(function (k) { if (!p.axes.some(function (a) { return a.id === k; })) err(v.id + ': nieznana oś ' + k); });
+      var key = p.axes.map(function (a, j) {
+        var x = ax[a.id];
+        if (x === undefined) { if (!j) err(v.id + ': brak wartości pierwszej osi ' + a.id); return '-'; }
+        if (!a.vals.some(function (q) { return q.id === x; })) err(v.id + ': nieznana wartość ' + x + ' osi ' + a.id);
+        return x;
+      });
+      if (seen[key.join('|')]) err('powtórzone połączenie ' + key.join('|')); seen[key.join('|')] = v.id;
+    });
+    p.variants.forEach(function (v) {
+      p.axes.forEach(function (a, j) {
+        if (!j || (v.ax || {})[a.id] !== undefined) return;
+        var w = p.variants.find(function (u) { return u !== v && (u.ax || {})[a.id] !== undefined && p.axes.slice(0, j).every(function (b) { return (u.ax || {})[b.id] === (v.ax || {})[b.id]; }); });
+        if (w) err(v.id + ': bez wartości osi ' + a.id + ', a ' + w.id + ' z tymi samymi wcześniejszymi osiami ją ma');
+      });
+    });
+  }
+
   root.ANAT = {
     PROCS: (function () {
-      var P = function (v, short) { v.vshort = short; return v; };
+      // ax — położenie wariantu w osiach karty (np. { zakres: 'posz', zesp: 'izo' }); bez osi — zwykła lista wariantów
+      // base — dawna karta wariantu w karcie scalonej (piśmiennictwo, slajd „Dostęp”, krezka, guz: klucze dawnej karty, np. lh-iso → lh)
+      var P = function (v, short, ax, base) { v.vshort = short; if (ax) v.ax = ax; if (base) v.base = base; return v; };
       function one(an, short, title) { return { cat: an.cat, id: an.id, short: short || an.short, title: title || an.title, variants: [prepare(an)] }; }
-      function multi(cat, id, short, title, vs) { return { cat: cat, id: id, short: short, title: title, variants: vs.map(prepare) }; }
+      // o.refsByVariant (albo true) — piśmiennictwo wariantu i jego dawnej karty (v.base), bez pozycji karty (karta scalona z kilku dawnych, id karty = id jednej z nich; 12-bibliografia)
+      // o.vdef — id wariantu otwieranego po wejściu w kartę (zakładka, wyszukanie karty); „Dalej” z poprzedniej karty zaczyna od pierwszego wariantu
+      function multi(cat, id, short, title, vs, axes, o) {
+        var p = { cat: cat, id: id, short: short, title: title, variants: vs.map(prepare) }; if (axes) p.axes = axes; if (o === true) o = { refsByVariant: true };
+        if (o && o.refsByVariant) p.refsByVariant = true; if (o && o.vdef) p.vdef = o.vdef; return p;
+      }
+      /* osie wariantów (karta = jedna operacja, warianty wybierane w osiach; docs/TECHNICAL.md „Osie wariantów”): id osi, nazwa (PL, EN w DICT)
+         i wartości w kolejności przycisków — { id, name, title? (podpowiedź) }; kombinacja bez wariantu jest w interfejsie wyszarzona */
+      var AX_RH = [{ id: 'zakres', name: 'Zakres', vals: [{ id: 'typ', name: 'Typowa' }, { id: 'posz', name: 'Poszerzona', title: 'Z usunięciem ok. 2/3 poprzecznicy' }] },
+        { id: 'zesp', name: 'Zespolenie', vals: [{ id: 'izo', name: 'Izoperystaltyczne' }, { id: 'feea', name: 'Antyperystaltyczne (FEEA)' }] }];
+      var AX_KOL = [{ id: 'zakres', name: 'Zakres', vals: [{ id: 'sub', name: 'Subtotalna', title: 'Z pozostawieniem odbytnicy' }, { id: 'prokto', name: 'Proktokolektomia', title: 'Z usunięciem odbytnicy' }] },
+        { id: 'zesp', name: 'Zespolenie', vals: [{ id: 'ira', name: 'IRA', title: 'Zespolenie krętniczo-odbytnicze' }, { id: 'ipaa', name: 'IPAA', title: 'Zbiornik J z zespoleniem krętniczo-odbytowym' },
+          { id: 'endi', name: 'Ileostomia końcowa', title: 'Bez zespolenia' }] }];
       var esoP = multi('eso', 'esoph', 'Esofagektomia', 'Esofagektomia — warianty resekcji i rekonstrukcji', [P(esoAnat('il'), 'Ivor Lewis'), P(esoAnat('il', true), 'Ivor Lewis — bok-do-boku'), P(esoAnat('mck'), 'McKeown'), P(esoAnat('mck', true), 'McKeown — bok-do-boku'), P(esoAnat('the'), 'Przezrozworowa (Orringer)'), P(esoAnat('aki'), 'Akiyama'), P(esoAnat('col'), 'Interpozycja okrężnicy')]);
       esoP.distinct = true;
       var LIST = [
@@ -196,24 +239,28 @@
           z.single = true; z.tumour = true; z.cutTools = z.cutTools.concat([{ type: 'zakres', map: colonMap() }]);
           return { cat: 'colon', id: 'zakres', short: z.short, title: z.title, variants: [z] };
         })(),
-        multi('colon', 'rh', 'Hemikolektomia prawa', 'Prawostronna hemikolektomia — warianty zespolenia', [P(rhAnat(true), 'Izoperystaltyczne'), P(rhAnat(false), 'Antyperystaltyczne (FEEA)'), P(RHX, 'Poszerzona — izoperystaltyczne')]),
+        multi('colon', 'rh', 'Hemikolektomia prawa', 'Prawostronna hemikolektomia — zakres i zespolenie', [P(rhAnat(true), 'Typowa, izoperystaltyczne', { zakres: 'typ', zesp: 'izo' }),
+          P(rhAnat(false), 'Typowa, FEEA', { zakres: 'typ', zesp: 'feea' }), P(RHX, 'Poszerzona, izoperystaltyczne', { zakres: 'posz', zesp: 'izo' }),
+          P(RHXA, 'Poszerzona, FEEA', { zakres: 'posz', zesp: 'feea' })], AX_RH),
         one(sfAnat()),
         multi('colon', 'lh', 'Hemikolektomia lewa', 'Lewostronna hemikolektomia — warianty zespolenia', [P(LH, 'Koniec-do-końca (EEA)'), P(lhSide(true), 'Izoperystaltyczne'), P(lhSide(false), 'Antyperystaltyczne (FEEA)')]),
         one(sigAnat()),
         multi('colon', 'ar', 'Resekcja odbytnicy', 'Resekcja odbytnicy — warianty zespolenia EEA', [P(arVariant('center'), 'Linia przez środek'), P(arVariant('racket'), 'Rakieta tenisowa'), P(arVariant('side'), 'Przednia ściana'), P(arVariant('ular'), 'Ultraniska (ULAR)')]),
         one(APR),
-        one(IRA, 'Kolektomia całkowita (IRA)', 'Kolektomia całkowita z zespoleniem krętniczo-odbytniczym'),
-        one(IPAA, 'Zbiornik J (IPAA)', 'Proktokolektomia ze zbiornikiem J (IPAA)'),
+        // jedna karta zamiast dawnych ira, ipaa i tcei (id karty — dawne „ira”; ANAT.ALIAS niżej, docs/TECHNICAL.md)
+        multi('colon', 'ira', 'Kolektomia', 'Kolektomia — zakres i zespolenie', [P(IRA, 'Subtotalna, IRA', { zakres: 'sub', zesp: 'ira' }),
+          P(STC, 'Subtotalna, ileostomia końcowa', { zakres: 'sub', zesp: 'endi' }), P(IPAA, 'Proktokolektomia, IPAA', { zakres: 'prokto', zesp: 'ipaa' }),
+          P(PCE, 'Proktokolektomia, ileostomia końcowa', { zakres: 'prokto', zesp: 'endi' })], AX_KOL, true),
         one(HART),
         one(HREV),
         multi('colon', 'appy', 'Appendektomia', 'Appendektomia — warianty zamknięcia podstawy', [P(appyAnat(false), 'Pętle (endoloop)'), P(appyAnat(true), 'Stapler')]),
         one(ICLO),
-        multi('colon', 'tcei', 'Kolektomia z ileostomią końcową', 'Kolektomia z ileostomią końcową — warianty', [P(STC, 'Subtotalna (kikut odbytnicy)'), P(PCE, 'Proktokolektomia')]),
         multi('colon', 'ileo', 'Ileostomia', 'Ileostomia — warianty', [P(ileoAnat(true, true), 'Pętlowa — wydzielnicza górna'), P(ileoAnat(true, false), 'Pętlowa — wydzielnicza dolna'), P(ileoAnat(false, true), 'Dwulufowa — wydzielnicza górna'), P(ileoAnat(false, false), 'Dwulufowa — wydzielnicza dolna')])];
       // krezka z naczyniami i węzłami: hemikolektomie prawe; lewostronne — krezka lewej połowy okrężnicy i mezorektum
-      LIST.forEach(function (p) { if (p.id === 'rh') p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([mesoRight(v.id === 'rh-ext' ? 'ext' : 'rh')]); v.tumour = true; }); });
+      LIST.forEach(function (p) { if (p.id === 'rh') p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([mesoRight(/^rh-ext/.test(v.id) ? 'ext' : 'rh')]); v.tumour = true; }); });
       // access — slajd „Dostęp” przed anatomią prawidłową (ANAT.ACCESS[klucz]): wszystkie zabiegi jelitowe
-      LIST.forEach(function (p) { if (ACCESS[p.id]) p.variants.forEach(function (v) { v.access = ACCESS[v.id] ? v.id : p.id; }); });   // osobny dostęp wariantu (np. rh-ext)
+      // osobny dostęp wariantu (np. rh-ext); klucz tylko dla wariantu (gstom-stamm) — pozostałe warianty bez slajdu (PEG)
+      LIST.forEach(function (p) { p.variants.forEach(function (v) { var k = ACCESS[v.id] ? v.id : ACCESS[v.base] ? v.base : ACCESS[p.id] ? p.id : null; if (k) v.access = k; }); });
       // jelito cienkie: krezka z arkadami, naczyniami prostymi i węzłami
       LIST.forEach(function (p) { if (p.id === 'sb') p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([v.sbMeso]); delete v.sbMeso; }); });
       // żołądek (zabiegi onkologiczne): naczynia, sieci i stacje węzłowe JGCA (D2)
@@ -222,15 +269,16 @@
       LIST.forEach(function (p) { if (p.id === 'whip' || p.id === 'pppd' || p.id === 'dp') p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([pancMeso(p.id, p.id === 'dp' ? [6, 1, 5] : [-6, -3, 6])]); v.notes = v.notes.concat([UP_NOTES[p.id === 'dp' ? 'dp' : 'pd']]); addSpleen(v); }); });
       // przełyk: esofagektomie z rurą żołądkową (bez interpozycji okrężnicy) — łuk RGEA za rurą, stacje AJCC 8
       LIST.forEach(function (p) { if (p.id === 'esoph') p.variants.forEach(function (v) { var k = v.id.split('-')[1], st = v.objects.filter(function (o) { return o.id === 'stom' && o.post; })[0]; if (k !== 'col' && st) { v.cutTools = v.cutTools.concat([esoMeso(k, st, [-7, 2, 7])]); v.notes = v.notes.concat([UP_NOTES.eso, UP_NOTES[k]]); addSpleen(v); } }); });
-      var ML = { lh: 'lh', ar: 'ar', hartmann: 'hart', apr: 'apr', sig: 'sig', sf: 'sf', ira: 'ira', ipaa: 'ipaa' };
+      // krezka lewej połowy: klucz dawnej karty wariantu (ML, v.base) albo karty, albo wariantu (MLV — karta „Kolektomia”: tylko IRA i IPAA, kolektomie z ileostomią bez krezki z węzłami)
+      var ML = { lh: 'lh', ar: 'ar', hartmann: 'hart', apr: 'apr', sig: 'sig', sf: 'sf' }, MLV = { ira: 'ira', ipaa: 'ipaa' };
       // ileostomie: krezka końcowego odcinka jelita krętego przechodzi z pętlą do stomii
       LIST.forEach(function (p) { if (p.id === 'ileo') p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([v.ileoMeso]); delete v.ileoMeso; }); });
       LIST.forEach(function (p) { if (p.id === 'appy') p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([v.appyMeso]); delete v.appyMeso; }); });   // krezka wyrostka
-      LIST.forEach(function (p) { if (ML[p.id]) p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([mesoLeft(v.id === 'ar-side' ? 'arp' : ML[p.id])]); }); });
+      LIST.forEach(function (p) { p.variants.forEach(function (v) { var k = MLV[v.id] || ML[v.base || p.id]; if (k) v.cutTools = v.cutTools.concat([mesoLeft(v.id === 'ar-side' ? 'arp' : k)]); }); });
       // APR: krocze — cięcie wokół odbytu, rana i jej zamknięcie (po krezce, czasy w skali po przygotowaniu)
       LIST.forEach(function (p) { p.variants.forEach(function (v) { if (v.krocze) { v.cutTools = v.cutTools.concat([v.krocze]); delete v.krocze; } }); });   // APR, proktokolektomia
       // guz (przeciągany w kadrze „Prawidłowa”, położenie wspólne z „Wyborem zakresu resekcji”): także resekcje lewostronne i APR
-      LIST.forEach(function (p) { if (/^(lh|ar|apr|sig|sf)$/.test(p.id)) p.variants.forEach(function (v) { v.tumour = true; }); });
+      LIST.forEach(function (p) { p.variants.forEach(function (v) { if (/^(lh|ar|apr|sig|sf)$/.test(v.base || p.id)) v.tumour = true; }); });   // v.base — dawna karta wariantu w karcie scalonej
       // zabiegi lewostronne: końcowy odcinek jelita krętego tylko jako tło (przygaszony, wolny koniec zaokrąglony) — nie zasłania IMA/SB ani zespolenia
       // i nie wygląda na połączony z kolostomią (audyt 2026-11-24)
       function tiBg(v) { v.objects.forEach(function (o) { if (o.id === 'ti' && !o.opacity) { o.opacity = [[0, 0.42]]; o.capEnds = [0]; } }); }
@@ -250,23 +298,28 @@
         'ar-side': function (t) { var d = cl(t + 0.045, tLs, 0.95); return d > tLs + 1e-3 ? [arVariant('side', d), mesoLeft('arp', [tA, d])] : null; },
         'sig': function (t) { if (t < tA - 0.02) return null; var p = cl(t - 0.045, tPJ + 0.015, tA), d = cl(t + 0.045, tH, 0.93); return p < tA - 1e-3 || d > tH + 1e-3 ? [sigAnat(p, d), mesoLeft('sig', [p, d])] : null; },
         'sf': function (t) { if (t < 0.3 || t > 0.7) return null; var p = cl(t - 0.055, 0.33, SF_T[0]), d = cl(t + 0.055, SF_T[1], 0.66); return p < SF_T[0] - 1e-3 || d > SF_T[1] + 1e-3 ? [sfAnat(p, d), mesoLeft('sf', [p, d])] : null; },
-        'rh-ext': function (t) { if (t < 0.2) return null; var d = cl(t + 0.055, RHX_T, 0.44); return d > RHX_T + 1e-3 ? [rhxAnat(d), mesoRight('ext', d)] : null; }
+        'rh-ext': function (t) { if (t < 0.2) return null; var d = cl(t + 0.055, RHX_T, 0.44); return d > RHX_T + 1e-3 ? [rhxAnat(d), mesoRight('ext', d)] : null; },
+        'rh-ext-anti': function (t) { if (t < 0.2) return null; var d = cl(t + 0.055, RHX_T, 0.44); return d > RHX_T + 1e-3 ? [rhxAnat(d, true), mesoRight('ext', d)] : null; }
       };
       LIST.forEach(function (p) { p.variants.forEach(function (v) {
         var f = ADAPT[v.id]; if (!f) return;
-        v.adapt = function (t) { var r = f(t); if (!r) return null; var a = prepare(r[0]); a.vshort = v.vshort; a.cutTools = a.cutTools.concat([r[1]]); a.tumour = true; a.tumourDef = v.tumourDef; if (/^(lh|ar|apr|sig|sf)/.test(v.id)) tiBg(a); a.adapted = t; a.access = v.access; return a; };   // tumourDef: bez niego guz wracał na wstępnicę (GUZ_DEF)
+        v.adapt = function (t) { var r = f(t); if (!r) return null; var a = prepare(r[0]); a.vshort = v.vshort; a.cutTools = a.cutTools.concat([r[1]]); a.tumour = true; a.tumourDef = v.tumourDef; if (/^(lh|ar|apr|sig|sf)/.test(v.id)) tiBg(a); a.adapted = t; a.access = v.access; a.base = v.base; a.ax = v.ax; return a; };   // tumourDef: bez niego guz wracał na wstępnicę (GUZ_DEF); base, ax: dawna karta i położenie w osiach także po przebudowie dla guza
       }); });
       var BAR = { sleeve: 1, rygb: 1, oagb: 1, ds: 1, bpd: 1 }, ORDER = ['eso', 'upper', 'bar', 'hpb', 'sb', 'colon'];
       LIST.forEach(function (p) { if (BAR[p.id]) p.cat = 'bar'; });
       var SEQ = ['esoph', 'dg', 'tg', 'gebp', 'gstom', 'sleeve', 'rygb', 'oagb', 'ds', 'bpd', 'whip', 'pppd', 'dp', 'hj', 'cdd', 'drain',
-        'sb', 'witzel', 'zakres', 'rh', 'sf', 'lh', 'sig', 'ar', 'apr', 'ira', 'ipaa', 'tcei', 'hartmann', 'hrev', 'ileo', 'iclo', 'appy'];
+        'sb', 'witzel', 'zakres', 'rh', 'sf', 'lh', 'sig', 'ar', 'apr', 'ira', 'hartmann', 'hrev', 'ileo', 'iclo', 'appy'];
+      LIST.forEach(checkAxes);   // osie wariantów — poprawność danych (wyżej)
       return LIST.map(function (p, i) { var s = SEQ.indexOf(p.id); return [ORDER.indexOf(p.cat) * 100 + (s < 0 ? 90 + i : s), p]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
     })(),
     PANC: PANC, PANC_R: PANC_R,
     CATS: [{ id: 'eso', name: 'Przełyk' }, { id: 'upper', name: 'Żołądek' }, { id: 'bar', name: 'Bariatria' }, { id: 'hpb', name: 'Trzustka i drogi żółciowe' }, { id: 'sb', name: 'Jelito cienkie' }, { id: 'colon', name: 'Jelito grube' }],
     // podgrupy zabiegów w kategoriach z wieloma zabiegami (pasek zabiegów w jednym wierszu); zabieg spoza listy trafia do ostatniej grupy
-    SUBS: { colon: [{ name: 'Kolektomie', ids: ['zakres', 'rh', 'sf', 'lh', 'sig', 'ira', 'tcei'] }, { name: 'Odbytnica', ids: ['ar', 'apr', 'ipaa'] },
+    SUBS: { colon: [{ name: 'Kolektomie', ids: ['zakres', 'rh', 'sf', 'lh', 'sig', 'ira'] }, { name: 'Odbytnica', ids: ['ar', 'apr'] },
       { name: 'Stomie', ids: ['hartmann', 'hrev', 'ileo', 'iclo'] }, { name: 'Wyrostek', ids: ['appy'] }] },
+    // dawne id kart scalonych w jedną (osie wariantów): stare id → [id karty, id wariantu] — ulubione zapisane pod starym id trafiają do nowej karty
+    ALIAS: { ipaa: ['ira', 'ipaa'], tcei: ['ira', 'stc'] },
+    checkAxes: checkAxes,
     resectionFor: resectionFor, COL: COL, BODY: BODY, ACCESS: ACCESS, curveOf: curveOf, buildTube: buildTube, nearestT: nearestT, papillaPoint: papillaPoint, V: V, endoGeometries: endoGeometries,
     // klocki dla modułu badań (09-badania.js); tylko funkcje i krzywe
     _lib: { prepare: prepare, rhAnat: rhAnat, mesoRight: mesoRight, mesoLeft: mesoLeft, colObj: colObj, tiObj: tiObj, appObj: appObj, ringOn: ringOn, L: L, sub: sub, flat: flat, profile: profile, sm01: sm01,

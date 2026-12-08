@@ -19,7 +19,12 @@
     ids.forEach(function (id) { (BIB.P[id] || []).forEach(function (x) { if (!seen[x[0]] && BIB.R[x[0]]) { seen[x[0]] = 1; out.push(x); } }); });
     return out.sort(function (a, b) { return (ROLES.indexOf(a[1]) - ROLES.indexOf(b[1])) || (BIB.R[a[0]].y - BIB.R[b[0]].y); });
   }
-  function procRefIds(P, V) { return V && V.id !== P.id ? [P.id, V.id] : [P.id]; }
+  // P.refsByVariant — karta scalona z kilku dawnych (np. „Kolektomia”, id = ira): pozycje dawnej karty wariantu (V.base) i samego wariantu, bez pozycji karty
+  // (pod id karty są pozycje jednej z dawnych kart)
+  function procRefIds(P, V) {
+    if (P.refsByVariant && V) return V.base && V.base !== V.id ? [V.base, V.id] : [V.id];
+    return V && V.id !== P.id ? [P.id, V.id] : [P.id];
+  }
   function refLink(li, href, text) {
     var a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = text;
     li.appendChild(document.createTextNode(' ')); li.appendChild(a);
@@ -47,7 +52,7 @@
     var lastCat = null;
     A.PROCS.forEach(function (P) {
       if (P.split && P.published === false) return;
-      var ids = [P.id]; P.variants.forEach(function (v) { if (v.id !== P.id && BIB.P[v.id]) ids.push(v.id); });
+      var ids = [P.id]; P.variants.forEach(function (v) { [v.base, v.id].forEach(function (k) { if (k && ids.indexOf(k) < 0 && BIB.P[k]) ids.push(k); }); });   // także dawne karty (v.base)
       var list = refsFor(ids); if (!list.length) return;
       if (P.cat !== lastCat) { lastCat = P.cat; var h3 = document.createElement('h3'); h3.textContent = tr(catName[P.cat] || P.cat); box.appendChild(h3); }
       var h4 = document.createElement('h4'); h4.id = 'bib-' + P.id; h4.textContent = tr(P.title || P.short); box.appendChild(h4);

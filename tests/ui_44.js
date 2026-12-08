@@ -56,7 +56,8 @@ function ok(c,m){ if(!c) fails.push(m); }
   ok(procs.length===3&&procs.every(p=>p.variants.every(v=>v.cutTools.filter(t=>t.type==='meso').length===1)),'nie każdy wariant lewostronny ma krezkę');
   // kolektomia całkowita (wersja onkologiczna): krezka całej okrężnicy; IRA — mezorektum zostaje, IPAA — TME; ileostomie — krezka jelita krętego za pętlą, bez podwiązań i węzłów
   const ms=id=>w.ANAT.PROCS.find(p=>p.id===id).variants.map(v=>v.cutTools.filter(t=>t.type==='meso'));
-  for(const id of ['ira','ipaa']){ const M=ms(id)[0], d=M[0], ties=d.vessels.filter(v=>v.tie!=null).map(v=>v.id), remA=d.vessels.filter(v=>v.removed&&v.kind==='a').map(v=>v.id), codes=d.groups.list.map(g=>g.code);
+  const mv=id=>w.ANAT.PROCS.flatMap(p=>p.variants).find(v=>v.id===id).cutTools.filter(t=>t.type==='meso');   // ira i ipaa to warianty karty „Kolektomia”
+  for(const id of ['ira','ipaa']){ const M=mv(id), d=M[0], ties=d.vessels.filter(v=>v.tie!=null).map(v=>v.id), remA=d.vessels.filter(v=>v.removed&&v.kind==='a').map(v=>v.id), codes=d.groups.list.map(g=>g.code);
     console.log(id,'— podwiązania:',ties.join(','),'| z preparatem:',remA.join(','),'| mezorektum:',d.labels[0].sub,'| grup:',codes.length);
     ok(M.length===1&&['ic','rc','mc','ima'].every(x=>ties.includes(x))&&['rbmc','lbmc','sb','sb2'].every(x=>remA.includes(x)),id+': niepełna krezka okrężnicy');
     ok(['203','223','253'].every(c=>codes.includes(c)),id+': brak grup JSCCR');

@@ -22,8 +22,13 @@ const bad=new Map();
    const nSub=$('subs').hidden?1:Math.max(1,$('subs').children.length);
    for(let si=0;si<nSub;si++){ if(!$('subs').hidden && $('subs').children[si]){ $('subs').children[si].click(); await sleep(250); }
     for(const tab of [...$('tabs').children]){ tab.click(); await sleep(350);
-      const vbs=[...$('variants').querySelectorAll('.vbtn')]; const nv=Math.max(1,vbs.length);
-      for(let v=0;v<nv;v++){ if(vbs.length){ $('variants').querySelectorAll('.vbtn')[v].click(); await sleep(300); }
+      // karta z osiami wariantów (docs/TECHNICAL.md „Osie wariantów”): przejście przez każdy wariant — kliknięcie jego wartości na kolejnych osiach
+      // (liczba przycisków ≠ liczba wariantów, a oś „nie dotyczy” znika z paska); karta bez osi — kolejne przyciski jak dotąd
+      const S_=w.__sgTest.state(), PR=w.ANAT.PROCS[S_.an], vbs=[...$('variants').querySelectorAll('.vbtn')]; const nv=PR.axes?PR.variants.length:Math.max(1,vbs.length);
+      for(let v=0;v<nv;v++){
+        if(PR.axes){ const V=PR.variants[v]; for(const a of PR.axes){ const val=(V.ax||{})[a.id]; if(val===undefined) continue; const b=$('variants').querySelector('.vbtn[data-ax="'+a.id+'"][data-val="'+val+'"]'); if(b&&b.getAttribute('aria-pressed')!=='true'){ b.click(); await sleep(300); } }
+          if((S_.vi||0)!==v){ w.__sgTest.open(S_.an,v,0); await sleep(300); } }
+        else if(vbs.length){ $('variants').querySelectorAll('.vbtn')[v].click(); await sleep(300); }
         const st=[...$('strip').querySelectorAll('.step')];
         for(let f=0;f<st.length;f++){ $('strip').querySelectorAll('.step')[f].click(); await sleep(f===5?500:220); n++;
           if(LANG==='en'){ const sel=['#capTitle','#capText','#hudTitle','#hudNote','#labels','#pBody','#tabs','#variants','#strip','#mFrameTxt','#mProcName','#choice','#ctPanel'];
