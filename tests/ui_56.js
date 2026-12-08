@@ -2,7 +2,7 @@
 // Endokrynologia (2026-11-25): tyreoidektomia (całkowita, lobektomia, + przedział VI, + boczna II–V), paratyreoidektomia (celowana, obustronna,
 // subtotalna, całkowita z autoprzeszczepem), adrenalektomia laparoskopowa (prawa, lewa). Kategoria i podgrupy; wszystkie kadry bez błędów i z etykietami;
 // anatomia: przytarczyce górne grzbietowo, dolne brzusznie od nerwu krtaniowego wstecznego; żyła nadnerczowa prawa do żyły głównej dolnej, lewa do nerkowej;
-// dostęp — slajd „Dostęp” tylko z laparoskopią (adrenalektomia) i schemat ułożenia na boku (lustrzany po lewej, tylko w tym kadrze); etykiety kluczowe (CVS nerwu, kikut, PTH, autoprzeszczep); EN — teksty bez polskich znaków.
+// osie wariantów tyreoidektomii (Zakres × Węzły, lobektomia z limfadenektomią wyszarzona); dostęp — slajd „Dostęp” tylko z laparoskopią (adrenalektomia) i schemat ułożenia na boku (lustrzany po lewej, tylko w tym kadrze); etykiety kluczowe (CVS nerwu, kikut, PTH, autoprzeszczep); EN — teksty bez polskich znaków.
 const {JSDOM}=require('jsdom'); const fs=require('fs'), path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'../dist/surgitome.html'),'utf8').replace(/<script src[^>]*><\/script>/g,'');
 const T=Object.assign({},require('three'));
@@ -72,6 +72,31 @@ async function at(w,an,vi,fi,m){ const S=w.__sgTest.state(); w.__sgTest.open(an,
   const anO=A.PROCS.findIndex(p=>p.variants.some(v=>v.access && !A.ACCESS[v.access].pose)), viO=A.PROCS[anO].variants.findIndex(v=>v.access);
   w.__sgTest.open(anO,viO,0); await sleep(60); if(!w.document.getElementById('acc').hidden) await lap(); ok(pose().hidden,'schemat ułożenia w zabiegu bez ułożenia na boku: '+A.PROCS[anO].id);
   const anT=A.PROCS.findIndex(p=>p.split); if(anT>=0){ w.__sgTest.open(anA,0,0); await sleep(40); await lap(); w.__sgTest.open(anT,0,0); await sleep(60); ok(pose().hidden,'schemat ułożenia w widoku badań'); }
+  // osie wariantów tyreoidektomii (7.12.2026): Zakres (lobektomia / całkowita) × Węzły (bez / VI / VI + boczna); lobektomia z limfadenektomią wyszarzona;
+  // identyfikatory wariantów bez zmian; paratyreoidektomia i adrenalektomia — płaska lista
+  const TH=A.PROCS.find(p=>p.id==='thyr');
+  ok(TH.axes && TH.axes.map(a=>a.id+':'+a.vals.map(q=>q.id).join('/')).join(' ')==='zakres:lob/cal wezly:bez/vi/boczna','tyreoidektomia: osie '+JSON.stringify(TH.axes&&TH.axes.map(a=>a.id)));
+  ok(TH.variants.map(v=>v.id+'='+v.ax.zakres+'+'+v.ax.wezly).join()==='thyr-tt=cal+bez,thyr-lob=lob+bez,thyr-cnd=cal+vi,thyr-lnd=cal+boczna','tyreoidektomia: położenie wariantów na osiach');
+  ok(!A.PROCS.find(p=>p.id==='ptx').axes && !A.PROCS.find(p=>p.id==='adr').axes,'paratyreoidektomia / adrenalektomia z osiami');
+  { const $=id=>w.document.getElementById(id), vid=()=>A.PROCS[S.an].variants[S.vi||0].id, groups=()=>[...$('variants').querySelectorAll('.vaxis')];
+    const btn=(a,v)=>$('variants').querySelector('.vbtn[data-ax="'+a+'"][data-val="'+v+'"]');
+    const pressed=()=>groups().map(g=>[...g.querySelectorAll('.vbtn')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.val).join('+')).join('|');
+    const disabled=()=>[...$('variants').querySelectorAll('.vbtn:disabled')].map(b=>b.dataset.val).sort().join(',');
+    async function click(b){ ok(!!b,'tyreoidektomia: brak przycisku osi'); if(b) b.click(); await sleep(450); }
+    const q=$('q'); q.value='tyreoidektomia'; q.dispatchEvent(new w.Event('input')); q.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter'})); await sleep(450);
+    const st=w.document.querySelector('.step[data-i="2"]'); if(st) st.click(); await sleep(450);
+    ok(A.PROCS[S.an].id==='thyr' && vid()==='thyr-tt','wyszukanie tyreoidektomii: '+A.PROCS[S.an].id+'/'+vid());
+    ok($('variants').classList.contains('axes') && groups().map(g=>g.querySelector('.vlabel').textContent).join('|')==='Zakres|Węzły','tyreoidektomia: etykiety osi '+groups().map(g=>g.querySelector('.vlabel')&&g.querySelector('.vlabel').textContent));
+    ok(groups().map(g=>g.querySelectorAll('.vbtn').length).join()==='2,3' && pressed()==='cal|bez' && disabled()==='','tyreoidektomia: start '+pressed()+' / wyłączone '+disabled());
+    const fr0=S.frame;
+    await click(btn('wezly','boczna')); ok(vid()==='thyr-lnd' && pressed()==='cal|boczna','Całkowita + VI + boczna: '+vid());
+    ok(S.frame===fr0,'tyreoidektomia: zmiana osi zmieniła kadr');
+    await click(btn('zakres','lob')); ok(vid()==='thyr-lob' && pressed()==='lob|bez' && disabled()==='boczna,vi','Lobektomia: '+vid()+' '+pressed()+' / wyłączone '+disabled());
+    await click(btn('zakres','cal')); ok(vid()==='thyr-tt' && pressed()==='cal|bez','powrót do całkowitej: '+vid());
+    await click(btn('wezly','vi')); ok(vid()==='thyr-cnd' && pressed()==='cal|vi','Całkowita + VI: '+vid());
+    ok(btn('wezly','vi').title==='Centralna limfadenektomia szyjna','tyreoidektomia: podpowiedź wartości osi');
+    q.value='paratyreoidektomia'; q.dispatchEvent(new w.Event('input')); q.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter'})); await sleep(450);
+    ok(A.PROCS[S.an].id==='ptx' && !$('variants').classList.contains('axes') && $('variants').querySelectorAll('.vbtn').length===4,'paratyreoidektomia: lista wariantów zmieniła wygląd'); }
   // EN
   w=boot('en'); await sleep(300); const A2=w.ANAT, PL=/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/, bad=[];
   for(const id in NEW){ const an=A2.PROCS.findIndex(p=>p.id===id);
@@ -82,6 +107,10 @@ async function at(w,an,vi,fi,m){ const S=w.__sgTest.state(); w.__sgTest.open(an,
   ok(!bad.length,'EN: polskie teksty: '+[...new Set(bad)].slice(0,4).join(' | '));
   { const an=A2.PROCS.findIndex(p=>p.id==='adr'); w.__sgTest.open(an,0,0); await sleep(60); const b=w.document.querySelector('#acc .accopt[data-acc="lap"]'); if(!w.document.getElementById('acc').hidden) b.click(); await sleep(60);
     const t=w.document.getElementById('pose').textContent; ok(/Left lateral decubitus/.test(t) && /Table break/.test(t) && !PL.test(t),'EN: schemat ułożenia: '+t.slice(0,80)); }
+  { const $=id=>w.document.getElementById(id), q=$('q'); q.value='thyroidectomy'; q.dispatchEvent(new w.Event('input')); q.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter'})); await sleep(450);
+    const st=w.document.querySelector('.step[data-i="2"]'); if(st) st.click(); await sleep(450);
+    const lab=[...$('variants').querySelectorAll('.vaxis .vlabel')].map(e=>e.textContent).join('|'), bt=[...$('variants').querySelectorAll('.vbtn')].map(b=>b.textContent).join('|');
+    ok(lab==='Extent|Nodes' && /VI \+ lateral II–V/.test(bt) && /No neck dissection/.test(bt) && !PL.test(bt+lab),'EN: osie tyreoidektomii: '+lab+' / '+bt); }
   console.log('endokrynologia:',Object.keys(NEW).join(','));
   console.log('errors',JSON.stringify(errs.concat(fails))); process.exit(0);
 })();
