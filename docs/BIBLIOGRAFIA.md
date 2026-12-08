@@ -911,6 +911,8 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 
 ### Kolektomia — zakres i zespolenie (`ira`)
 
+*Tylko wariant `ira`:*
+
 326. Herzig DO, Buie WD, Weiser MR, You YN, Rafferty JF, Feingold D, et al. Clinical Practice Guidelines for the Surgical Treatment of Patients With Lynch Syndrome. Dis Colon Rectum. 2017;60(2):137-43. [PubMed 28059909](https://pubmed.ncbi.nlm.nih.gov/28059909/) · [doi:10.1097/DCR.0000000000000785](https://doi.org/10.1097/DCR.0000000000000785)  
    *wytyczne / konsensus* — Zespół Lyncha: kolektomia całkowita z IRA jako opcja przy raku okrężnicy
 327. Holubar SD, Lightner AL, Poylin V, Vogel JD, Gaertner W, Davis B, et al.; Prepared on behalf of the Clinical Practice Guidelines Committee of the American Society of Colon and Rectal Surgeons. The American Society of Colon and Rectal Surgeons Clinical Practice Guidelines for the Surgical Management of Ulcerative Colitis. Dis Colon Rectum. 2021;64(7):783-804. [PubMed 33853087](https://pubmed.ncbi.nlm.nih.gov/33853087/) · [doi:10.1097/DCR.0000000000002037](https://doi.org/10.1097/DCR.0000000000002037)  
