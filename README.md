@@ -40,7 +40,7 @@ Other features: rotatable 3D models, labels, Polish/English interface, favourite
 
 Plus two teaching slides: liver anatomy and choosing the extent of colorectal resection.
 
-- **Oesophagus:** Oesophagectomy (Ivor Lewis; Ivor Lewis — side-to-side; McKeown; McKeown — side-to-side; Transhiatal (Orringer); Akiyama; Colon interposition)
+- **Oesophagus:** Oesophagectomy (operation: Ivor Lewis / McKeown / transhiatal (Orringer) / Akiyama / colon interposition × anastomosis: end-to-side / side-to-side — the anastomosis choice for Ivor Lewis and McKeown)
 - **Stomach:** Distal gastrectomy (Billroth I; Billroth II; Billroth II + Braun; Roux-en-Y), Total gastrectomy, Bypass gastroenterostomy, Gastrostomy (PEG; Stamm)
 - **Bariatric surgery:** Sleeve gastrectomy, Roux-en-Y bypass (RYGB), One-anastomosis bypass (OAGB), Duodenal switch (SADI-S; BPD-DS), BPD (Scopinaro)
 - **Pancreas and bile ducts:** Laparoscopic cholecystectomy (laparoscope view: gallbladder retraction, hepatocystic triangle, critical view of safety, clips, removal from the gallbladder bed), Whipple (classic) (PJ + HJ + GJ; PG + HJ + GJ), Traverso-Longmire (PPPD) (PJ + HJ + DJ; PG + HJ + DJ), Distal pancreatectomy, Hepaticojejunostomy (Roux-en-Y), Choledochoduodenostomy, Drainage procedures (Puestow, Frey) (Puestow (Partington–Rochelle); Frey)
@@ -151,7 +151,7 @@ W resekcjach onkologicznych (jelito cienkie, jelito grube i odbytnica, żołąde
 
 Do tego dwa slajdy dydaktyczne: anatomia wątroby i wybór zakresu resekcji jelita grubego.
 
-- **Przełyk:** Esofagektomia (Ivor Lewis; Ivor Lewis — bok-do-boku; McKeown; McKeown — bok-do-boku; Przezrozworowa (Orringer); Akiyama; Interpozycja okrężnicy)
+- **Przełyk:** Esofagektomia (operacja: Ivor Lewis / McKeown / przezrozworowa (Orringer) / Akiyama / interpozycja okrężnicy × zespolenie: koniec-do-boku / bok-do-boku — wybór zespolenia w Ivorze Lewisie i McKeownie)
 - **Żołądek:** Resekcja dystalna (Billroth I; Billroth II; Billroth II + Braun; Roux-en-Y), Gastrektomia całkowita, Gastroenterostomia omijająca, Gastrostomia (PEG; Stamm)
 - **Bariatria:** Rękawowa resekcja (sleeve), Bypass Roux-en-Y (RYGB), Bypass jednozespoleniowy (OAGB), Przełączenie dwunastnicze (SADI-S; BPD-DS), BPD (Scopinaro)
 - **Trzustka i drogi żółciowe:** Cholecystektomia laparoskopowa (widok z optyki: odciągnięcie pęcherzyka, trójkąt wątrobowo-pęcherzykowy, krytyczny widok bezpieczeństwa, klipsy, wycięcie z łoża), Whipple (klasyczny) (PJ + HJ + GJ; PG + HJ + GJ), Traverso-Longmire (PPPD) (PJ + HJ + DJ; PG + HJ + DJ), Pankreatektomia dystalna, Hepatikojejunostomia (Roux-en-Y), Choledochoduodenostomia, Operacje drenujące (Puestow, Frey) (Puestow (Partington–Rochelle); Frey)

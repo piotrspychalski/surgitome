@@ -208,7 +208,15 @@
       var AX_KOL = [{ id: 'zakres', name: 'Zakres', vals: [{ id: 'sub', name: 'Subtotalna', title: 'Z pozostawieniem odbytnicy' }, { id: 'prokto', name: 'Proktokolektomia', title: 'Z usunięciem odbytnicy' }] },
         { id: 'zesp', name: 'Zespolenie', vals: [{ id: 'ira', name: 'IRA', title: 'Zespolenie krętniczo-odbytnicze' }, { id: 'ipaa', name: 'IPAA', title: 'Zbiornik J z zespoleniem krętniczo-odbytowym' },
           { id: 'endi', name: 'Ileostomia końcowa', title: 'Bez zespolenia' }] }];
-      var esoP = multi('eso', 'esoph', 'Esofagektomia', 'Esofagektomia — warianty resekcji i rekonstrukcji', [P(esoAnat('il'), 'Ivor Lewis'), P(esoAnat('il', true), 'Ivor Lewis — bok-do-boku'), P(esoAnat('mck'), 'McKeown'), P(esoAnat('mck', true), 'McKeown — bok-do-boku'), P(esoAnat('the'), 'Przezrozworowa (Orringer)'), P(esoAnat('aki'), 'Akiyama'), P(esoAnat('col'), 'Interpozycja okrężnicy')]);
+      /* przełyk (autor 7.12.2026): jedna karta „Esofagektomia” z osiami „Operacja” × „Zespolenie”; zespolenie (koniec-do-boku / bok-do-boku)
+         tylko w Ivorze Lewisie i McKeownie — przy pozostałych operacjach oś ukryta (nie dotyczy); identyfikatory wariantów bez zmian */
+      var AX_ESO = [{ id: 'op', name: 'Operacja', vals: [{ id: 'il', name: 'Ivor Lewis', title: 'Zespolenie w klatce piersiowej' }, { id: 'mck', name: 'McKeown', title: 'Z trzech dostępów, zespolenie na szyi' },
+          { id: 'the', name: 'Przezrozworowa (Orringer)', title: 'Bez torakotomii, zespolenie na szyi' }, { id: 'aki', name: 'Akiyama', title: 'Wąska rura żołądkowa za mostkiem' }, { id: 'col', name: 'Interpozycja okrężnicy', title: 'Przeszczep okrężniczy za mostkiem' }] },
+        { id: 'zesp', name: 'Zespolenie', vals: [{ id: 'kdb', name: 'Koniec-do-boku' }, { id: 'bdb', name: 'Bok-do-boku', title: 'Stapler liniowy; ślepy kikut przełyku' }] }];
+      var esoP = multi('eso', 'esoph', 'Esofagektomia', 'Esofagektomia — operacja i zespolenie', [P(esoAnat('il'), 'Ivor Lewis, koniec-do-boku', { op: 'il', zesp: 'kdb' }),
+        P(esoAnat('il', true), 'Ivor Lewis, bok-do-boku', { op: 'il', zesp: 'bdb' }), P(esoAnat('mck'), 'McKeown, koniec-do-boku', { op: 'mck', zesp: 'kdb' }),
+        P(esoAnat('mck', true), 'McKeown, bok-do-boku', { op: 'mck', zesp: 'bdb' }), P(esoAnat('the'), 'Przezrozworowa (Orringer)', { op: 'the' }),
+        P(esoAnat('aki'), 'Akiyama', { op: 'aki' }), P(esoAnat('col'), 'Interpozycja okrężnicy', { op: 'col' })], AX_ESO);
       esoP.distinct = true;
       var LIST = [
         esoP,
