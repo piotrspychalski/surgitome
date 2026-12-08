@@ -71,7 +71,25 @@ Badania są ukryte w nawigacji (kategoria `trials` poza paskiem kategorii i kole
 - Oś czasu m: 0–1 zakres, 1–2 przecięcie staplerem, 2–3 usunięcie, 3–4 ułożenie, 4–5 zespolenie.
 - Obiekt: `pre`/`post` (ścieżka + profil promienia), `morph` (okno przemiany), `open` (otwarte końce w endoskopii),
   `noEndo` (tylko widok z zewnątrz), `organ`/`solid` (poza światłem przewodu), `lift` (łuk ruchu).
+  Opcjonalny stan pośredni: `mid` (ścieżka + profil) z `morph` (pre → mid) i `morph2` (mid → post); w aplikacji `f` 0–0,5 to pierwsze przejście,
+  0,5–1 drugie (`stateAt`, `morphF`), stan końcowy nadal przy `f = 1` — trasy endoskopowe i TK bez zmian.
 - Każdy polski tekst w danych musi mieć tłumaczenie w `DICT` (`src/app/01-slownik-pomocnicze.js`).
+
+## Wydobycie przed zespoleniem EEA (od 8.12.2026)
+Decyzja autora: w zespoleniach staplerem okrężnym po resekcji lewostronnej koniec okrężnicy przecina się koagulacją poza brzuchem (nie staplerem),
+obszywa szwem kapciuchowym i zakłada kowadełko; kowadełko (od strony brzucha) łączy się ze staplerem wprowadzonym przez odbyt (od strony odbytnicy).
+- Karty: `sig`, `ar` (`ar-center`, `ar-racket`, `ar-side`, `ar-ular`), `lh` (wariant EEA) — także po dopasowaniu linii cięcia do guza (`v.adapt`).
+  IRA, IPAA i `hrev` bez zmian (kowadełko od razu w zespoleniu).
+- Dane (`04-jelito-grube.js`): `colonEEA({ extract: { base, tb, route, caps, back } })` → `colonExtract`: koniec okrężnicy (`prox`) dostaje `mid` — trasa
+  przez cięcie Pfannenstiela (`EX_W`, otwór `EX_HOLE` w powłokach) do punktu ok. 3 nad skórą (`EX_X`); preparat układa się w pętlę nad brzuchem (`exLoop`)
+  i znika; znaczniki „Cięcie Pfannenstiela (wydobycie)” i „Przecięcie koagulacją poza brzuchem” (`noStapler` — bez staplera liniowego); pierścień
+  przecięcia proksymalnego w brzuchu też `noStapler`. Teksty: `exText` (napisy etapów w kadrze usunięcia, pierwszy napis kadru zespolenia), `exNote`.
+- Czasy (po przygotowaniu): wydobycie 2,05–2,35, koagulacja 2,38–2,56 (`koag`), osłona rany 2,03–3,45 (`oslona`), szew kapciuchowy 2,6–2,75,
+  kowadełko 2,75–2,88, zawiązanie 2,88–2,97, odłożenie do brzucha `morph2` (od 3 do 3,6–3,7), stapler przez odbyt 4,0–4,8. Koniec okrężnicy półprzezroczysty
+  od 2,76 do zespolenia, krezki (`exMeso`) znikają przy wydobyciu.
+- Narzędzia (`05-narzedzia.js`): `makeEea` z `d.extract` (`{ w, obj: 'prox', kIn }`) — faza `pre`: szew kapciuchowy, kowadełko i węzeł podążają
+  za końcem `prox` (`M.byId.prox.st`), w zespoleniu kowadełko startuje z końca okrężnicy; `makeKoag` (elektroda obiega pierścień), `makeOslona`
+  (pierścień w cięciu Pfannenstiela). Kadr usunięcia: `dur` 12, napisy `caps`, kamera `custom` z boku (`tp`/`kp` — szerzej na ekranie pionowym; próg kontekstu `audyt_zoom.js`).
 
 ## Osie wariantów (od 7.12.2026)
 
@@ -164,6 +182,7 @@ Od v1.0.0 każde wydanie na GitHubie (`gh release create vX.Y.Z`, nie szkic) tra
 - `ui_52.js` — zabiegi z audytu 2026-11-24 (kolektomia z ileostomią końcową — od 7.12.2026 warianty karty „Kolektomia”, odtworzenie ciągłości po Hartmannie, zamknięcie ileostomii, appendektomia, cholecystektomia, gastrostomia, jejunostomia Witzla): kadry z etykietami, kategorie, dostęp, ciągłość jelita po zamknięciu ileostomii, linia zszywek kikuta po Hartmannie widoczna od początku, krezka wyrostka, CVS; EN
 - `ui_64.js` — osie wariantów: dane (`axes`, `ax`, `ANAT.ALIAS`, `ANAT.checkAxes` — poprawne i błędne układy osi, nowy wariant `rh-ext-anti` — narzędzia, zamknięcie TA, dostęp, linie cięcia za guzem), hemikolektomia prawa 2 × 2 (przyciski, wybrany kadr zostaje), Kolektomia (IRA szare przy proktokolektomii, najbliższe połączenie po zmianie zakresu i zespolenia), ścieżki GoatCounter, wyszukiwarka (IPAA, IRA, zbiornik J, poszerzona FEEA…), piśmiennictwo tylko wariantu, strzałki przez wszystkie warianty, karta bez osi bez zmian (hemikolektomia lewa), dawne ulubione (`ipaa`, `tcei`), EN, telefon (sekcje osi w menu, menu zostaje otwarte); kształty osi na kartach z osiami dopisanymi w teście: jedna oś, oś „nie dotyczy” ukryta, oś z jedną dostępną wartością widoczna (komputer i telefon)
 - `ui_66.js` — wspólne elementy kart scalonych (dane dopisane w teście: Kolektomia z `vdef` = IPAA, wariant `stc` z `base` = `apr`): kliknięcie i wyszukanie karty otwierają `vdef`, karta bez `vdef` — pierwszy wariant, „Dalej” z poprzedniej karty od pierwszego wariantu; piśmiennictwo dawnej karty w okienku wariantu i na pełnej liście; `adapt` zachowuje `base` i `ax`; wyszukiwarka — tytuł wariantu przed opisem innej karty, słowa spoza nazwy karty wszystkie w nazwie wariantu; test pilnuje, by karty z `vdef`/`base` miały własne testy
+- `ui_67.js` — wydobycie przed zespoleniem EEA: dokładnie karty `sig`, `ar` (4 warianty), `lh` i dwa warianty dopasowane do guza; kadr usunięcia (ujęcie z boku, napisy z szwem kapciuchowym i kowadełkiem), napis o staplerze przez odbyt; znaczniki cięcia Pfannenstiela i przecięcia koagulacją (`noStapler`); stan pośredni końca okrężnicy (`mid`, `morph2`) — wychodzi przed brzuch i wraca; narzędzia `koag`, `oslona`, stapler z fazą wydobycia: szew przed kowadełkiem, kowadełko na końcu okrężnicy, przy odkładaniu i w zespoleniu, stapler znika po zespoleniu
 - `ui_53.js` — pachwina: Lichtenstein (skóra rozsunięta w kadrach 3–5, worek odprowadzony przed siatką), TAPP i TEP (wrota widoczne na początku i znikające po odprowadzeniu worka, siatka od kadru „Siatka”, pinezki tylko przy mocowaniu, szew otrzewnej na końcu TAPP), pierścień głęboki bocznie od naczyń nabrzusznych dolnych, trójkąty zagłady i bólu w kadrze przestrzeni; EN
 - `ui_54.js` — pasek zabiegów w jednym wierszu: podgrupy `ANAT.SUBS` (każdy zabieg jelita grubego w dokładnie jednej grupie, kliknięcie grupy otwiera jej pierwszy zabieg, inne kategorie bez podgrup), karty bez zawijania, „Wszystkie” — pełna lista w nakładce (Esc, wybór zabiegu), klawisze 1–9 z bieżącej grupy; regresja: przejście z animowanego slajdu „Dostęp” do zabiegu z kadrem bez czasu trwania (cholecystektomia) nie psuje osi czasu (NaN; warunek `!busy && fr.dur > 0` w `11`); EN — nazwy grup
 - `ui_55.js` — wspólny model ściany: `WALL`, pachwina i przeszczepienie nerki biorą grubości, kolory i przebieg naczyń z `ANAT.BODY`; warstwy w kolejności od skóry bez nakładania (siatka punktów nad i pod kresą łukowatą); slajd „Dostęp” tylko z naczyniami poziomu 0 (4 tętnice/żyły); przekrój TAR z naczyniami nabrzusznymi; Ramirez — perforatory przecięte w kadrze płatów; siatka wspólnym materiałem w TAR, Lichtensteinie i TAPP.
