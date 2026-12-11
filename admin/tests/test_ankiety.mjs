@@ -44,13 +44,13 @@ try {
 
   // 2. panel liczy z automatu to samo co z oryginalnych plików
   if (a && a.lista) {
-    const zAuto = await Study.analizuj([{ name: 'automat-gmail.json', text: JSON.stringify(a.lista) }], { kody });
-    const zPlikow = await Study.analizuj(['ankieta_A_stare.json', 'ankieta_A.json'].map((n) => ({ name: n, text: readFileSync(join(DANE, n), 'utf8') })), { kody });
+    const zAuto = await Study.analizuj([{ name: 'automat-gmail.json', text: JSON.stringify(a.lista) }], { kody, wersja: 'v1.1.0' });
+    const zPlikow = await Study.analizuj(['ankieta_A_stare.json', 'ankieta_A.json'].map((n) => ({ name: n, text: readFileSync(join(DANE, n), 'utf8') })), { kody, wersja: 'v1.1.0' });
     sprawdz(JSON.stringify(zAuto.res) === JSON.stringify(zPlikow.res), 'wyniki z automatu ≠ wyniki z plików');
     sprawdz(zAuto.meta.loaded === 2 && zAuto.meta.superseded === 1, 'automat: 2 zgłoszenia, starsze zastąpione nowszym');
     // automat + ten sam eksport wczytany ręcznie: zgłoszenia się nie dublują
     const razem = await Study.analizuj([{ name: 'automat-gmail.json', text: JSON.stringify(a.lista) },
-      { name: 'ankieta_A.json', text: readFileSync(join(DANE, 'ankieta_A.json'), 'utf8') }], { kody });
+      { name: 'ankieta_A.json', text: readFileSync(join(DANE, 'ankieta_A.json'), 'utf8') }], { kody, wersja: 'v1.1.0' });
     sprawdz(JSON.stringify(razem.res) === JSON.stringify(zPlikow.res) && razem.meta.duplicates === 1, 'automat + plik ręczny: zdublowane zgłoszenie');
   }
 

@@ -41,7 +41,8 @@ Jeśli publikacja nie dostanie ankiet (brak sekretu `ANKIETY_KLUCZ`, usunięty k
 
 1. W panelu Web3Forms otwórz zgłoszenia i pobierz **eksport CSV**. Możesz też użyć plików JSON z „Pobierz odpowiedzi”.
 2. W zakładce **SURGITOME-STUDY** kliknij „Wybierz pliki” (albo przeciągnij pliki).
-3. W polu **„Pomiń kody (pilotaż)”** wpisz kody pilotażowe. Pole jest zapamiętywane tylko w tej przeglądarce.
+3. **„Wersja atlasu”** (od v1.2.0 badania): ankiety z atlasu v1.2.0 (45 pozycji, schemat 3) i z pilotażu na v1.1.0 (31 pozycji, schemat 1–2) liczą się osobno — te same id pozycji mają w wersjach inny zakres. Domyślnie v1.2.0; pasek stanu podaje, ile zgłoszeń jest z drugiej wersji. Eksport do statystyki dotyczy wybranej wersji (arkusz „opis”: `wersja_atlasu`).
+   W polu **„Pomiń kody (pilotaż)”** wpisz kody pilotażowe. Pole jest zapamiętywane tylko w tej przeglądarce.
 4. Pliki wskazane ręcznie liczą się razem z odpowiedziami z automatu; to samo zgłoszenie nie liczy się dwa razy.
 5. Panel liczy wyniki według tych samych reguł co `tools/analiza_ankiety.py` z repozytorium surgitome-study. Zgodność sprawdza test `admin/tests/test_study.mjs` na wymyślonym przykładzie. Do artykułu nadal używaj pełnej analizy w Pythonie, bo zapisuje wszystkie tabele.
 

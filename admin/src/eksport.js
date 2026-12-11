@@ -55,13 +55,13 @@
       'poza_dziedzina_pozycji', 'zakonczyl_wczesniej', 'SUS']
       .concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (i) { return 'SUS_' + i; }))
       .concat(USE.map(function (u) { return 'przydatnosc_' + u[0]; }))
-      .concat(Study.ITEMS.map(function (it) { return 'ocena_' + kol(it[0]); }))
-      .concat(Study.ITEMS.map(function (it) { return 'status_' + kol(it[0]); }));
+      .concat((w.items || Study.ITEMS).map(function (it) { return 'ocena_' + kol(it[0]); }))
+      .concat((w.items || Study.ITEMS).map(function (it) { return 'status_' + kol(it[0]); }));
     var W = w.parts.map(function (p, i) {
       var u = w.res.participants[i], d = p.demographics || {}, us = p.usefulness || {};
       var sus = Array.isArray(p.sus) && p.sus.length === 10 ? p.sus : [];
       var poz = {}; (p.items || []).forEach(function (x) { poz[x.id] = x; });
-      var oc = Study.ITEMS.map(function (it) { return ocenaPozycji(poz[it[0]]); });
+      var oc = (w.items || Study.ITEMS).map(function (it) { return ocenaPozycji(poz[it[0]]); });
       return [p.code, p.schema, p.submission, p.submitted, p.started, minuty(p.started, p.submitted), (p.activeMs || 0) / 60000, (p.version || {}).sha, p.lang,
         (p.device || {}).type, u.dostep, u.rola, ROLA_PL[u.rola] || '', u.miara, b01(u.w_grupie_cvi), p.usefulnessSet || 'surgeon', d.country, d.field, d.fieldOther,
         d.fieldRecoded ? 1 : 0, liczbaZTekstu(d.residentYear), liczbaZTekstu(d.yearsSinceSpec), d.resectionsPerYear, d.specialty, d.specialtyOther, liczbaZTekstu(d.studyYear), d.profession, d.professionOther,
@@ -80,7 +80,7 @@
     w.parts.forEach(function (p, i) {
       var u = w.res.participants[i], poz = {};
       (p.items || []).forEach(function (x) { poz[x.id] = x; });
-      Study.ITEMS.forEach(function (it, n) {
+      (w.items || Study.ITEMS).forEach(function (it, n) {
         var x = poz[it[0]], o = ocenaPozycji(x);
         W.push([p.code, u.rola, u.dostep, u.miara, b01(u.w_grupie_cvi), n + 1, it[0], it[1], it[0] === 'liver' || it[0] === 'zakres' ? 'moduł' : 'operacja',
           o.wybrana ? 1 : 0, o.ocena, o.ocena === null ? null : o.ocena >= 3 ? 1 : 0, o.poza ? 1 : 0, o.status,
@@ -122,7 +122,7 @@
       ['przydatnosc_…', 'część B, zgoda 1–5; zestaw stwierdzeń zależy od roli (zestaw_przydatnosci), pozostałe puste'],
       ['ocena_<pozycja>', 'ocena 1–4 (trafność albo zrozumiałość — patrz miara_oceny); puste = brak oceny liczbowej'],
       ['status_<pozycja>', 'oceniona / poza dziedziną / niewybrana / bez oceny']],
-    oceny_dlugi: [['nr / pozycja / nazwa / rodzaj', 'pozycja ankiety (1–31), jej identyfikator, nazwa, operacja albo moduł'], ['wybrana', '1 = uczestnik wybrał pozycję do oceny'],
+    oceny_dlugi: [['nr / pozycja / nazwa / rodzaj', 'pozycja ankiety (numer w wersji atlasu: v1.1.0 — 1–31, v1.2.0 — 1–45), jej identyfikator, nazwa, operacja albo moduł'], ['wybrana', '1 = uczestnik wybrał pozycję do oceny'],
       ['ocena', 'ocena 1–4; puste = brak oceny liczbowej'], ['ocena_3_4', '1 = ocena 3 lub 4 (trafna do I-CVI), 0 = ocena 1 lub 2, puste = brak oceny'],
       ['poza_dziedzina', '1 = oznaczona „poza moją dziedziną”'], ['status', 'oceniona / poza dziedziną / niewybrana / bez oceny'],
       ['czas_s', 'czas spędzony na pozycji w sekundach'], ['warianty / warianty_obejrzane', 'liczba wariantów pozycji i ile z nich obejrzano'],
@@ -137,6 +137,7 @@
     var e = function (k, v) { W.push(['eksport', k, v]); };
     e('utworzono', kiedy.toISOString());
     e('zrodla', (o.zrodla || []).join(', '));
+    e('wersja_atlasu', (w.wersja || '') + ' (' + (w.items || Study.ITEMS).length + ' pozycji)');
     e('uczestnikow', w.parts.length);
     e('w_grupie_cvi', w.res.participants.filter(function (u) { return u.w_grupie_cvi; }).length);
     e('grupa_cvi', GRUPA_PL[o.grupa || 'chirurdzy'] || o.grupa);
@@ -147,7 +148,7 @@
     e('zasady', 'z każdego kodu ostatnie zgłoszenie (zastąpionych: ' + m.superseded + '), duplikaty usunięte (' + m.duplicates + '); te same reguły co panel i tools/analiza_ankiety.py');
     e('format', 'liczby jako liczby; 1 = tak, 0 = nie; puste = brak. W CSV: kodowanie UTF-8, separator przecinek, kropka dziesiętna; tekst zaczynający się od = + - @ poprzedzony apostrofem (ochrona przed formułami w Excelu)');
     wybrane.forEach(function (id) { (OPIS_KOLUMN[id] || []).forEach(function (r) { W.push([id, r[0], r[1]]); }); });
-    Study.ITEMS.forEach(function (it) { W.push(['pozycje', kol(it[0]), it[1] + (it[0] === 'liver' || it[0] === 'zakres' ? ' (moduł)' : '')]); });
+    (w.items || Study.ITEMS).forEach(function (it) { W.push(['pozycje', kol(it[0]), it[1] + (it[0] === 'liver' || it[0] === 'zakres' ? ' (moduł)' : '')]); });
     Study.ROLES.forEach(function (r) { W.push(['role', r[0], r[1]]); });
     USE.forEach(function (u) { W.push(['przydatnosc', 'przydatnosc_' + u[0], u[1]]); });
     SUS_SHORT.forEach(function (s, i) { W.push(['sus', 'SUS_' + (i + 1), s]); });

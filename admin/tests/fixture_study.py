@@ -51,7 +51,7 @@ try:
     out, eks = {}, None
     for name, extra in (('domyslnie', []), ('grupa_wszyscy', ['--grupa-cvi', 'wszyscy']), ('dostep_wszyscy', ['--cvi-dostep', 'wszyscy']),
                         ('pomin_C', ['--pomin', 'cccccc'])):
-        res, meta = AN.main([src, '--out', os.path.join(tmp, 'w_' + name), '--kody', kody, '--codes', os.path.join(tmp, 'brak.csv')] + extra)
+        res, meta = AN.main([src, '--wersja', 'v1.1.0', '--out', os.path.join(tmp, 'w_' + name), '--kody', kody, '--codes', os.path.join(tmp, 'brak.csv')] + extra)  # dane jak pilotaż (v1.1.0)
         if name == 'domyslnie':
             eks = {'participants': sorted(res['participants'], key=lambda x: x['kod']), 'sus_items': res['sus_items']}
         out[name] = {

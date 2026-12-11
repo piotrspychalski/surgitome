@@ -9,7 +9,9 @@ const read = (n) => readFileSync(new URL(n, D), 'utf8');
 const ocz = JSON.parse(read('oczekiwane.json'));
 const kody = JSON.parse(read('kody_test.json'));
 const pliki = ['ankieta_A_stare.json', 'ankieta_A.json', 'ankieta_web3forms.csv'].map((name) => ({ name, text: read(name) }));
-const OPCJE = { domyslnie: {}, grupa_wszyscy: { grupa: 'wszyscy' }, dostep_wszyscy: { dostep: 'wszyscy' }, pomin_C: { pomin: 'cccccc' } };
+// dane przykładowe — jak pilotaż (atlas v1.1.0, schemat 1–2); osobno niżej: v1.2.0 (schemat 3) i rozdzielenie wersji
+const V1 = { wersja: 'v1.1.0' };
+const OPCJE = { domyslnie: V1, grupa_wszyscy: { ...V1, grupa: 'wszyscy' }, dostep_wszyscy: { ...V1, dostep: 'wszyscy' }, pomin_C: { ...V1, pomin: 'cccccc' } };
 
 let bledy = 0;
 const blisko = (a, b) => (a === null || a === undefined) ? (b === null || b === undefined) : (typeof a === 'number' ? Math.abs(a - b) < 1e-9 : a === b);
@@ -52,7 +54,24 @@ for (const [wariant, o] of Object.entries(OPCJE)) {
   rowne(w('komentarze'), res.comments.length, py.comments);
 }
 // bez skrótów kodów (weryfikacja wyłączona): kod spoza listy ZZZZZZ wchodzi do analizy
-const bez = await S.analizuj(pliki, {});
+const bez = await S.analizuj(pliki, V1);
 rowne('bez weryfikacji: uczestnicy', bez.res.participants.length, ocz.domyslnie.participants.length + 1);
+// wersje atlasu: pozycje v1.2.0 (45, w kolejności z surgitome-study), zgłoszenie schematu 3 liczone tylko w v1.2.0, pilotaż — tylko w v1.1.0
+const ST_IDS = ['esoph','dg','gebp','gstom','sleeve','rygb','ds','chole','whip','dp','hj','drain','liver','lv-guz','lv-rh','sb','witzel','zakres','rh','sf','lh','sig','ira',
+  'ar','apr','hartmann','hrev','ileo','iclo','appy','lich','tapp','tep','umb','tar','acs','thyr','ptx','adr','bcs','mast','ibr','axilla','ktx','oltx'];
+rowne('pozycje v1.2.0', S.ITEMS_BY_BASE['v1.2.0'].map((x) => x[0]).join(','), ST_IDS.join(','));
+rowne('pozycje v1.1.0', S.ITEMS_BY_BASE['v1.1.0'].length, 31);
+const p3 = { study: 'SURGITOME-STUDY', schema: 3, code: 'E-00000000abcd', access: 'open', submitted: '2026-12-20T10:00:00.000Z', started: '2026-12-20T09:30:00.000Z', submission: 1,
+  version: { sha: 'c'.repeat(40), base: 'v1.2.0' }, demographics: { role: 'surgeon', field: 'hernia' }, sus: [4, 2, 4, 2, 4, 2, 4, 2, 4, 2], ratingMeasure: 'accuracy',
+  items: ST_IDS.map((id, k) => ({ n: k + 1, id, kind: id === 'liver' || id === 'zakres' ? 'module' : 'operation', selected: id === 'tapp' || id === 'esoph', rating: id === 'tapp' ? 4 : id === 'esoph' ? 2 : null, na: false, comment: '', ms: 0, variants: 1, variantsSeen: 1, ratedAt: null })) };
+const razem = [...pliki, { name: 'v120.json', text: JSON.stringify(p3) }];
+const n12 = await S.analizuj(razem, { dostep: 'wszyscy' });
+rowne('v1.2.0: wersja', n12.wersja, 'v1.2.0'); rowne('v1.2.0: pozycji', n12.res.items.length, 45); rowne('v1.2.0: uczestnicy', n12.res.participants.length, 1);
+rowne('v1.2.0: inne wersje (pilotaż)', n12.meta.inne_wersje['v1.1.0'], ocz.domyslnie.meta.loaded);
+rowne('v1.2.0: I-CVI TAPP', n12.res.items[ST_IDS.indexOf('tapp')].icvi, 1); rowne('v1.2.0: I-CVI esofagektomii', n12.res.items[0].icvi, 0);
+const n11 = await S.analizuj(razem, Object.assign({ kody }, V1));
+rowne('v1.1.0: zgłoszenie v1.2.0 pominięte', n11.meta.inne_wersje['v1.2.0'], 1); rowne('v1.1.0: uczestnicy bez zmian', n11.res.participants.length, ocz.domyslnie.participants.length);
+let zla = null; try { await S.analizuj(pliki, { wersja: 'v9' }); } catch (e) { zla = e.message; }
+rowne('nieznana wersja', !!zla, true);
 console.log(bledy ? 'BŁĘDY: ' + bledy : 'study: zgodne z analizą w Pythonie (' + Object.keys(OPCJE).length + ' warianty) — errors []');
 process.exit(bledy ? 1 : 0);

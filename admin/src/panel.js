@@ -437,7 +437,7 @@
   ['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
   ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
   drop.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) wczytajPliki(e.dataTransfer.files); });
-  ['grupa', 'dostep', 'weryf'].forEach(function (id) { $(id).onchange = liczStudy; });
+  ['wersja', 'grupa', 'dostep', 'weryf'].forEach(function (id) { $(id).onchange = liczStudy; });
   $('pomin').onchange = function () { try { localStorage.setItem('surgitome-admin-pomin', $('pomin').value); } catch (e) { /* nic */ } liczStudy(); };
 
   /* odpowiedzi zebrane przez automat z Gmaila (DANE.study.odpowiedzi, dołączane przy publikacji) — wczytują się same po otwarciu panelu;
@@ -471,7 +471,7 @@
   async function liczStudy() {
     if (!STUDY_PLIKI.length) return;
     $('studyStan').textContent = 'Liczę…';
-    var o = { pomin: $('pomin').value, grupa: $('grupa').value, dostep: $('dostep').value, kody: $('weryf').checked && DANE && DANE.study ? DANE.study.kody : null };
+    var o = { wersja: $('wersja').value, pomin: $('pomin').value, grupa: $('grupa').value, dostep: $('dostep').value, kody: $('weryf').checked && DANE && DANE.study ? DANE.study.kody : null };
     var w;
     try { w = await Study.analizuj(STUDY_PLIKI, o); } catch (e) { STUDY_WYNIK = null; $('eksport').hidden = true; $('studyStan').textContent = 'Błąd analizy: ' + e.message; return; }
     o.zrodla = STUDY_PLIKI.map(function (f) { return f.etykieta || f.name; });
@@ -513,6 +513,8 @@
   function rysujStudy(w, o) {
     var m = w.meta, r = w.res, P = r.participants;
     var info = ['Źródła: ' + STUDY_PLIKI.map(function (f) { return f.etykieta || f.name; }).join(', '), 'zgłoszeń w plikach: ' + m.loaded, 'uczestników: ' + P.length];
+    var inne = Object.keys(m.inne_wersje || {}).sort().map(function (b) { return b + ': ' + m.inne_wersje[b]; });
+    info.splice(2, 0, 'wersja atlasu ' + w.wersja + ' (' + w.items.length + ' pozycji)' + (inne.length ? ' — zgłoszenia z innej wersji liczone osobno (' + inne.join(', ') + ')' : ''));
     if (m.invalid.length) info.push('odrzucone kody (spoza listy): ' + m.invalid.join(', '));
     if (m.skipped.length) info.push('pominięte: ' + m.skipped.join(', '));
     var bylo = m.skipped.map(function (c) { return String(c).toUpperCase(); });

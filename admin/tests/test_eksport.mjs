@@ -22,7 +22,7 @@ const WSZYSTKIE = E.TABELE.map((t) => t.id);
 const kolumna = (t, k) => t.kolumny.indexOf(k);
 const wiersz = (t, r) => Object.fromEntries(t.kolumny.map((k, i) => [k, r[i]]));
 
-const w = await S.analizuj(pliki, { kody });
+const w = await S.analizuj(pliki, { kody, wersja: 'v1.1.0' });  // dane przykładowe — pilotaż (atlas v1.1.0)
 const o = { kody, zrodla: pliki.map((f) => f.name) };
 const tabs = E.tabele(w, o, WSZYSTKIE, new Date('2026-12-07T12:00:00Z'));
 const T = Object.fromEntries(tabs.map((t) => [t.id, t]));
@@ -47,9 +47,9 @@ py.participants.forEach((p, i) => Object.keys(p).forEach((k) => {
   if (!blisko(P[i] && P[i][k], norm(k, p[k]))) { bledy++; console.log('RÓŻNICA', p.kod, k, 'eksport =', JSON.stringify(P[i] && P[i][k]), 'Python =', JSON.stringify(p[k])); }
 }));
 
-// 3. format długi = uczestnicy × 31 pozycji, te same oceny co w tabeli szerokiej; z grupy CVI wychodzi dokładnie tabela I-CVI panelu
+// 3. format długi = uczestnicy × pozycje wersji atlasu (tu pilotaż v1.1.0: 31), te same oceny co w tabeli szerokiej; z grupy CVI wychodzi dokładnie tabela I-CVI panelu
 const L = T.oceny_dlugi, LW = L.wiersze.map((r) => wiersz(L, r));
-sprawdz(LW.length === U.wiersze.length * S.ITEMS.length, 'format długi: ' + LW.length + ' wierszy');
+sprawdz(LW.length === U.wiersze.length * w.items.length && w.items.length === 31, 'format długi: ' + LW.length + ' wierszy');
 const poKodzie = Object.fromEntries(U.wiersze.map((r) => wiersz(U, r)).map((x) => [x.kod, x]));
 LW.forEach((x) => {
   const u = poKodzie[x.kod], k = x.pozycja.replace(/-/g, '_');
@@ -73,7 +73,7 @@ sprawdz(op.some((x) => x.startsWith('eksport|uczestnikow|' + P.length)) && op.so
 const zlosliwy = JSON.parse(read('ankieta_A.json'));
 zlosliwy.items[0].comment = '=HYPERLINK("http://x","a, b")\nlinia 2';
 zlosliwy.open = { missing: '+1 "cudzysłów"', incorrect: '@SUM(1)' };
-const w2 = await S.analizuj([{ name: 'z.json', text: JSON.stringify(zlosliwy) }], {});
+const w2 = await S.analizuj([{ name: 'z.json', text: JSON.stringify(zlosliwy) }], { wersja: 'v1.1.0' });
 const K2 = E.tabele(w2, {}, ['komentarze'])[0];
 const wrocone = S.parseCSV(E.csv(K2));
 sprawdz(wrocone.length === K2.wiersze.length, 'CSV komentarzy: ' + wrocone.length + ' wierszy po odczycie');
