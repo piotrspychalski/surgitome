@@ -7753,14 +7753,15 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   };
   // osie wariantów (docs/TECHNICAL.md „Osie wariantów”; układ zatwierdzony przez autora 2026-12-07): tętnica × moczowód × nerka dawcy;
   // połączenia bez wariantu (np. bez łaty + Politano–Leadbetter, nerka prawa z tętnicą bez łaty) wyszarzone; identyfikatory wariantów bez zmian
+  // kolejność osi = kolejność rzędów przycisków (decyzja autora 2026-12-11: Nerka, Tętnica, Moczowód)
   var AX_KTX = [
+    { id: 'nerka', name: 'Nerka', vals: [{ id: 'L', name: 'Lewa', title: 'Nerka lewa w prawym dole biodrowym — miedniczka z przodu, żyła z tyłu' },
+      { id: 'R', name: 'Prawa z wydłużeniem żyły', title: 'Krótka prawa żyła nerkowa przedłużona odcinkiem żyły głównej dolnej dawcy' }] },
     { id: 'tetnica', name: 'Tętnica', vals: [{ id: 'carrel', name: 'Łata Carrela → biodrowa zewnętrzna', title: 'Koniec-do-boku z łatą ściany aorty dawcy (dawca zmarły)' },
       { id: 'nopatch', name: 'Bez łaty → biodrowa zewnętrzna', title: 'Koniec-do-boku bez łaty (dawca żywy)' },
       { id: 'iia', name: 'Koniec-do-końca → biodrowa wewnętrzna', title: 'Tętnica nerkowa koniec-do-końca z tętnicą biodrową wewnętrzną' }] },
     { id: 'moczowod', name: 'Moczowód', vals: [{ id: 'lg', name: 'Lich–Gregoir', title: 'Zewnątrzpęcherzowo, na cewniku JJ' },
-      { id: 'pl', name: 'Politano–Leadbetter', title: 'Wewnątrzpęcherzowo, tunel podśluzówkowy' }] },
-    { id: 'nerka', name: 'Nerka', vals: [{ id: 'L', name: 'Lewa', title: 'Nerka lewa w prawym dole biodrowym — miedniczka z przodu, żyła z tyłu' },
-      { id: 'R', name: 'Prawa z wydłużeniem żyły', title: 'Krótka prawa żyła nerkowa przedłużona odcinkiem żyły głównej dolnej dawcy' }] }];
+      { id: 'pl', name: 'Politano–Leadbetter', title: 'Wewnątrzpęcherzowo, tunel podśluzówkowy' }] }];
   var CAM_ACC = { t: [-3.5, -11.3, 4.0], tp: [-4.0, -10.6, 4.0], az: -15, el: 10, k: 1.0, kp: 0.95 },
     CAM_INC = { t: [-4.6, -11.0, 3.2], tp: [-4.8, -10.8, 3.2], az: -15, el: 22, k: 0.66, kp: 0.8 },
     CAM_FOS = { t: [-4.0, -11.0, 0.6], tp: [-3.4, -10.6, 0.6], az: 20, el: 22, k: 0.95, kp: 0.88 },
@@ -7804,7 +7805,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     var sub = { carrel: 'Dawca zmarły: łata Carrela koniec-do-boku do tętnicy biodrowej zewnętrznej, moczowód sposobem Lich–Gregoir',
       nopatch: 'Dawca żywy: tętnica bez łaty koniec-do-boku do tętnicy biodrowej zewnętrznej', iia: 'Tętnica nerkowa koniec-do-końca do tętnicy biodrowej wewnętrznej',
       rv: 'Krótka żyła nerkowa prawa przedłużona odcinkiem żyły głównej dolnej dawcy', pl: 'Moczowód wszczepiony od środka pęcherza, w tunelu podśluzówkowym' }[key];
-    return { cat: 'tx', id: 'ktx-' + key, vshort: o.vshort, ax: { tetnica: o.art, moczowod: o.ure, nerka: o.side }, short: 'Przeszczepienie nerki', title: 'Przeszczepienie nerki — ' + o.vshort, sub: sub,
+    return { cat: 'tx', id: 'ktx-' + key, vshort: o.vshort, ax: { nerka: o.side, tetnica: o.art, moczowod: o.ure }, short: 'Przeszczepienie nerki', title: 'Przeszczepienie nerki — ' + o.vshort, sub: sub,
       notes: notes, objects: [], marks: [], cutTools: [Object.assign({ type: 'ktx', key: key }, o)], anastTools: [], commonCuts: 0, mEnd: 5, single: true,
       box: [[-11, -15, -4], [3, -4, 7]],
       singleFrames: [
