@@ -251,6 +251,8 @@ select{ border:1px solid var(--line); background:var(--surface); padding:8px 10p
 #choiceBtns{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .choicebtn{ display:flex; gap:10px; align-items:center; text-align:left; padding:12px; background:#221a1a; color:#f3ece8; border-color:#4a3a3a; }
 .choicebtn.primary{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+.choicebtn:hover{ background:#3a2d2d; border-color:#7a6262; }   /* ogólne .btn:hover dawało jasne tło pod jasnym napisem (2. przycisk nieczytelny, także po dotknięciu na telefonie) */
+.choicebtn.primary:hover{ background:var(--accent); border-color:var(--accent); filter:brightness(1.08); }
 .choicebtn em{ font-style:normal; font-weight:700; min-width:26px; height:26px; display:grid; place-items:center; border-radius:50%; background:rgba(255,255,255,.18); }
 .choicebtn span{ display:flex; flex-direction:column; }
 .choicebtn b{ font-size:15px; } .choicebtn small{ font-size:12.5px; opacity:.85; font-weight:400; }
@@ -339,7 +341,11 @@ html:not(.mobile) #viewport.ctmode #mFloat{ right:calc(50% + 12px); }
 #mDots i.on{ background:var(--accent); transform:scale(1.35); }
 .mobile .ctxrow{ gap:6px; }
 .mobile #btnPlay{ padding:7px 12px; font-size:13px; }
-.mobile #ctxEndo{ min-width:0; }
+.mobile #ctxEndo{ flex:1 1 0; min-width:0; flex-wrap:wrap; row-gap:6px; }
+.mobile #scrub{ flex:1 1 0; min-width:60px; }
+.mobile #btnOther{ order:3; flex:1 1 100%; padding:6px 10px; font-size:13px; }
+.mobile #btnOther.wait{ display:none; }   /* telefon: przed wyborem drogi bez pustego wiersza */
+.mobile #speed{ padding:6px 6px; }
 .mobile #lvSegs{ width:100%; } .mobile .btn.lvseg{ flex:1; min-width:0; padding:4px 2px; }
 .mobile #cap{ left:8px; right:8px; bottom:8px; max-width:none; padding:8px 12px; pointer-events:auto; cursor:pointer; }
 .mobile #capNum{ display:none; }
@@ -351,7 +357,7 @@ html:not(.mobile) #viewport.ctmode #mFloat{ right:calc(50% + 12px); }
 .mobile #viewport.endo #cap{ max-width:none; }
 .mobile .lbl-cut, .mobile .lbl-ghost{ display:none !important; }
 .mobile .lbl b{ font-size:10px; } .mobile .lbl small{ display:none; }
-.mobile #hud{ top:8px; left:10px; right:10px; }
+.mobile #hud{ top:8px; left:10px; right:62px; }   /* nie pod okrągłymi przyciskami po prawej */
 .mobile #hud strong{ font-size:14px; } .mobile #hud #hudNote{ font-size:12.5px; }
 .mobile #inset{ width:34vw; max-width:170px; top:auto; bottom:64px; right:10px; }
 .mobile #viewport.hidemap #inset{ display:none; }
@@ -556,7 +562,10 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
 #lvSegs{ display:flex; gap:4px; flex-wrap:wrap; }
 .btn.lvseg{ min-width:34px; padding:4px 7px; border-left:4px solid var(--sc); }
 .btn.lvseg[aria-pressed="true"]{ background:var(--sc); color:#1b1b1b; }
-#ctxEndo{ display:flex; gap:8px; align-items:center; flex:1; min-width:220px; }
+#ctxEndo{ display:flex; gap:8px; align-items:center; flex:1 1 auto; min-width:220px; }   /* podstawa = treść: przy osiach wariantów pasek przechodzi do nowego wiersza zamiast nachodzić na nie */
+#btnOther{ flex:0 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#btnOther.wait{ visibility:hidden; }
+#speed{ flex:none; }
 .btn:disabled{ opacity:.4; cursor:default; }
 @media (max-width: 860px){
   #capTitle{ font-size:19px; } #capText{ font-size:14.5px; }
@@ -811,15 +820,15 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   function buildTube(curve, rFn, T, R, caps) {
     var frames = curve.computeFrenetFrames(T, false), rings = [], i, k;
     var capS = caps === true || (caps && caps[0]), capE = caps === true || (caps && caps[1]);
-    var KC = 8;
+    var KC = 8, LEN = (capS || capE) ? curve.getLength() : 1;   // kopuły: współrzędna u tekstury dalej wzdłuż łuku (dawniej stała u → promieniste smugi „gwiazdy” na ślepych końcach)
     if (capS) { // kopuła na początku: od wierzchołka do pierwszego pierścienia
       var P0 = curve.getPointAt(0), T0 = frames.tangents[0], r0 = rFn(0);
-      for (k = KC; k >= 1; k--) { var a0 = k / KC * Math.PI / 2; rings.push({ c: P0.clone().addScaledVector(T0, -r0 * Math.sin(a0)), r: r0 * Math.cos(a0), N: frames.normals[0], B: frames.binormals[0], u: 0, cap: P0, cr: r0 }); }
+      for (k = KC; k >= 1; k--) { var a0 = k / KC * Math.PI / 2; rings.push({ c: P0.clone().addScaledVector(T0, -r0 * Math.sin(a0)), r: r0 * Math.cos(a0), N: frames.normals[0], B: frames.binormals[0], u: -r0 * a0 / LEN, cap: P0, cr: r0 }); }
     }
     for (i = 0; i <= T; i++) rings.push({ c: curve.getPointAt(i / T), r: rFn(i / T), N: frames.normals[i], B: frames.binormals[i], u: i / T });
     if (capE) {
       var P1 = curve.getPointAt(1), T1 = frames.tangents[T], r1 = rFn(1);
-      for (k = 1; k <= KC; k++) { var a1 = k / KC * Math.PI / 2; rings.push({ c: P1.clone().addScaledVector(T1, r1 * Math.sin(a1)), r: r1 * Math.cos(a1), N: frames.normals[T], B: frames.binormals[T], u: 1, cap: P1, cr: r1 }); }
+      for (k = 1; k <= KC; k++) { var a1 = k / KC * Math.PI / 2; rings.push({ c: P1.clone().addScaledVector(T1, r1 * Math.sin(a1)), r: r1 * Math.cos(a1), N: frames.normals[T], B: frames.binormals[T], u: 1 + r1 * a1 / LEN, cap: P1, cr: r1 }); }
     }
     var pos = [], nor = [], uv = [], idx = [], n = new THREE.Vector3(), v3 = new THREE.Vector3();
     rings.forEach(function (g) {
@@ -857,49 +866,73 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
 
 
   /* ---------- geometria widoku endoskopowego: przedłużenie końców + suma świateł ---------- */
-  // usuwa ściany każdej rury leżące w świetle innej rury -> otwarte, szczelne zespolenia
+  // usuwa ściany każdej rury leżące w świetle innej rury -> otwarte, szczelne zespolenia.
+  // Pole odległości od innych rur liczone w wierzchołkach; trójkąt przecięty granicą jest przycinany dokładnie po niej
+  // (nowe wierzchołki na krawędziach), więc brzeg otworu jest gładki — dawniej wypadały całe trójkąty i zostawały „zęby”.
   function unionCut(items, margin) {
     margin = margin || 0.03;
+    var LV = -margin;   // zostaje to, co nie głębiej niż margin w świetle innej rury (szczelny styk obu ścian)
     var samp = items.map(function (it) {
       var n = Math.max(20, Math.round(it.len / 0.08)), P = [], R = [], box = new THREE.Box3(), mr = 0;
       for (var i = 0; i <= n; i++) { var t = i / n, p = it.curve.getPointAt(t), r = it.r(t); P.push(p); R.push(r); box.expandByPoint(p); if (r > mr) mr = r; }
       box.expandByScalar(mr + 0.05);
-      return { P: P, R: R, n: n, box: box, T0: it.curve.getTangentAt(0), T1: it.curve.getTangentAt(1) };
+      return { P: P, R: R, n: n, box: box, far: box.clone().expandByScalar(1.5) };   // far: pole liczone także tuż poza rurą (krawędzie trójkątów)
     });
-    var c = new THREE.Vector3(), tmp = new THREE.Vector3();
-    return items.map(function (it, a) {
-      var pos = it.geo.attributes.position.array, idx = it.geo.index.array, keep = [];
-      var cands = [];
-      samp.forEach(function (s, b) { if (b !== a && s.box.intersectsBox(samp[a].box)) cands.push(b); });
-      for (var f = 0; f < idx.length; f += 3) {
-        var i0 = idx[f] * 3, i1 = idx[f + 1] * 3, i2 = idx[f + 2] * 3;
-        c.set((pos[i0] + pos[i1] + pos[i2]) / 3, (pos[i0 + 1] + pos[i1 + 1] + pos[i2 + 1]) / 3, (pos[i0 + 2] + pos[i1 + 2] + pos[i2 + 2]) / 3);
-        var inside = false;
-        tmp.set(pos[i0], pos[i0 + 1], pos[i0 + 2]);
-        var e1 = tmp.distanceTo(c.clone().set(pos[i1], pos[i1 + 1], pos[i1 + 2])), e2 = tmp.distanceTo(c.clone().set(pos[i2], pos[i2 + 1], pos[i2 + 2]));
-        var em = 0.6 * Math.max(e1, e2);
-        c.set((pos[i0] + pos[i1] + pos[i2]) / 3, (pos[i0 + 1] + pos[i1 + 1] + pos[i2 + 1]) / 3, (pos[i0 + 2] + pos[i1 + 2] + pos[i2 + 2]) / 3);
-        for (var k = 0; k < cands.length && !inside; k++) {
-          var s = samp[cands[k]]; if (!s.box.containsPoint(c)) continue;
-          var bi = 0, bd = Infinity, j, d;
-          for (j = 0; j <= s.n; j += 8) { d = c.distanceToSquared(s.P[j]); if (d < bd) { bd = d; bi = j; } }
-          var lo = Math.max(0, bi - 9), hi = Math.min(s.n, bi + 9);
-          for (j = lo; j <= hi; j++) { d = c.distanceToSquared(s.P[j]); if (d < bd) { bd = d; bi = j; } }
-          if (Math.sqrt(bd) < s.R[bi] - margin - em) inside = true;
-          else if (em > 0.15) { // długie, wąskie trójkąty (np. przy szczycie kopuły): usuń, gdy wszystkie trzy wierzchołki są w świetle
-            var all = true;
-            for (var q = 0; q < 3 && all; q++) {
-              var iv = idx[f + q] * 3; tmp.set(pos[iv], pos[iv + 1], pos[iv + 2]);
-              var vd = Infinity, vj = 0; for (j = Math.max(0, bi - 14); j <= Math.min(s.n, bi + 14); j++) { d = tmp.distanceToSquared(s.P[j]); if (d < vd) { vd = d; vj = j; } }
-              if (Math.sqrt(vd) >= s.R[vj] - margin) all = false;
-            }
-            if (all) inside = true;
-          }
+    var q = new THREE.Vector3();
+    // f(p) = odległość od osi innej rury (najbliższy punkt łamanej osi) minus promień w tym miejscu: < 0 w świetle, 0 na ścianie;
+    // za końcem osi — kula wokół końca (jak kopuła); minimum po rurach
+    var e0 = new THREE.Vector3(), w0 = new THREE.Vector3();
+    function field(cands, x, y, z) {
+      q.set(x, y, z); var best = 1e3;
+      for (var k = 0; k < cands.length; k++) {
+        var s = samp[cands[k]]; if (!s.far.containsPoint(q)) continue;
+        var bi = 0, bd = Infinity, j, d;
+        for (j = 0; j <= s.n; j += 8) { d = q.distanceToSquared(s.P[j]); if (d < bd) { bd = d; bi = j; } }
+        var lo = Math.max(0, bi - 12), hi = Math.min(s.n, bi + 12);
+        for (j = lo; j <= hi; j++) { d = q.distanceToSquared(s.P[j]); if (d < bd) { bd = d; bi = j; } }
+        var fb = Math.sqrt(bd) - s.R[bi];
+        for (var side = -1; side <= 1; side += 2) {   // odcinki osi po obu stronach najbliższej próbki
+          var j2 = bi + side; if (j2 < 0 || j2 > s.n) continue;
+          e0.subVectors(s.P[j2], s.P[bi]); var L2 = e0.lengthSq(); if (L2 < 1e-12) continue;
+          var tau = w0.subVectors(q, s.P[bi]).dot(e0) / L2; if (tau <= 0) continue; if (tau > 1) tau = 1;
+          w0.copy(s.P[bi]).addScaledVector(e0, tau);
+          var fs = q.distanceTo(w0) - (s.R[bi] + (s.R[j2] - s.R[bi]) * tau); if (fs < fb) fb = fs;
         }
-        if (!inside) keep.push(idx[f], idx[f + 1], idx[f + 2]);
+        if (fb < best) best = fb;
+      }
+      return best;
+    }
+    return items.map(function (it, a) {
+      var pos = it.geo.attributes.position.array, nor = it.geo.attributes.normal.array, uvs = it.geo.attributes.uv.array, idx = it.geo.index.array;
+      var nv = pos.length / 3, cands = [];
+      samp.forEach(function (s, b) { if (b !== a && s.box.intersectsBox(samp[a].box)) cands.push(b); });
+      var F = new Float32Array(nv);
+      for (var v = 0; v < nv; v++) F[v] = cands.length ? field(cands, pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]) : 1e3;
+      var P2 = Array.prototype.slice.call(pos), N2 = Array.prototype.slice.call(nor), U2 = Array.prototype.slice.call(uvs), keep = [], cut = {};
+      function edge(i, j) {   // wierzchołek na krawędzi i–j w miejscu f = LV (wspólny dla obu trójkątów przy tej krawędzi)
+        var key = i < j ? i + ':' + j : j + ':' + i; if (cut[key] !== undefined) return cut[key];
+        var t = (LV - F[i]) / (F[j] - F[i]), k3, nx, ny, nz, l;
+        for (k3 = 0; k3 < 3; k3++) P2.push(pos[i * 3 + k3] + (pos[j * 3 + k3] - pos[i * 3 + k3]) * t);
+        nx = nor[i * 3] + (nor[j * 3] - nor[i * 3]) * t; ny = nor[i * 3 + 1] + (nor[j * 3 + 1] - nor[i * 3 + 1]) * t; nz = nor[i * 3 + 2] + (nor[j * 3 + 2] - nor[i * 3 + 2]) * t;
+        l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; N2.push(nx / l, ny / l, nz / l);
+        U2.push(uvs[i * 2] + (uvs[j * 2] - uvs[i * 2]) * t, uvs[i * 2 + 1] + (uvs[j * 2 + 1] - uvs[i * 2 + 1]) * t);
+        return (cut[key] = P2.length / 3 - 1);
+      }
+      for (var f = 0; f < idx.length; f += 3) {
+        var T = [idx[f], idx[f + 1], idx[f + 2]], inn = 0;
+        for (var e = 0; e < 3; e++) if (F[T[e]] < LV) inn++;
+        if (inn === 0) { keep.push(T[0], T[1], T[2]); continue; }
+        if (inn === 3) continue;
+        var poly = [];   // przycięcie trójkąta (kolejność wierzchołków zachowana -> ta sama strona ściany)
+        for (e = 0; e < 3; e++) {
+          var i0 = T[e], i1 = T[(e + 1) % 3], in0 = F[i0] < LV, in1 = F[i1] < LV;
+          if (!in0) poly.push(i0);
+          if (in0 !== in1) poly.push(edge(i0, i1));
+        }
+        for (e = 1; e + 1 < poly.length; e++) keep.push(poly[0], poly[e], poly[e + 1]);
       }
       var g = new THREE.BufferGeometry();
-      g.setAttribute('position', it.geo.attributes.position); g.setAttribute('normal', it.geo.attributes.normal); g.setAttribute('uv', it.geo.attributes.uv);
+      g.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N2, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U2, 2));
       g.setIndex(keep);
       return g;
     });
@@ -1177,7 +1210,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       jejObj()
     ],
     marks: [
-      { kind: 'line', name: 'Linia cięcia', postName: 'Linia zszywek', color: COL.cut, colors: [[1.5, COL.cut], [2, COL.staple]], opacity: [[0.05, 0], [0.55, 1]], pts: staple }
+      { kind: 'line', name: 'Linia cięcia', postName: 'Linia zszywek', color: COL.cut, colors: [[1.5, COL.cut], [2, COL.staple]], opacity: [[0.05, 0], [0.55, 1]], pts: staple, fireFromEnd: true }
     ],
     papilla: { obj: 'duo', near: PAP.near, dir: PAP.dir },
     routePost: [{ obj: 'eso' }, { obj: 'sleeve', note: 'Wąski rękaw — uwaga na wcięcie kątowe' }, { obj: 'duo', to: 'papilla', note: 'Opuszka i część zstępująca — brodawka w typowej orientacji' }]
@@ -4794,13 +4827,17 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
         var s = new V3().crossVectors(T, j).normalize();
         tools.push(giaAt(at, j, s, 2 * mk.r + 0.8, mk.r + 0.05, { fire: [i] }));
       } else if (mk.kind === 'line') {
-        var cv = curveOf(mk.pts), L = cv.getLength(), nF = Math.max(1, Math.min(4, Math.round(L / 3.4)));
+        var cv = curveOf(mk.pts), L = cv.getLength(), nF = Math.max(1, Math.min(4, Math.round(L / 3.4))), seq = [];
         for (var f = 0; f < nF; f++) {
           var a = cv.getPointAt(f / nF), b = cv.getPointAt((f + 1) / nF), jj = b.clone().sub(a).normalize();
           var ss = new V3(0, 0, 1); ss.sub(jj.clone().multiplyScalar(ss.dot(jj))).normalize();
           var mid = a.clone().add(b).multiplyScalar(0.5).addScaledVector(ss, -(mk.cutDepth || 0));
-          tools.push(giaAt(mid, jj.clone().negate(), ss, a.distanceTo(b) + 0.7, (mk.cutDepth ? 1.6 : 1.3), { fire: f === nF - 1 ? [i] : [], startAtEnd: true }));
+          seq.push(giaAt(mid, jj.clone().negate(), ss, a.distanceTo(b) + 0.7, (mk.cutDepth ? 1.6 : 1.3), { fire: [], startAtEnd: true }));
         }
+        // fireFromEnd: odpalenia od końca linii (rękaw: od antrum ku kątowi Hisa), ułożenie każdego staplera bez zmian
+        if (mk.fireFromEnd) seq.reverse();
+        seq[seq.length - 1].fire = [i];
+        tools.push.apply(tools, seq);
       }
     });
     return tools;
@@ -9830,14 +9867,29 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     if (!keep) renderPanel(an);
   }
 
+  // trasa kończy się bez wskazanego punktu na wolnym końcu rury (bez styku z inną rurą, nie otwarty): jelito biegnie dalej poza model
+  // („dalej w dół”, np. kanał wspólny, pętla odprowadzająca) — kamera staje przed końcem, a w widoku endoskopu światło przechodzi w ciemność
+  var CONT_STOP = 1.6;
+  function contEnd(o) { return !(o.caps || []).some(function (c) { return c.e === 1; }) && !(o.def.open || [])[1]; }
+  // ślepe końce to zwykle stożki (promień maleje prawie do zera): kamera nie wjeżdża tam, gdzie światło ma mniej niż 70% zwykłej szerokości
+  function medR(s) { var rs = []; for (var k = 0; k <= 40; k++) rs.push(s.r(k / 40)); rs.sort(function (a, b) { return a - b; }); return rs[20]; }
+  function backFromTaper(s, t0, t1) {
+    var med = medR(s), lim = 0.7 * med, dt = 0.05 / s.len, maxBack = 3 / s.len, t = t1, dir = t1 > t0 ? -1 : 1, e = t1 > 0.5 ? 1 : 0;
+    if (s.r(t1) >= lim || Math.abs(e - t1) * s.len > 1.5 || s.r(e) > 0.3 * med) return t1;   // tylko tuż przed końcem zwężonym w stożek
+    while (Math.abs(t - t1) < maxBack && (t - t0) * (t1 - t0) > 0 && s.r(t) < lim) t += dir * dt;
+    return t;
+  }
   function routeFromSteps(steps, f, nPrefix) {
-    var pts = [], stepOf = [], nPre = 0;
+    var pts = [], stepOf = [], nPre = 0, cont = null;
     steps.forEach(function (st, si) {
       if (si === nPrefix) nPre = pts.length;
       if (st.pt) { pts.push(new V3().fromArray(st.pt)); stepOf.push(si); return; }
       var o = M.byId[st.obj], s = stateAt(o, o.def.morph ? f : 0);
       function res(v, d) { if (v === undefined) return d; if (typeof v === 'number') return v; if (v === 'papilla') return M.pp ? A.nearestT(s.curve, M.pp.axis, 1000) : 1; return A.nearestT(s.curve, v); }
-      var t0 = res(st.from, 0), t1 = res(st.to, 1), n = Math.max(2, Math.ceil(s.len * Math.abs(t1 - t0) / 0.35));
+      var t0 = res(st.from, 0), t1 = res(st.to, 1);
+      if (si === steps.length - 1 && st.to === undefined && contEnd(o) && (1 - t0) * s.len > CONT_STOP + 1) { cont = st.obj; t1 = 1 - CONT_STOP / s.len; }
+      else if (si === steps.length - 1) t1 = backFromTaper(s, t0, t1);
+      var n = Math.max(2, Math.ceil(s.len * Math.abs(t1 - t0) / 0.35));
       for (var i = 0; i <= n; i++) { var p = s.curve.getPointAt(clamp01(t0 + (t1 - t0) * i / n)); if (!pts.length || pts[pts.length - 1].distanceTo(p) > 0.12) { pts.push(p); stepOf.push(si); } }
     });
     if (nPrefix >= steps.length) nPre = pts.length;
@@ -9853,7 +9905,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     var all = new THREE.Mesh(geo, track(new THREE.MeshBasicMaterial({ color: '#ff5a4f', transparent: true, opacity: 0.4, depthTest: false, depthWrite: false })));
     var done = new THREE.Mesh(geo, track(new THREE.MeshBasicMaterial({ color: '#ff2d2d', depthTest: false, depthWrite: false, transparent: true })));
     all.renderOrder = 10; done.renderOrder = 11;
-    return { steps: steps, curve: curve, total: total, stepOf: stepOf, n: pts.length, ups: ups, NF: NF, geo: geo, all: all, done: done, TS: TS, per: RS * 6, range: 0, prefixS: prefixS };
+    return { steps: steps, curve: curve, total: total, stepOf: stepOf, n: pts.length, ups: ups, NF: NF, geo: geo, all: all, done: done, TS: TS, per: RS * 6, range: 0, prefixS: prefixS, cont: cont };
   }
   function buildRoutes(which) {
     if (M.routes[which]) return M.routes[which];
@@ -10058,17 +10110,86 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   }
   function buildEndoGroup(which) {
     if (M.endoG[which]) return M.endoG[which];
-    var f = which === 'pre' ? 0 : 1, m = which === 'pre' ? 0 : M.an.mEnd, list = [], objs = [];
+    var f = which === 'pre' ? 0 : 1, m = which === 'pre' ? 0 : M.an.mEnd, list = [], objs = [], cont = {};
+    ((M.routes[which] || {}).list || []).forEach(function (R) { if (R.cont) cont[R.cont] = true; });
     M.objs.forEach(function (o) { if (o.def.solid || o.def.organ || o.def.noEndo || kfNum(o.def.opacity, m, 1) < 0.5) return; objs.push(o); var st0 = stateAt(o, o.def.morph ? f : 0), op0 = o.def.open || [false, false];
-      list.push({ curve: st0.curve, r: st0.r, len: st0.len, caps: [!op0[0], !op0[1]] }); });
+      list.push({ curve: st0.curve, r: st0.r, len: st0.len, caps: [!op0[0], !op0[1]], cont: !!cont[o.def.id] }); });
+    list.forEach(function (it, i) { if (it.cont) extendTail(it, list, i); });
     var geos = A.endoGeometries(list), g = new THREE.Group();
     geos.forEach(function (geo, i) {
-      var o = objs[i], im = o.inner.material;
-      var mat = new THREE.MeshStandardMaterial({ color: im.color, map: im.map, bumpMap: im.map, bumpScale: 0.05, roughness: 0.3, metalness: 0, side: THREE.DoubleSide });
+      var o = objs[i], im = o.inner.material, it = list[i];
+      domeDetail(geo, it);
+      if (it.ext) fadeTail(geo, it);
+      var mat = new THREE.MeshStandardMaterial({ color: im.color, map: im.map, bumpMap: im.map, bumpScale: 0.05, roughness: 0.3, metalness: 0, side: THREE.DoubleSide, vertexColors: !!it.ext });
+      mat.userData.mean = texMean(im.map); mat.onBeforeCompile = endoShader;
       g.add(new THREE.Mesh(geo, mat)); M.endoTrash.push(geo, mat);
     });
     g.visible = false; M.group.add(g);
     return (M.endoG[which] = g);
+  }
+  // koniec rury, za którym jelito biegnie dalej poza model (trasa z R.cont): światło przedłużone wzdłuż stycznej o EXT
+  // (krócej, gdy po drodze jest inna rura), ściany przyciemniają się do czerni — zamiast białej kopuły tuż przed kamerą
+  var EXT = 9;
+  function extendTail(it, list, self) {
+    var C = it.curve, L = it.len, P1 = C.getPointAt(1), T1 = C.getTangentAt(1), r1 = it.r(1), q = new V3(), ext = EXT;
+    var others = list.map(function (o2, k) { if (k === self) return null; var n = Math.max(12, Math.round(o2.len / 0.25)), P = [], R = []; for (var i = 0; i <= n; i++) { P.push(o2.curve.getPointAt(i / n)); R.push(o2.r(i / n)); } return { P: P, R: R }; });
+    for (var d = 0.4; d <= EXT; d += 0.2) {
+      q.copy(P1).addScaledVector(T1, d);
+      var hit = others.some(function (s2) { if (!s2) return false; for (var j = 0; j < s2.P.length; j++) if (q.distanceTo(s2.P[j]) < s2.R[j] + r1 + 0.15) return true; return false; });
+      if (hit) { ext = Math.max(1.2, d - 0.6); break; }
+    }
+    var n0 = Math.max(8, Math.ceil(L / 0.25)), pts = [];
+    for (var i = 0; i <= n0; i++) pts.push(C.getPointAt(i / n0));
+    for (var k = 1, ne = Math.ceil(ext / 0.4); k <= ne; k++) pts.push(P1.clone().addScaledVector(T1, ext * k / ne));
+    var C2 = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), L2 = C2.getLength(), r0 = it.r;
+    it.curve = C2; it.len = L2; it.r = function (t) { var sx = t * L2; return sx <= L ? r0(sx / L) : r1; };
+    it.ext = { L: L, L2: L2, len: ext };
+  }
+  // kopuły (ślepe końce): u wychodzi poza 0–1 wzdłuż łuku kopuły (buildTube); przy biegunie wzór i wypukłości śluzówki gasną
+  // do średniego koloru tekstury — gładki szczyt zamiast promienistej „gwiazdy” ze ściśniętej tekstury
+  // to samo w stożku ślepego końca (promień na końcu < 30% zwykłego: kikut, szczyt J, koniec pętli): na całej długości stożka
+  // wzór gaśnie wraz z promieniem; zwężenia w środku rury (np. węższa poprzecznica) bez zmian
+  function domeDetail(geo, it) {
+    var uv = geo.attributes.uv, n = uv.count, d = new Float32Array(n), r0 = it.r(0), r1 = it.r(1), L = it.len, rs = [], k;
+    for (k = 0; k <= 40; k++) rs.push(it.r(k / 40)); rs.sort(function (a, b) { return a - b; }); var med = rs[20] || 1;
+    var zone = [0, 1].map(function (e) {   // długość stożka (w parametrze u) od końca e
+      if (it.r(e) >= 0.3 * med) return 0;
+      var dt = 0.05 / L, t = 0; while (t < 4 / L && it.r(e ? 1 - t : t) < 0.75 * med) t += dt; return t;
+    });
+    for (var i = 0; i < n; i++) {
+      var u = uv.getX(i), a = u < 0 ? -u * L / r0 : u > 1 ? (u - 1) * L / r1 : 0, v = sm((Math.cos(Math.min(a, Math.PI / 2)) - 0.1) / 0.9);
+      if ((zone[0] && u < zone[0]) || (zone[1] && u > 1 - zone[1])) v = Math.min(v, sm((it.r(clamp01(u)) / med - 0.1) / 0.65));
+      d[i] = v;
+    }
+    geo.setAttribute('detail', new THREE.Float32BufferAttribute(d, 1));
+  }
+  function texMean(t) {
+    var c = new THREE.Color(1, 1, 1); if (!t || !t.image) return c;
+    if (t.userData.mean) return t.userData.mean;
+    try {
+      var cv = document.createElement('canvas'); cv.width = cv.height = 64; var cx = cv.getContext('2d'); cx.drawImage(t.image, 0, 0, 64, 64);
+      var px = cx.getImageData(0, 0, 64, 64).data, sr = 0, sg = 0, sb = 0, k = px.length / 4;
+      for (var i = 0; i < px.length; i += 4) { sr += Math.pow(px[i] / 255, 2.2); sg += Math.pow(px[i + 1] / 255, 2.2); sb += Math.pow(px[i + 2] / 255, 2.2); }
+      c.setRGB(sr / k, sg / k, sb / k);
+    } catch (e) {}
+    return (t.userData.mean = c);
+  }
+  function endoShader(sh) {
+    sh.uniforms.uMean = { value: this.userData.mean || new THREE.Color(1, 1, 1) };
+    sh.vertexShader = 'attribute float detail;\nvarying float vDetail;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvDetail = detail;');
+    sh.fragmentShader = 'uniform vec3 uMean;\nvarying float vDetail;\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor.rgb = mix(diffuse * uMean, diffuseColor.rgb, vDetail);')
+      .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('dHdxy_fwd()', '(dHdxy_fwd() * vDetail)'));
+  }
+  // przedłużenie: współrzędne tekstury jak w rurze pierwotnej (bez rozciągnięcia wzoru śluzówki), kolor wierzchołków gaśnie do czerni
+  function fadeTail(geo, it) {
+    var uv = geo.attributes.uv, n = uv.count, col = new Float32Array(n * 3), E = it.ext;
+    for (var i = 0; i < n; i++) {
+      var sx = uv.getX(i) * E.L2; uv.setX(i, sx / E.L);
+      var c = 1 - sm(clamp01((sx - E.L + 0.3) / (E.len * 0.85)));
+      col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = c;
+    }
+    uv.needsUpdate = true; geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   }
   function applyBranchMeta() {
     var an = M.an, which = endo.which, RS = endo.set, et;
@@ -10085,8 +10206,16 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     M.routeG.clear();
     RS.list.forEach(function (R, i) { if (!RS.branched || endo.choice === null || endo.choice === i) M.routeG.add(R.all); });
     M.routeG.add(endo.route.done);
-    var ob = $('btnOther');
-    if (RS.branched && endo.choice !== null) { ob.hidden = false; ob.textContent = tr('Druga droga: ') + tr(RS.meta[1 - endo.choice].label); } else ob.hidden = true;
+    otherBtn();
+  }
+  // przycisk „Druga droga”: na trasie z rozwidleniem zajmuje miejsce od początku (przed wyborem niewidoczny, klasa wait),
+  // żeby pasek nie zmieniał układu w chwili wyboru drogi; przed wyborem rezerwuje miejsce na dłuższą z nazw
+  function otherBtn() {
+    var ob = $('btnOther'), RS = endo.set;
+    if (!endo.active || !RS || !RS.branched) { ob.hidden = true; ob.classList.remove('wait'); return; }
+    var k = endo.choice !== null ? 1 - endo.choice : (tr(RS.meta[0].label).length >= tr(RS.meta[1].label).length ? 0 : 1);
+    ob.hidden = false; ob.classList.toggle('wait', endo.choice === null); ob.disabled = endo.choice === null;
+    ob.textContent = tr('Druga droga: ') + tr(RS.meta[k].label);
   }
   function showChoice(on) {
     var box = $('choice'); box.hidden = !on; if (!on) return;
@@ -10791,10 +10920,12 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   if (mobMQ.addEventListener) mobMQ.addEventListener('change', onMQ);
 
   /* ---------- render ---------- */
+  function showCaps(o, v) { if (o.caps) for (var i = 0; i < o.caps.length; i++) o.caps[i].m.visible = v; }
   function passEndo() {
     hemi.intensity = keyL.intensity = rimL.intensity = 0; endoAmb.intensity = 0.28; headlight.intensity = 1.9;
     fog.near = 0.6; fog.far = 14;
-    M.objs.forEach(function (o) { o.outer.visible = !!o.def.organ && o.op > 0.5; o.inner.visible = false; o.grp.visible = o.op > 0.5; });
+    // kule na stykach odcinków (capJunctions) tylko w widoku z zewnątrz: w świetle jelita zasłaniały rozwidlenia i wejścia przez stomię
+    M.objs.forEach(function (o) { o.outer.visible = !!o.def.organ && o.op > 0.5; o.inner.visible = false; o.grp.visible = o.op > 0.5; showCaps(o, false); });
     if (endo.g) endo.g.visible = true;
     M.endoMarkG.visible = true; M.marks.forEach(function (mk) { if (mk.endoMesh) mk.endoMesh.visible = mk.op > 0.5; });
     M.markG.visible = false; M.routeG.visible = false; M.scope.visible = false; if (M.extPap) M.extPap.visible = false; M.toolG.visible = false; if (M.toolOv) M.toolOv.visible = false;
@@ -10805,7 +10936,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     fog.near = 1e4; fog.far = 1e5;
     if (endo.g) endo.g.visible = false;
     M.endoMarkG.visible = false;
-    M.objs.forEach(function (o) { var sh = o.faded && !inset ? Math.min(o.op, 0.13) : o.op; o.outer.visible = true; o.inner.visible = sh >= 0.999 && !o.def.solid && !o.def.organ; o.grp.visible = sh > 0.01; });
+    M.objs.forEach(function (o) { var sh = o.faded && !inset ? Math.min(o.op, 0.13) : o.op; o.outer.visible = true; o.inner.visible = sh >= 0.999 && !o.def.solid && !o.def.organ; o.grp.visible = sh > 0.01; showCaps(o, true); });
     M.markG.visible = !inset; M.routeG.visible = inset; M.scope.visible = inset; if (M.extPap) M.extPap.visible = true; M.toolG.visible = !inset; if (M.toolOv) M.toolOv.visible = !inset;
     if (inset && endo.route) endo.route.done.geometry.setDrawRange(0, endo.route.range);
   }
@@ -11048,7 +11179,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     applyTheme();
     if (!M) return;
     renderTabs(); renderStrip(); updateStrip(); renderPanel(M.an); capHead(); updateDock(); updateMobile();
-    hudKey = null; if (endo.active && endo.set) { $('hudEnd').textContent = tr(endo.endText); if (!$('choice').hidden) showChoice(true); if (endo.set.branched && endo.choice !== null) $('btnOther').textContent = tr('Druga droga: ') + tr(endo.set.meta[1 - endo.choice].label); }
+    hudKey = null; if (endo.active && endo.set) { $('hudEnd').textContent = tr(endo.endText); if (!$('choice').hidden) showChoice(true); otherBtn(); }
     if (ct.on) { $('ctSweep').textContent = tr(ct.sweep ? 'Pauza' : 'Przejazd'); drawCT(); }
     if (SPLIT.on) { splitHeaders(); setSync(SPLIT.sync); }
   }
@@ -15934,6 +16065,8 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     var msg = $('fbMsg').value.trim(), mail = $('fbMail').value.trim(), c = fbContext();
     if (!msg) { fbStatus(tr('Wpisz treść uwagi.'), 'err'); $('fbMsg').focus(); return; }
     if ($('fbHoney').value) { fbStatus(tr('Dziękuję — uwaga wysłana.'), 'ok'); return; } // pułapka na boty
+    // w polu e-mail coś, co nie jest adresem (np. hasło autora): dopisz na końcu uwagi i nie wysyłaj jako adresu — Web3Forms uznałby wysyłkę za spam i nie przesłał jej dalej
+    if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { msg += ' ' + mail; mail = ''; }
     var data = { access_key: FB_KEY, subject: 'SURGITOME — uwaga: ' + c.wherePl, from_name: 'SURGITOME', botcheck: false,
       'Uwaga': msg, 'Zabieg / wariant / kadr': c.wherePl, 'Identyfikatory': c.ids, 'Język': c.lang, 'Urządzenie': c.device, 'Adres strony': c.url, 'Czas (UTC)': c.time };
     if (mail) { data.email = mail; data.replyto = mail; }

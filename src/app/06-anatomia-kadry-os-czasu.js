@@ -52,14 +52,29 @@
     if (!keep) renderPanel(an);
   }
 
+  // trasa kończy się bez wskazanego punktu na wolnym końcu rury (bez styku z inną rurą, nie otwarty): jelito biegnie dalej poza model
+  // („dalej w dół”, np. kanał wspólny, pętla odprowadzająca) — kamera staje przed końcem, a w widoku endoskopu światło przechodzi w ciemność
+  var CONT_STOP = 1.6;
+  function contEnd(o) { return !(o.caps || []).some(function (c) { return c.e === 1; }) && !(o.def.open || [])[1]; }
+  // ślepe końce to zwykle stożki (promień maleje prawie do zera): kamera nie wjeżdża tam, gdzie światło ma mniej niż 70% zwykłej szerokości
+  function medR(s) { var rs = []; for (var k = 0; k <= 40; k++) rs.push(s.r(k / 40)); rs.sort(function (a, b) { return a - b; }); return rs[20]; }
+  function backFromTaper(s, t0, t1) {
+    var med = medR(s), lim = 0.7 * med, dt = 0.05 / s.len, maxBack = 3 / s.len, t = t1, dir = t1 > t0 ? -1 : 1, e = t1 > 0.5 ? 1 : 0;
+    if (s.r(t1) >= lim || Math.abs(e - t1) * s.len > 1.5 || s.r(e) > 0.3 * med) return t1;   // tylko tuż przed końcem zwężonym w stożek
+    while (Math.abs(t - t1) < maxBack && (t - t0) * (t1 - t0) > 0 && s.r(t) < lim) t += dir * dt;
+    return t;
+  }
   function routeFromSteps(steps, f, nPrefix) {
-    var pts = [], stepOf = [], nPre = 0;
+    var pts = [], stepOf = [], nPre = 0, cont = null;
     steps.forEach(function (st, si) {
       if (si === nPrefix) nPre = pts.length;
       if (st.pt) { pts.push(new V3().fromArray(st.pt)); stepOf.push(si); return; }
       var o = M.byId[st.obj], s = stateAt(o, o.def.morph ? f : 0);
       function res(v, d) { if (v === undefined) return d; if (typeof v === 'number') return v; if (v === 'papilla') return M.pp ? A.nearestT(s.curve, M.pp.axis, 1000) : 1; return A.nearestT(s.curve, v); }
-      var t0 = res(st.from, 0), t1 = res(st.to, 1), n = Math.max(2, Math.ceil(s.len * Math.abs(t1 - t0) / 0.35));
+      var t0 = res(st.from, 0), t1 = res(st.to, 1);
+      if (si === steps.length - 1 && st.to === undefined && contEnd(o) && (1 - t0) * s.len > CONT_STOP + 1) { cont = st.obj; t1 = 1 - CONT_STOP / s.len; }
+      else if (si === steps.length - 1) t1 = backFromTaper(s, t0, t1);
+      var n = Math.max(2, Math.ceil(s.len * Math.abs(t1 - t0) / 0.35));
       for (var i = 0; i <= n; i++) { var p = s.curve.getPointAt(clamp01(t0 + (t1 - t0) * i / n)); if (!pts.length || pts[pts.length - 1].distanceTo(p) > 0.12) { pts.push(p); stepOf.push(si); } }
     });
     if (nPrefix >= steps.length) nPre = pts.length;
@@ -75,7 +90,7 @@
     var all = new THREE.Mesh(geo, track(new THREE.MeshBasicMaterial({ color: '#ff5a4f', transparent: true, opacity: 0.4, depthTest: false, depthWrite: false })));
     var done = new THREE.Mesh(geo, track(new THREE.MeshBasicMaterial({ color: '#ff2d2d', depthTest: false, depthWrite: false, transparent: true })));
     all.renderOrder = 10; done.renderOrder = 11;
-    return { steps: steps, curve: curve, total: total, stepOf: stepOf, n: pts.length, ups: ups, NF: NF, geo: geo, all: all, done: done, TS: TS, per: RS * 6, range: 0, prefixS: prefixS };
+    return { steps: steps, curve: curve, total: total, stepOf: stepOf, n: pts.length, ups: ups, NF: NF, geo: geo, all: all, done: done, TS: TS, per: RS * 6, range: 0, prefixS: prefixS, cont: cont };
   }
   function buildRoutes(which) {
     if (M.routes[which]) return M.routes[which];
