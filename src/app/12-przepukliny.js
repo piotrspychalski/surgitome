@@ -3,8 +3,8 @@
      Warstwy to pasma między dwiema głębokościami pod skórą (punkt i normalna skóry z ANAT.BODY, głębokość wzdłuż normalnej), osobno po obu stronach
      linii pośrodkowej. x0 — położenie przed przemieszczeniem: ubytek powstaje przez odsunięcie warstw mięśniowo-powięziowych na boki (o połowę
      szerokości ubytku przyśrodkowo, malejąco ku linii pachowej). Stan zabiegu (szczeliny między warstwami, przesunięcie przyśrodkowe, cięcia, siatka,
-     szwy) liczony z osi czasu m dla zabiegu d.op: 'tar', 'acs', 'umb' (siatka przedotrzewnowa), 'umbs' (szew). TK: własny rysunek przekroju
-     (M.ctCustom) z pomiarem RDR i objętościami do oceny utraty domeny. ---------- */
+     szwy) liczony z osi czasu m dla zabiegu d.op: 'tar', 'acs', 'umb' (siatka przedotrzewnowa), 'umbs' (szew). TK (M.ctCustom): przekrój wspólnego
+     narzędzia TK z przednią ścianą z tego modelu (hwCTWall), pomiar RDR i objętości do oceny utraty domeny. ---------- */
   // kolory warstw, naczyń, nerwów i siatki — ze wspólnego modelu ściany (ANAT.BODY.COL); tu tylko kolory własne przekroju
   var HW_COL = Object.assign({}, A.BODY.COL, { space: '#29b6f6', bowel: '#e59aa0', drain: '#cfd6dc' });
   function makeWall(d) {
@@ -421,67 +421,54 @@
   }
   TOOL_EXT.wall = makeWall;
   function hwFmt(x, n) { var s = x.toFixed(n == null ? 1 : n); return LANG === 'en' ? s : s.replace('.', ','); }
-  var HW_VOL = null;
+  var HW_VOL = null, HW_CTW = null;
+  /* TK przepuklin na wspólnym narzędziu TK (ANAT.CT, 03-tk.js: ctDrawWall): tło jak w innych TK (kręgosłup, mięśnie, narządy tła, naczynia),
+     przednia ściana brzucha z modelu powłok jako warstwy-wielokąty w układzie powłok: skóra z uwypukleniem przepukliny, tkanka podskórna,
+     mięśnie proste odsunięte o ubytek, pochewka i kresa biała, mięśnie skośne i poprzeczny, worek przepuklinowy z pętlami jelita (kontrast). */
+  function hwCTWall(C) {
+    var Bo = A.BODY, WL = A.WALL, DF = C.DF, st = C.st;
+    function pt(X, y, dd) { var p = Bo.at(X, y, 0, 0), n = Bo.nrm(X, y, 0); dd = C.D2(dd); return [p.x - n.x * dd, p.z - n.z * dd]; }
+    function ell(c, a, b) { var out = []; for (var i = 0; i < 24; i++) { var t = Math.PI * 2 * i / 24; out.push([c[0] + a * Math.cos(t), c[1] + b * Math.sin(t)]); } return out; }
+    return {
+      skin: function (y) { var Wy = Bo.W(y), out = []; for (var i = 0; i <= 80; i++) { var x = -Wy + 2 * Wy * i / 80; out.push(pt(x, y, -C.bulge(x, y, st))); } return out; },
+      layers: function (y) {
+        var Wy = Bo.W(y), Xl = Wy * 0.97, hw = C.hwAt(y), s0 = C.semi(y), L = [], q, x;
+        function cavD(xx) { return DF + C.tfD(Math.max(0, Math.abs(xx) - hw), y) + 0.25; }
+        // tkanka podskórna i przedotrzewnowa od skóry do otrzewnej (mięśnie wspólnego obrysu w tym pasie znikają); pod otrzewną — tłuszcz jamy
+        var top = [], cav = [], deep = [];
+        for (q = 0; q <= 80; q++) { x = -Xl + 2 * Xl * q / 80; top.push(pt(x, y, -C.bulge(x, y, st))); cav.push(pt(x, y, cavD(x))); deep.push(pt(x, y, cavD(x) + 1.6)); }
+        L.push({ code: 'fat', pts: cav.concat(deep.slice().reverse()), over: ['muscle', 'subfat'] });
+        L.push({ code: 'subfat', pts: top.concat(cav.slice().reverse()), over: ['muscle', 'subfat', 'fat'] });
+        // mięśnie i powięzi (po obu stronach) — jak na rycinie przekroju
+        [-1, 1].forEach(function (sd) {
+          function band(xa, xb, fd, code, n) { var a = [], b = []; for (var k = 0; k <= n; k++) { var x0 = xa + (xb - xa) * k / n, dd = fd(x0), X = sd * (x0 + hw * C.gLat(x0, y)); a.push(pt(X, y, dd[0])); b.push(pt(X, y, dd[1])); } L.push({ code: code, pts: a.concat(b.reverse()), over: ['subfat', 'fat', 'muscle', 'fasc'] }); }
+          band(0, Bo.RECT_MED, function () { return [DF + 0.04, DF + 0.7]; }, 'fasc', 3);
+          band(Bo.RECT_MED, s0, function (x0) { var u = Math.max(0.22, sm((x0 - Bo.RECT_MED) / 0.7) * sm((s0 - x0) / 0.7)); return [DF + 0.37 - 0.31 * u, DF + 0.37 + 0.31 * u]; }, 'muscle', 20);
+          band(0, Xl, function (x0) { return [DF, DF + C.eoTh(x0, y)]; }, 'muscle', 40);
+          band(s0 + 0.04, Xl, function (x0) { var u = sm((x0 - s0) / 0.8); return [DF + 0.06 + 0.16 * u, DF + 0.66 - 0.18 * u]; }, 'muscle', 30);
+          band(Math.min(s0 - 0.15, s0 - WL.taMed(y)), Xl, function (x0) { var t0 = C.taTop(x0, y); return [DF + t0, DF + t0 + 0.2]; }, 'muscle', 30);
+          if (y > WL.ARC) band(0, s0 + 0.1, function () { return [DF + 0.7, DF + 0.75]; }, 'fasc', 10);
+        });
+        // worek przepuklinowy z pętlami jelita (kontrast doustny)
+        if (hw > 0.05) {
+          var sac = [];
+          for (q = 0; q <= 30; q++) { var u = -1 + 2 * q / 30, x3 = u * hw, dE = DF + C.tfD(0, y) + 0.1, tp = C.fatBot(x3, y, st) + 0.05, sh = Math.pow(Math.max(0, 1 - u * u), 0.6); sac.push(pt(x3, y, dE + (Math.min(dE, tp) - dE) * sh)); }
+          L.push({ code: 'hsac', pts: sac });
+          var nL = Math.max(1, Math.round(hw / 1.4));
+          for (var b2 = 0; b2 < nL; b2++) {
+            var xb = -hw * 0.55 + (nL > 1 ? 1.1 * hw * b2 / (nL - 1) : hw * 0.55), zz = pt(xb, y, DF - 0.25 - 0.4 * Math.sin(b2 + 1));
+            L.push({ code: 'hbw', pts: ell(zz, 0.5, 0.42) }); L.push({ code: 'hlum', pts: ell(zz, 0.34, 0.27) });
+          }
+        }
+        return L;
+      }
+    };
+  }
   function hwDrawCT(g, cw, ch, dpr, y, C) {
-    var Bo = A.BODY, WL = A.WALL, H = C.H, DF = C.DF, st = C.st, zc = 0.3, BB = 6.0;
-    var s = Math.min(cw / 27, ch / 15.5), cx = cw / 2, cy = ch / 2 - 0.6 * s;
-    function P(x, z) { return [cx + x * s, cy - (z - zc) * s]; }
-    function hu(v) { var q = Math.max(0, Math.min(1, (v + 160) / 400)), c = Math.round(q * 255); return 'rgb(' + c + ',' + c + ',' + c + ')'; }
+    var Bo = A.BODY, WL = A.WALL, H = C.H, DF = C.DF, st = C.st, BB = 6.0;
+    if (!HW_CTW || HW_CTW.H !== H) HW_CTW = { H: H, wall: hwCTWall(C) };
+    var R0 = WL.rdr(H, H.yc);   // RDR na poziomie największej szerokości ubytku (tabelka)
     function pt(X, dd) { var p = Bo.at(X, y, 0, 0), n = Bo.nrm(X, y, 0); dd = C.D2(dd); return [p.x - n.x * dd, p.z - n.z * dd]; }
-    function poly(arr, fill) { g.beginPath(); arr.forEach(function (q, i) { var p = P(q[0], q[1]); if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath(); g.fillStyle = fill; g.fill(); }
-    function E(x, z, a, b, fill) { var p = P(x, z); g.beginPath(); g.ellipse(p[0], p[1], Math.max(0.1, a * s), Math.max(0.1, b * s), 0, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); }
-    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, cw, ch);
-    var Wy = Bo.W(y), hw = C.hwAt(y), s0 = C.semi(y);
-    // obrys ciała: przód — skóra z uwypukleniem przepukliny, tył — półelipsa
-    var outline = [];
-    for (var i = 0; i <= 80; i++) { var x = -Wy + 2 * Wy * i / 80, b = C.bulge(x, y, st); outline.push(pt(x, -b)); }
-    for (var j = 1; j < 40; j++) { var th = Math.PI * j / 40; outline.push([Wy * Math.cos(th), zc - BB * Math.sin(th)]); }
-    poly(outline, hu(-100));
-    // wnętrze jamy brzusznej (za otrzewną): tłuszcz krezki
-    var cav = [];
-    for (var k = 0; k <= 60; k++) { var x2 = -(Wy - 1.0) + 2 * (Wy - 1.0) * k / 60, xa = Math.abs(x2), dd = DF + C.tfD(Math.max(0, xa - hw), y) + 0.25; cav.push(pt(x2, dd)); }
-    for (var j2 = 1; j2 < 40; j2++) { var th2 = Math.PI * j2 / 40; cav.push([(Wy - 1.0) * Math.cos(th2), zc - (BB - 1.4) * Math.sin(th2)]); }
-    poly(cav, hu(-85));
-    // mięśnie i powięzi (po obu stronach)
-    [-1, 1].forEach(function (sd) {
-      function band(xa, xb, fd, v, n) { var top = [], bot = []; for (var q = 0; q <= n; q++) { var x0 = xa + (xb - xa) * q / n, dd = fd(x0), X = sd * (x0 + hw * C.gLat(x0, y)); top.push(pt(X, dd[0])); bot.push(pt(X, dd[1])); } poly(top.concat(bot.reverse()), hu(v)); }
-      band(0, Bo.RECT_MED, function () { return [DF + 0.04, DF + 0.7]; }, 70, 3);
-      band(Bo.RECT_MED, s0, function (x0) { var q = Math.max(0.22, sm((x0 - Bo.RECT_MED) / 0.7) * sm((s0 - x0) / 0.7)); return [DF + 0.37 - 0.31 * q, DF + 0.37 + 0.31 * q]; }, 55, 20);
-      band(0, Wy * 0.97, function (x0) { return [DF, DF + C.eoTh(x0, y)]; }, 60, 40);
-      band(s0 + 0.04, Wy * 0.97, function (x0) { var u = sm((x0 - s0) / 0.8); return [DF + 0.06 + 0.16 * u, DF + 0.66 - 0.18 * u]; }, 55, 30);
-      band(Math.min(s0 - 0.15, s0 - WL.taMed(y)), Wy * 0.97, function (x0) { var t0 = C.taTop(x0, y); return [DF + t0, DF + t0 + 0.2]; }, 52, 30);
-      if (y > WL.ARC) band(0, s0 + 0.1, function () { return [DF + 0.7, DF + 0.75]; }, 70, 10);
-    });
-    // worek przepuklinowy z pętlami jelita (kontrast)
-    if (hw > 0.05) {
-      var sacP = [];
-      for (var q2 = 0; q2 <= 30; q2++) { var u = -1 + 2 * q2 / 30, x3 = u * hw, dE = DF + C.tfD(0, y) + 0.1, top = C.fatBot(x3, y, st) + 0.05, sh = Math.pow(Math.max(0, 1 - u * u), 0.6); sacP.push(pt(x3, dE + (Math.min(dE, top) - dE) * sh)); }
-      poly(sacP, hu(-85));
-      var nL = Math.max(1, Math.round(hw / 1.4));
-      for (var b2 = 0; b2 < nL; b2++) { var xb = -hw * 0.55 + (nL > 1 ? 1.1 * hw * b2 / (nL - 1) : hw * 0.55), zz = pt(xb, DF - 0.25 - 0.4 * Math.sin(b2 + 1)); E(zz[0], zz[1], 0.5, 0.42, hu(95)); E(zz[0], zz[1], 0.34, 0.27, hu(380)); }
-    }
-    // jama brzuszna: pętle jelita, kręgosłup, mięśnie lędźwiowe i przykręgosłupowe, aorta, IVC
-    var zs = zc - BB + 2.4;
-    [[-4.5, 1.2], [-1.5, 2.6], [2.0, 2.1], [5.0, 0.8], [-6.5, -1.0], [6.8, -1.2], [0.4, 0.2], [-3.0, -1.0], [3.2, -0.9]].forEach(function (c, ix) { var r = 0.62 + 0.08 * (ix % 3); E(c[0], c[1], r, r * 0.85, hu(95)); E(c[0], c[1], r * 0.68, r * 0.55, hu(ix % 2 ? 380 : 10)); });
-    E(-2.6, zs - 1.0, 1.9, 1.3, hu(55)); E(2.6, zs - 1.0, 1.9, 1.3, hu(55)); E(0, zs, 1.7, 1.55, hu(650)); E(0, zs, 1.05, 0.95, hu(260)); E(0, zs - 1.9, 0.55, 0.9, hu(650));
-    if (y < -2) { E(-2.9, zs + 0.7, 1.4, 1.1, hu(55)); E(2.9, zs + 0.7, 1.4, 1.1, hu(55)); }
-    if (y > -6.5) { E(0.9, zs + 2.1, 0.7, 0.7, hu(190)); E(-1.8, zs + 2.4, 0.7, 0.6, hu(150)); }
-    else { E(1.6, zs + 2.2, 0.45, 0.45, hu(190)); E(-1.6, zs + 2.2, 0.45, 0.45, hu(190)); }
-    // pomiary: szerokość ubytku i obu mięśni prostych (RDR, Love i wsp. 2021) — na poziomie największej szerokości ubytku pokazane zawsze w tabelce
-    var R0 = WL.rdr(H, H.yc), Rh = WL.rdr(H, y);
-    g.lineWidth = Math.max(1, 1.6 * dpr); g.font = Math.round(12 * dpr) + 'px "Atkinson Hyperlegible", system-ui, sans-serif'; g.textBaseline = 'middle';
-    function caliper(x1, x2, z, text, col) {
-      var a = P(x1, z), b = P(x2, z); g.strokeStyle = col; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]);
-      [a, b].forEach(function (p) { g.moveTo(p[0], p[1] - 5 * dpr); g.lineTo(p[0], p[1] + 5 * dpr); }); g.stroke();
-      var w = g.measureText(text).width, mx = (a[0] + b[0]) / 2 - w / 2; g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(mx - 3 * dpr, a[1] - 20 * dpr, w + 6 * dpr, 15 * dpr); g.fillStyle = col; g.fillText(text, mx, a[1] - 12.5 * dpr);
-    }
-    if (hw > 0.05) {
-      // pomiar na wysokości środka mięśni prostych (przekrój poziomy w schemacie): ubytek między przyśrodkowymi brzegami, mięśnie od brzegu przyśrodkowego do bocznego
-      var zr = pt(hw + (Bo.RECT_MED + s0) / 2, DF + 0.37)[1], ze = pt(hw, DF + 0.3)[1];
-      caliper(-hw, hw, ze, hwFmt(Rh.defect) + ' cm', '#ff8a65');
-      caliper(-(hw + Bo.RECT_MED), -(hw + s0), zr, hwFmt(Rh.rectus) + ' cm', '#ffe066');
-      caliper(hw + Bo.RECT_MED, hw + s0, zr, hwFmt(Rh.rectus) + ' cm', '#ffe066');
-    }
     // objętości (raz): worek przepuklinowy i jama brzuszna z sumy pól przekrojów
     if (!HW_VOL) {
       var vS = 0, vC = 0, dy = 0.1, cm3 = Math.pow(WL.CM, 3);
@@ -504,7 +491,24 @@
     var maxW = cw - 70 * dpr;   // prawy margines: przycisk uwag nad widokiem
     function wrap(t) { var words = t.split(' '), out = [], cur = ''; words.forEach(function (w) { var c2 = cur ? cur + ' ' + w : w; if (g.measureText(c2).width > maxW && cur) { out.push(cur); cur = w; } else cur = c2; }); if (cur) out.push(cur); return out; }
     var rows = []; lines.forEach(function (L) { wrap(L[0]).forEach(function (t) { rows.push([t, L[1]]); }); });
+    // przekrój (wspólne narzędzie TK) nad opisem
+    var P = ctDrawWall(g, cw, ch, dpr, y, HW_CTW.wall, rows.length * lh + 22 * dpr), hw = C.hwAt(y), s0 = C.semi(y);
+    // pomiary: szerokość ubytku i obu mięśni prostych (RDR, Love i wsp. 2021) — na poziomie największej szerokości ubytku pokazane zawsze w tabelce
+    var Rh = WL.rdr(H, y);
+    g.lineWidth = Math.max(1, 1.6 * dpr); g.font = Math.round(12 * dpr) + 'px "Atkinson Hyperlegible", system-ui, sans-serif'; g.textBaseline = 'middle';
+    function caliper(x1, x2, z, text, col) {
+      var a = P(x1, z), b = P(x2, z); g.strokeStyle = col; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]);
+      [a, b].forEach(function (p) { g.moveTo(p[0], p[1] - 5 * dpr); g.lineTo(p[0], p[1] + 5 * dpr); }); g.stroke();
+      var w = g.measureText(text).width, mx = (a[0] + b[0]) / 2 - w / 2; g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(mx - 3 * dpr, a[1] - 20 * dpr, w + 6 * dpr, 15 * dpr); g.fillStyle = col; g.fillText(text, mx, a[1] - 12.5 * dpr);
+    }
+    if (hw > 0.05) {
+      // pomiar na wysokości środka mięśni prostych: ubytek między przyśrodkowymi brzegami, mięśnie od brzegu przyśrodkowego do bocznego
+      var zr = pt(hw + (Bo.RECT_MED + s0) / 2, DF + 0.37)[1], ze = pt(hw, DF + 0.3)[1];
+      caliper(-hw, hw, ze, hwFmt(Rh.defect) + ' cm', '#ff8a65');
+      caliper(-(hw + Bo.RECT_MED), -(hw + s0), zr, hwFmt(Rh.rectus) + ' cm', '#ffe066');
+      caliper(hw + Bo.RECT_MED, hw + s0, zr, hwFmt(Rh.rectus) + ' cm', '#ffe066');
+    }
+    g.font = fs + 'px "Atkinson Hyperlegible", system-ui, sans-serif';
     var y0 = ch - rows.length * lh - 8 * dpr; g.fillStyle = 'rgba(0,0,0,0.7)'; g.fillRect(0, y0 - 6 * dpr, cw, ch - y0 + 6 * dpr);
     rows.forEach(function (r, i) { g.fillStyle = r[1]; g.fillText(r[0], 8 * dpr, y0 + i * lh + lh / 2); });
-    g.fillStyle = '#9aa'; g.font = Math.round(13 * dpr) + 'px "Atkinson Hyperlegible", system-ui, sans-serif'; g.fillText(tr('P'), 8 * dpr, 16 * dpr); g.fillText('L', cw - 16 * dpr, 16 * dpr);
   }
