@@ -47,6 +47,7 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   // warianty: dostęp we wszystkich wariantach resekcji dystalnej; PEG bez dostępu, Stamm z własnym
   // karta „Gastrektomia” (dawne dg i tg): dostęp dawnej karty wariantu — dystalna dg, całkowita tg
   P('dg').variants.forEach(v=>ok(v.access===(v.id==='tg'?'tg':'dg'),v.id+': brak slajdu „Dostęp” albo dostęp innego zakresu ('+v.access+')')); ok(!P('tg')&&P('gebp').variants.every(v=>v.access==='gebp'),'gastrektomia całkowita jako osobna karta albo gastroenterostomia bez dostępu');
+  ok(JSON.stringify(A.ALIAS.tg)==='["dg","tg"]','ANAT.ALIAS: dawna karta tg nie prowadzi do karty „Gastrektomia” ('+JSON.stringify(A.ALIAS.tg)+')');
   const gs=P('gstom').variants; ok(!gs.find(v=>v.id==='gstom-peg').access&&gs.find(v=>v.id==='gstom-stamm').access==='gstom-stamm','gastrostomia: PEG z dostępem albo Stamm bez');
   // okno wyboru: gastrektomia — 4 przyciski w kolejności, klawisz 2 = drugi dostęp otwarty
   const TGI=P('dg').variants.findIndex(v=>v.id==='tg');
