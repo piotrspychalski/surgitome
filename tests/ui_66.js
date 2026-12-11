@@ -37,7 +37,8 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   // --- wariant przebudowany dla położenia guza zachowuje dawną kartę (base) i położenie w osiach (ax)
   { const v=P('rh').variants.find(v=>v.id==='rh-ext'); v.base='rh'; const a=v.adapt(0.36); delete v.base;
     ok(!!a&&a.base==='rh'&&JSON.stringify(a.ax)===JSON.stringify(v.ax),'adapt: base/ax '+(a&&a.base)+' '+JSON.stringify(a&&a.ax)); }
-  ok(!A.PROCS.some(p=>p.vdef&&p.id!=='ira')&&!A.PROCS.some(p=>p.variants.some(v=>v.base&&v.id!=='stc')),'karta z vdef albo wariant z base poza danymi testu — dopisz do tego testu albo do testu kategorii');
+  const VDEF_KAT=['lv-rh'];   // karty z vdef sprawdzane w teście kategorii: wątroba — „Resekcja wątroby” otwiera prawą hemihepatektomię (ui_38)
+  ok(!A.PROCS.some(p=>p.vdef&&p.id!=='ira'&&!VDEF_KAT.includes(p.id))&&!A.PROCS.some(p=>p.variants.some(v=>v.base&&v.id!=='stc')),'karta z vdef albo wariant z base poza danymi testu — dopisz do tego testu albo do testu kategorii');
 
   // --- p.vdef: kliknięcie karty i wyszukanie karty otwierają wariant domyślny; karta bez vdef — pierwszy wariant
   await tab('Kolektomia'); ok(card()==='ira'&&vid()==='ipaa','karta Kolektomia otwiera '+card()+'/'+vid()+' zamiast vdef (ipaa)');

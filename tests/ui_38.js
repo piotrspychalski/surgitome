@@ -22,14 +22,25 @@ function boot(){ const dom=new JSDOM(html,{runScripts:'outside-only',pretendToBe
   [...D.querySelectorAll('#cats .cat')].find(b=>/Wątroba/.test(b.textContent)).click(); await sleep(500);
   if(!w.__sgTest.state().labels) $('btnLabels').click(); // na telefonie etykiety są domyślnie wyłączone
   const tabs=[...D.querySelectorAll('#tabs .tab')].map(b=>b.textContent.replace(/[☆★]/g,'').trim());
-  ok(tabs.join('|')==='Anatomia wątroby|Guz: zakres resekcji|Bisegmentektomia II/III|Prawa hemihepatektomia|Lewa hemihepatektomia|ALPPS','zakładki: '+tabs.join('|'));   // OLTx od 2026-11-25 w „Transplantologii”
+  ok(tabs.join('|')==='Anatomia wątroby|Guz: zakres resekcji|Resekcja wątroby','zakładki: '+tabs.join('|'));   // OLTx od 2026-11-25 w „Transplantologii”; resekcje w jednej karcie od 2026-12-08
+  // karta „Resekcja wątroby” (id lv-rh): oś Zakres, otwiera się na prawej hemihepatektomii (vdef), dawne id kart w ANAT.ALIAS, piśmiennictwo tylko wariantu
+  [...D.querySelectorAll('#tabs .tab')].find(b=>b.textContent.includes('Resekcja wątroby')).click(); await sleep(800);
+  { const P=w.ANAT.PROCS.find(p=>p.id==='lv-rh'), axb=[...D.querySelectorAll('#variants .vbtn[data-ax="zakres"]')];
+    ok(P&&P.variants.map(v=>v.id).join()==='lv-b23,lv-lh,lv-rh,lv-alpps','warianty karty: '+(P&&P.variants.map(v=>v.id).join()));
+    ok(['lv-b23','lv-lh','lv-alpps'].every(id=>!w.ANAT.PROCS.some(p=>p.id===id)),'dawne karty nadal w PROCS');
+    ok(axb.map(b=>b.textContent).join('|')==='Bisegmentektomia II/III|Lewa hemihepatektomia|Prawa hemihepatektomia|ALPPS','przyciski osi Zakres: '+axb.map(b=>b.textContent).join('|'));
+    ok(D.querySelector('#variants .vaxis .vlabel')&&/Zakres/.test(D.querySelector('#variants .vaxis .vlabel').textContent),'brak podpisu osi „Zakres”');
+    ok(axb.filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.val).join()==='rh','po wejściu w kartę nie prawa hemihepatektomia');
+    ok(['lv-b23','lv-lh','lv-alpps'].every(id=>String(w.ANAT.ALIAS[id])==='lv-rh,'+id),'ANAT.ALIAS: '+JSON.stringify(w.ANAT.ALIAS));
+    ok(P.refsByVariant===true,'karta bez refsByVariant'); }
   const lbl=()=>[...D.querySelectorAll('#labels .lbl')].filter(e=>e.style.display!=='none'&&+(e.style.opacity||1)>0.3).map(e=>e.querySelector('b').textContent);
   const WANT={'Bisegmentektomia II/III':['Szypuła segmentu II (podwiązana)','Szypuła segmentu III (podwiązana)','Żyła wątrobowa lewa (stapler)','Pozostała wątroba: I, IV–VIII'],
     'Prawa hemihepatektomia':['Tętnica wątrobowa prawa (podwiązana)','Prawa gałąź żyły wrotnej (podwiązana)','Przewód wątrobowy prawy (przecięty)','Żyła wątrobowa prawa (stapler)','Pozostała wątroba: I–IV'],
     'Lewa hemihepatektomia':['Tętnica wątrobowa lewa (podwiązana)','Lewa gałąź żyły wrotnej (podwiązana)','Przewód wątrobowy lewy (przecięty)','Żyła wątrobowa lewa (stapler)','Pozostała wątroba: I, V–VIII'],
     'ALPPS':['Prawa gałąź żyły wrotnej (podwiązana — etap I)','Żyła wątrobowa pośrodkowa (stapler)','Żyła wątrobowa prawa (stapler)','Szypuły segmentu IV (przecięte — etap I)','Przyszła pozostała wątroba (FLR): II, III (+ I)']};
   for(const name of Object.keys(WANT)){
-    [...D.querySelectorAll('#tabs .tab')].find(b=>b.textContent.includes(name)).click(); await sleep(800);
+    [...D.querySelectorAll('#variants .vbtn[data-ax="zakres"]')].find(b=>b.textContent===name).click(); await sleep(800);
+    ok(D.querySelector('#variants .vbtn[aria-pressed="true"]').textContent===name,name+': przycisk osi nie wciśnięty');
     const st=[...D.querySelectorAll('.srow1 .step')]; ok(st.length===6,name+': kadrów '+st.length);
     // kadr 1 „Dostęp”: okno wyboru (bez robota; ALPPS — tylko otwarty), cięcie J albo trokary z cięciem Pfannenstiela
     ok(w.__sgTest.frames()[0].k==='access',name+': pierwszy kadr to nie „Dostęp”');
