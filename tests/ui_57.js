@@ -6,6 +6,9 @@
 // Przenikanie (m 1–5 co 0,05, każdy wariant): rury naczyń biorcy i przeszczepu, moczowodów, cewnika JJ, mięśnia lędźwiowego, brzegów nacięcia pęcherza
 // nie przechodzą przez siebie (poza połączeniami: rozwidlenia, zespolenia, miedniczka–moczowód, JJ w moczowodzie), przez nerkę ani przez pęcherz;
 // półprzezroczyste struktury (pęcherz, mięśnie, kości, otrzewna, powłoki) rysowane po nieprzezroczystych (bez „prześwitywania” na wierzch).
+// Żyła nerkowa (decyzja autora 2026-12-07): nerka lewa — krzyżuje t. biodrową zewnętrzną od tyłu (głębiej), t. biodrowa zewnętrzna przezroczysta
+// w kadrze „Zespolenie żylne”; nerka prawa (przedłużenie) — od przodu.
+// Osie wariantów (2026-12-07): Tętnica × Moczowód × Nerka, wyszarzone połączenia bez wariantu, wybór przyciskami osi.
 const {JSDOM}=require('jsdom'); const fs=require('fs'), path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'../dist/surgitome.html'),'utf8').replace(/<script src[^>]*><\/script>/g,'');
 const T=Object.assign({},require('three'));
@@ -51,6 +54,16 @@ function penetrations(T,M,m){ const L=tubesOf(T,M), bad=[];
   [...D.querySelectorAll('#cats .cat')].find(b=>/Transplantologia/.test(b.textContent)).click(); await sleep(400);
   const tabs=[...D.querySelectorAll('#tabs .tab')].map(b=>b.textContent); ok(tabs.some(t=>/nerki/.test(t))&&tabs.some(t=>/wątroby/.test(t)),'karty: '+tabs.join('|'));
   const an=A.PROCS.findIndex(p=>p.id==='ktx'), P=A.PROCS[an]; ok(P.variants.length===5,'wariantów '+P.variants.length);
+  // osie wariantów (od 2026-12-07): Tętnica × Moczowód × Nerka, połączenia bez wariantu wyszarzone, identyfikatory wariantów bez zmian
+  ok(P.axes&&P.axes.map(x=>x.id).join()==='tetnica,moczowod,nerka','osie nerki: '+(P.axes||[]).map(x=>x.id));
+  ok(P.variants.map(v=>v.id).join()==='ktx-carrel,ktx-nopatch,ktx-iia,ktx-rv,ktx-pl','identyfikatory wariantów: '+P.variants.map(v=>v.id));
+  [...D.querySelectorAll('#tabs .tab')].find(b=>/nerki/.test(b.textContent)).click(); await sleep(800);
+  ok([...D.querySelectorAll('#variants .vlabel')].map(e=>e.textContent).join('|')==='Tętnica|Moczowód|Nerka','podpisy osi nerki: '+[...D.querySelectorAll('#variants .vlabel')].map(e=>e.textContent).join('|'));
+  const vbtn=(a,v)=>D.querySelector('#variants .vbtn[data-ax="'+a+'"][data-val="'+v+'"]');
+  vbtn('tetnica','nopatch').click(); await sleep(800); ok(S.vi===1,'oś Tętnica → bez łaty: vi '+S.vi);
+  ok(vbtn('moczowod','pl').disabled&&vbtn('nerka','R').disabled&&!vbtn('nerka','L').disabled,'bez łaty: Politano–Leadbetter i nerka prawa powinny być wyszarzone');
+  vbtn('tetnica','carrel').click(); await sleep(800); vbtn('nerka','R').click(); await sleep(800); ok(S.vi===3,'oś Nerka → prawa: vi '+S.vi);
+  vbtn('moczowod','pl').click(); await sleep(800); ok(S.vi===4&&vbtn('nerka','R').disabled,'oś Moczowód → Politano–Leadbetter (z nerki prawej → najbliższa: nerka lewa): vi '+S.vi);
   for(let vi=0;vi<P.variants.length;vi++){
     const key=KEYS[vi]; w.__sgTest.open(an,vi,0); const F=w.__sgTest.frames(), M=w.__sgTest.model(); ok(M.ktx,'brak modelu nerki: '+key);
     ok(F.length===8,key+': kadrów '+F.length);
@@ -76,6 +89,11 @@ function penetrations(T,M,m){ const L=tubesOf(T,M), bad=[];
     M2.update(5); const G=n=>M2.grp.getObjectByName(n);
     ok(!G('gArt').material.transparent && !G('EIA').material.transparent && !G('URN').material.transparent,key+': nieprzezroczyste rury w kolejce przezroczystych');
     ok(M2.test.blad.renderOrder>0 && G('psoas').renderOrder>0 && M2.test.blad.material.transparent,key+': pęcherz / mięsień lędźwiowy rysowane przed strukturami za nimi');
+    const tub=n=>{ const x=G(n); if(!x) return []; x.updateMatrixWorld(true); const c=x.geometry.userData.tube.c; return [...Array(121)].map((_,i)=>c.getPointAt(i/120).applyMatrix4(x.matrixWorld)); };
+    const vP=tub('gVein').concat(key==='rv'?tub('gExt'):[]), eP=tub('EIA'); let cr=null;
+    for(const p of vP) for(const q of eP){ const dxy=Math.hypot(p.x-q.x,p.y-q.y); if(dxy<0.35&&(!cr||dxy<cr[0])) cr=[dxy,p.z-q.z]; }
+    ok(cr&&(key==='rv'?cr[1]>0:cr[1]<0),key+': żyła nerkowa krzyżuje t. biodrową zewnętrzną '+(key==='rv'?'nie od przodu':'nie od tyłu')+' ('+(cr?cr[1].toFixed(2):'brak skrzyżowania')+')');
+    if(key!=='rv'){ M2.update(2.6); ok(G('EIA').material.opacity<0.5,key+': t. biodrowa zewnętrzna nieprzezroczysta w czasie zespolenia żylnego'); M2.update(4); ok(G('EIA').material.opacity>0.99,key+': t. biodrowa zewnętrzna przezroczysta po zespoleniu żylnym'); }
   }
   // EN
   w=boot('en'); await sleep(300); const A3=w.ANAT, S3=w.__sgTest.state(), PL=/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/, bad=[];
