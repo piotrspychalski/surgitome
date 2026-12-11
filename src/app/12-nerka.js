@@ -6,8 +6,10 @@
      Nerka dawcy (grupa kid, układ u, v, w z ANAT.KTX.KID) z miedniczką; tętnica, żyła i moczowód przeszczepu — rury przebudowywane między położeniem
      „wolnym” (z nerką na stole) a zespoleniem (koniec na ścianie naczynia biorcy / pęcherza). Warianty: d.art (carrel / nopatch / iia), d.vein (std / ext),
      d.ure (lg / pl), d.side (L — miedniczka z przodu, R — żyła z przodu). Stan z osi czasu m (stateAt).
-     Przebiegi bez krzyżowania: żyła nerkowa łukiem przed tętnicą biodrową zewnętrzną (VX) do przednio-przyśrodkowej ściany żyły biodrowej zewnętrznej,
-     pod tętnicą nerkową (nerka lewa) albo nad nią (prawa); tętnica do bocznej ściany t. biodrowej zewnętrznej, drugim końcem wnęki niż żyła.
+     Przebiegi bez krzyżowania (decyzja autora 2026-12-07): nerka lewa — żyła nerkowa za tętnicą nerkową i za tętnicą biodrową zewnętrzną (bocznie od niej
+     nad mięśniem lędźwiowym, VL, pod nią, VU) do ściany żyły biodrowej zewnętrznej przyśrodkowo i głębiej od tętnicy; t. biodrowa zewnętrzna przezroczysta
+     w czasie zespolenia żylnego. Nerka prawa (żyła z przodu wnęki, przedłużenie) — żyła łukiem przed t. biodrową zewnętrzną (VX). Tętnica do bocznej ściany
+     t. biodrowej zewnętrznej, drugim końcem wnęki niż żyła.
      Rury mają w geometry.userData.tube oś i promień, a w name — identyfikator (test przenikania w tests/ui_57.js). Struktury półprzezroczyste
      (mięśnie, kości, pęcherz, otrzewna, powłoki) z renderOrder > 0 — rysowane po nieprzezroczystych, więc to, co leży za nimi, nie wychodzi na wierzch. ---------- */
   function makeKtx(d) {
@@ -175,7 +177,7 @@
     function vessel(V, m, name) { return tube(V.pts, V.r[0], V.r[1], m, 12, undefined, name); }
     vessel(K.AO, mArt, 'AO'); vessel(K.IVC, mVein, 'IVC'); vessel(K.CIA, mArt, 'CIA'); vessel(K.CIAL, mArtF, 'CIAL').renderOrder = 1; vessel(K.CIV, mVein, 'CIV'); vessel(K.CIVL, mVeinF, 'CIVL').renderOrder = 1;
     var cEIA = cv(K.EIA.pts), cEIV = cv(K.EIV.pts), cIIA = cv(K.IIA.pts);
-    vessel(K.EIA, mArt, 'EIA'); vessel(K.EIV, mVein, 'EIV'); vessel(K.IIV, mVein, 'IIV');
+    var mEIA = mat(C.art, { rough: 0.45 }), eiaMesh = vessel(K.EIA, mEIA, 'EIA'); vessel(K.EIV, mVein, 'EIV');   // EIA: własny materiał (przezroczysta przy zespoleniu żylnym nerki lewej) vessel(K.IIV, mVein, 'IIV');
     function rAt(V, t) { return V.r[0] + (V.r[1] - V.r[0]) * t; }
     // tętnica biodrowa wewnętrzna: w wariancie iia dzielona (część bliższa odwracana ku nerce, obwodowa podwiązana)
     var iiaProx = null, iiaDist = null, tc = K.AT.iiaCut;
@@ -241,7 +243,11 @@
     var KFIN = { pos: KC.clone(), q: kid.quaternion.clone() }, QBEN = kid.quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), WS * 1.05));
     kid.position.copy(KC);
     var hvW = kl(HV[0], HV[1], HV[2]), haW = kl(HA[0], HA[1], HA[2]);
-    var tEIV = LEFT ? K.AT.eiv : K.AT.eivR, TV = onWall(cEIV, K.EIV, tEIV, sampleAt(cEIV, tEIV).add(new V3(0.45, 0, 1))), TA = d.art === 'iia' ? null : onWall(cEIA, K.EIA, LEFT ? K.AT.eia : K.AT.eiaR, haW);
+    // nerka lewa: żyła nerkowa za tętnicą biodrową zewnętrzną — bocznie od niej nad mięśniem lędźwiowym (VL), pod nią (VU), do ściany żyły biodrowej zewnętrznej zwróconej ku VU
+    var tEIV = LEFT ? K.AT.eiv : K.AT.eivR, cEV0 = sampleAt(cEIV, tEIV);
+    var EU = (function () { var bt = 0, bd = 1e9; for (var i = 0; i <= 200; i++) { var q = sampleAt(cEIA, i / 200), dd = Math.abs(q.y - cEV0.y - 0.05); if (dd < bd) { bd = dd; bt = i / 200; } } return { p: sampleAt(cEIA, bt), r: rAt(K.EIA, bt) }; })();
+    var VU = EU.p.clone().add(new V3(-0.05, 0, -(EU.r + 0.38 + 0.26))), VL = EU.p.clone().add(new V3(-0.85, 0.25, -0.3));
+    var TV = onWall(cEIV, K.EIV, tEIV, LEFT ? VU : cEV0.clone().add(new V3(0.45, 0, 1))), TA = d.art === 'iia' ? null : onWall(cEIA, K.EIA, LEFT ? K.AT.eia : K.AT.eiaR, haW);
     // punkt nad tętnicą biodrową zewnętrzną, w którym żyła nerkowa ją krzyżuje (nieco dogłowowo od zespolenia żylnego)
     var VX = (function () { var bt = 0, bd = 1e9; for (var i = 0; i <= 100; i++) { var q = sampleAt(cEIA, i / 100), dd = Math.abs(q.y - TV.c.y - 0.35); if (dd < bd) { bd = dd; bt = i / 100; } }
       return sampleAt(cEIA, bt).add(new V3(0.1, 0.05, rAt(K.EIA, bt) + 0.38 + 0.16)); })();
@@ -312,8 +318,14 @@
       var h = kl(HV[0], HV[1], HV[2]), X = VX.clone().add(new V3(0, 0, lift)), tX = new V3(TV.p.x - VX.x, TV.p.y - VX.y, 0).normalize();
       return bez(h, h.clone().addScaledVector(outDir(HV, 0.1 * UP, DV), 1.0), X.clone().addScaledVector(tX, -0.9), X, 8);
     }
-    function veinPre() { var a = veinSeg(0.3), X = a[a.length - 1], B = TV.p.clone().addScaledVector(TV.n, 1.1).add(new V3(0, 0, 0.3)); return a.concat(bez(X, X.clone().addScaledVector(B.clone().sub(X), 0.4), B.clone().add(new V3(0, 0, 0.15)), B, 5).slice(1)); }
+    function veinBehind(att) {   // nerka lewa: od wnęki (głęboko, pod tętnicą nerkową) bocznie od t. biodrowej zewnętrznej, pod nią, na przednią ścianę żyły
+      var h = kl(HV[0], HV[1], HV[2]), o = outDir(HV, 0.1 * UP, DV), m1 = h.clone().addScaledVector(o, 0.9);
+      var P = [h, m1, m1.clone().lerp(VL, 0.55).add(new V3(0, 0, 0.15)), VL];
+      return att ? P.concat([VU, TV.p.clone().addScaledVector(TV.n, 0.02)]) : P.slice(0, 3).concat([VL.clone().add(new V3(-0.1, 0.1, 0.25))]);   // przed zespoleniem koniec bocznie od tętnicy
+    }
+    function veinPre() { if (LEFT) return veinBehind(false); var a = veinSeg(0.3), X = a[a.length - 1], B = TV.p.clone().addScaledVector(TV.n, 1.1).add(new V3(0, 0, 0.3)); return a.concat(bez(X, X.clone().addScaledVector(B.clone().sub(X), 0.4), B.clone().add(new V3(0, 0, 0.15)), B, 5).slice(1)); }
     function veinAttached() {
+      if (LEFT) return veinBehind(true);
       var a = veinSeg(0), X = a[a.length - 1], tX = new V3(TV.p.x - VX.x, TV.p.y - VX.y, 0).normalize(), E = TV.p.clone().addScaledVector(TV.n, 0.02);
       return a.concat(bez(X, X.clone().addScaledVector(tX, 0.55), E.clone().addScaledVector(TV.n, 0.75), E, 7).slice(1));
     }
@@ -407,6 +419,7 @@
     lab('Otrzewna', 'odsunięta przyśrodkowo, nieotwarta', '#b07a72', 'seg', function () { var p = B.at(-2.5, -10.6, D0.per, 0); p.z += 0.9; return p; }, function (st, m) { return (m > 0.86 && m < 1.001) || (m > 1.001 && m < 1.4); });
     lab('Tętnica biodrowa wspólna', '', C.art, 'seg', function () { return on(cv(K.CIA.pts), K.CIA, 0.62); }, FOS);
     lab('Tętnica biodrowa zewnętrzna', '', C.art, 'seg', function () { return on(cEIA, K.EIA, 0.72); }, function (st, m) { return FOS(st, m) || (d.art !== 'iia' && m > 3.05 && m < 3.6); });
+    if (LEFT) lab('Tętnica biodrowa zewnętrzna', 'żyła nerkowa przechodzi za nią', C.art, 'seg', function () { return EU.p.clone().add(new V3(0, -0.6, 0.3)); }, win(2.12, 2.62));
     lab('Tętnica biodrowa wewnętrzna', d.art === 'iia' ? 'podwiązana obwodowo i przecięta' : '', C.art, 'seg', function () { return on(cIIA, K.IIA, d.art === 'iia' ? 0.62 : 0.5); }, function (st, m) { return FOS(st, m) || (d.art === 'iia' && m > 3.12 && m < 3.62); });
     lab('Żyła biodrowa zewnętrzna', '', C.vein, 'seg', function () { return on(cEIV, K.EIV, 0.66); }, function (st, m) { return FOS(st, m) || (m > 2.05 && m < 2.6); });
     lab('Żyła biodrowa wewnętrzna', '', C.vein, 'ghost', function () { return on(cv(K.IIV.pts), K.IIV, 0.7); }, FOS);
@@ -468,6 +481,7 @@
         muL.visible = st.muInc > 0 && st.oIO < 0.25; muL.geometry.setDrawRange(0, Math.round(st.muInc * 80) * 8 * 6);
         lmDots.forEach(function (s) { s.visible = wv > 0.5; }); ingL.visible = umb.visible = wv > 0.5;
         perUpdate(st.per); setOp(mPer, 0.55 * (1 - 0.6 * sm((m - 1.2) / 0.3)));
+        if (LEFT) { var eo = 1 - 0.68 * sm((m - 2.05) / 0.12) * (1 - sm((m - 3.01) / 0.1)); setOp(mEIA, eo); eiaMesh.renderOrder = eo < 0.97 ? 2 : 0; }   // zespolenie żylne za tętnicą widoczne
         iepUpdate(st.iep); setOp(mEA, wv); setOp(mEV, wv); iep.forEach(function (x) { x.visible = wv > 0.02; }); ligs.forEach(function (L) { L.visible = L.visible && wv > 0.3; });
         // nerka: na stole (przesunięta), potem w dole biodrowym; reperfuzja — kolor
         kid.visible = st.kidOn > 0.01; kid.position.copy(KC).addScaledVector(BEN, 1 - st.move); kid.quaternion.copy(QBEN).slerp(KFIN.q, st.move);
