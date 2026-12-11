@@ -75,7 +75,7 @@ const linked=li=>li.className==='rbook'||[...li.querySelectorAll('a')].some(a=>/
   ok(D.getElementById('bib').hidden,'klik w tło nie zamyka okna');
   // 4. dane: każdy klucz piśmiennictwa to istniejący zabieg lub wariant, każda pozycja ma PMID, DOI albo URL
   if(!A.BIB){ fails.push("brak ANAT.BIB"); console.log("errors",JSON.stringify(errs.concat(fails))); process.exit(0); }
-  const ids=new Set(['_tools']); A.PROCS.forEach(p=>{ids.add(p.id); p.variants.forEach(v=>ids.add(v.id));});
+  const ids=new Set(['_tools']); A.PROCS.forEach(p=>{ids.add(p.id); p.variants.forEach(v=>{ids.add(v.id); if(v.base) ids.add(v.base);});});   // v.base — klucz dawnej karty wariantu (karta scalona)
   ok(Object.keys(A.BIB.P).every(k=>ids.has(k)),'nieznane id w ANAT.BIB.P: '+Object.keys(A.BIB.P).filter(k=>!ids.has(k)).join(', '));
   ok(Object.values(A.BIB.P).every(l=>l.every(x=>A.BIB.R[x[0]])),'odwołanie do nieistniejącej pozycji');
   ok(Object.values(A.BIB.R).every(r=>r.pmid||r.doi||r.url||r.book),'pozycja bez PMID, DOI i URL');
