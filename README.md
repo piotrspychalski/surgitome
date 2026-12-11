@@ -1,13 +1,13 @@
-# SURGITOME: interactive 3D atlas of postoperative gastrointestinal anatomy
+# SURGITOME: interactive 3D atlas of postoperative anatomy
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23185125.svg)](https://doi.org/10.5281/zenodo.23185125)
 
 **Author:** Piotr Spychalski, MD, PhD — colorectal surgeon and clinical researcher, Assistant Professor at the Department of Oncological, Transplant and General Surgery, Medical University of Gdańsk (Gdański Uniwersytet Medyczny), Gdańsk, Poland
 **ORCID:** [0000-0001-7111-4660](https://orcid.org/0000-0001-7111-4660) · **E-mail:** piotr.spychalski@gumed.edu.pl · [Institutional profile](https://ppm.gumed.edu.pl/info/author/GUM3f5d1d8de0c54365ba7ffa8465799e64/)
 
-SURGITOME is an interactive, schematic 3D atlas of **postoperative gastrointestinal anatomy**, created by Piotr Spychalski, MD, PhD. It shows, step by step, what the digestive tract looks like after a given operation: what is resected, how the reconstruction and anastomoses are made (linear and circular staplers, sutures), what the endoscopist sees after surgery, and how the postoperative anatomy appears on schematic cross-sectional CT.
+SURGITOME is an interactive, schematic 3D atlas of **postoperative anatomy**, created by Piotr Spychalski, MD, PhD. It shows, step by step, what the anatomy looks like after a given operation: what is resected, how the reconstruction and anastomoses are made (linear and circular staplers, sutures), what the endoscopist sees after surgery, and how the postoperative anatomy appears on schematic cross-sectional CT.
 
-> **Citation:** Spychalski P. *SURGITOME: interactive 3D atlas of postoperative gastrointestinal anatomy* [software]. Zenodo; 2026. doi:[10.5281/zenodo.23185125](https://doi.org/10.5281/zenodo.23185125). See [How to cite](#how-to-cite).
+> **Citation:** Spychalski P. *SURGITOME: interactive 3D atlas of postoperative anatomy* [software]. Zenodo; 2026. doi:[10.5281/zenodo.23185125](https://doi.org/10.5281/zenodo.23185125). See [How to cite](#how-to-cite).
 
 ## Purpose and audience
 
@@ -36,7 +36,7 @@ In oncological resections (small bowel, colon and rectum, stomach, pancreatoduod
 
 Other features: rotatable 3D models, labels, Polish/English interface, favourites for teaching sessions, procedure search, mobile version, keyboard and presentation-clicker control, a short guided tour on the first visit.
 
-### Procedures (44 operations, 95 variants)
+### Procedures (48 operations, 111 variants)
 
 Plus two teaching slides: liver anatomy and choosing the extent of colorectal resection.
 
@@ -50,6 +50,7 @@ Plus two teaching slides: liver anatomy and choosing the extent of colorectal re
 - **Large bowel:** Choosing the extent of resection (drag the tumour: the resection, mesentery and vessels to ligate are highlighted; ASCRS 2022, rectum PME/TME/APR; a button opens the matching resection with the tumour in the same place; there the transection lines follow the tumour), Right hemicolectomy (extent: standard / extended × anastomosis: isoperistaltic / antiperistaltic (FEEA)), Splenic flexure resection, Left hemicolectomy (End-to-end (EEA); Isoperistaltic; Antiperistaltic (FEEA)), Sigmoid colectomy, Rectal resection (Line through the centre; Tennis racket; Anterior wall; Ultra-low (ULAR)), Abdominoperineal resection (APR; perineal closure), Colectomy (extent: subtotal / proctocolectomy × anastomosis: IRA / IPAA (J-pouch) / end ileostomy — subtotal with IRA or end ileostomy and rectal stump, proctocolectomy with IPAA or end ileostomy), Hartmann, Hartmann reversal, Ileostomy (Loop — functioning upper; Loop — functioning lower; Double-barrel — functioning upper; Double-barrel — functioning lower), Ileostomy closure, Appendicectomy (Endoloops; Stapler)
 - **Hernia surgery:** Lichtenstein, TAPP, TEP (right groin: layered anterior view for Lichtenstein, laparoscopic posterior view of the myopectineal orifice for TAPP and TEP), Umbilical hernia (Preperitoneal mesh (≥ 1 cm); Suture (< 1 cm)), TAR (Novitsky) (posterior component separation, sublay mesh), Ramirez anterior component separation (Original (no mesh); With mesh (onlay)); layered abdominal wall model, CT tab with RDR and loss of domain for TAR and Ramirez
 - **Endocrine surgery:** Thyroidectomy (Total; Lobectomy; Total + level VI; Total + VI + lateral II–V), Parathyroidectomy (Focused (MIP) with intraoperative PTH; Bilateral exploration; Subtotal (3½); Total with forearm autotransplantation), Laparoscopic adrenalectomy (lateral transperitoneal — right; left; access frame with a lateral positioning diagram)
+- **Breast:** Breast-conserving surgery (Wide local excision with a hook wire; Level I oncoplastic surgery (round block); Therapeutic mammoplasty (Wise pattern); excision with a margin — “no ink on tumour”, specimen orientation, titanium clips in the cavity for the boost), Mastectomy (Simple (Stewart); Skin-sparing (SSM); Nipple-sparing (NSM) with a retroareolar margin; Endoscopic nipple-sparing (E-NSM: single axillary incision, implant); Modified radical (Madden) with en bloc level I–II dissection), Immediate reconstruction (Prepectoral implant with a matrix; Subpectoral dual-plane implant; Two-stage expander; Pedicled latissimus dorsi flap through an axillary tunnel; Free DIEP flap with anastomoses to the internal thoracic vessels in the 3rd intercostal space), Axillary surgery (Sentinel lymph node biopsy: Tc-99m and blue dye, gamma probe, 10% rule; Targeted axillary dissection (TAD): clipped node and ≥ 3 sentinel nodes, specimen radiograph; Axillary lymph node dissection: levels I–II, boundaries and nerves preserved); right breast, supine with the arm abducted
 
 ## Trials view
 
@@ -111,7 +112,7 @@ Technical documentation (architecture, modules, data conventions, test suite): `
 
 If you use SURGITOME in teaching, research or publications, please cite the version archived in Zenodo:
 
-> Spychalski P. *SURGITOME: interactive 3D atlas of postoperative gastrointestinal anatomy* [software]. Zenodo; 2026. doi:[10.5281/zenodo.23185125](https://doi.org/10.5281/zenodo.23185125)
+> Spychalski P. *SURGITOME: interactive 3D atlas of postoperative anatomy* [software]. Zenodo; 2026. doi:[10.5281/zenodo.23185125](https://doi.org/10.5281/zenodo.23185125)
 
 Concept DOI (all versions, always resolves to the latest): [10.5281/zenodo.23185125](https://doi.org/10.5281/zenodo.23185125). Version 1.1.0: [10.5281/zenodo.23196737](https://doi.org/10.5281/zenodo.23196737); version 1.0.0: [10.5281/zenodo.23185126](https://doi.org/10.5281/zenodo.23185126). To cite a specific version, use its version DOI from the [Zenodo record](https://doi.org/10.5281/zenodo.23185125). Machine-readable metadata: `CITATION.cff` (GitHub: *Cite this repository*) and `.zenodo.json`.
 
@@ -134,7 +135,7 @@ Third-party components keep their own licences and are not part of this reposito
 
 **Autor:** dr n. med. Piotr Spychalski — chirurg kolorektalny i badacz kliniczny, adiunkt w Katedrze i Klinice Chirurgii Onkologicznej, Transplantacyjnej i Ogólnej Gdańskiego Uniwersytetu Medycznego · ORCID [0000-0001-7111-4660](https://orcid.org/0000-0001-7111-4660) · piotr.spychalski@gumed.edu.pl
 
-SURGITOME to interaktywny, schematyczny atlas 3D **anatomii przewodu pokarmowego po operacjach**, stworzony przez dr. Piotra Spychalskiego. Pokazuje krok po kroku zakres resekcji, rekonstrukcję i zespolenia (staplery liniowe i okrężne, szwy), obraz endoskopowy po operacji oraz schematyczne przekroje TK (tomografia komputerowa).
+SURGITOME to interaktywny, schematyczny atlas 3D **anatomii pooperacyjnej**, stworzony przez dr. Piotra Spychalskiego. Pokazuje krok po kroku zakres resekcji, rekonstrukcję i zespolenia (staplery liniowe i okrężne, szwy), obraz endoskopowy po operacji oraz schematyczne przekroje TK (tomografia komputerowa).
 
 ## Krezka, naczynia i węzły chłonne
 
@@ -147,7 +148,7 @@ W resekcjach onkologicznych (jelito cienkie, jelito grube i odbytnica, żołąde
 - **Lekarze w trakcie specjalizacji chirurgicznej** — konfiguracje zespoleń (izo- i antyperystaltyczne, koniec-do-końca, bok-do-boku, podwójne staplowanie).
 - **Pacjenci**, razem z lekarzem — wyjaśnienie zakresu resekcji i rekonstrukcji w zrozumiały, obrazowy sposób.
 
-## Zabiegi (44 operacji, 95 wariantów)
+## Zabiegi (48 operacji, 111 wariantów)
 
 Do tego dwa slajdy dydaktyczne: anatomia wątroby i wybór zakresu resekcji jelita grubego.
 
@@ -161,6 +162,7 @@ Do tego dwa slajdy dydaktyczne: anatomia wątroby i wybór zakresu resekcji jeli
 - **Jelito grube:** Wybór zakresu resekcji (przesuwany guz podświetla zakres resekcji, krezkę i naczynia do podwiązania; ASCRS 2022, odbytnica PME/TME/APR; przycisk otwiera odpowiednią resekcję z guzem w tym samym miejscu; linie cięcia podążają tam za guzem), Hemikolektomia prawa (zakres: typowa / poszerzona × zespolenie: izoperystaltyczne / antyperystaltyczne (FEEA)), Resekcja zagięcia śledzionowego, Hemikolektomia lewa (Koniec-do-końca (EEA); Izoperystaltyczne; Antyperystaltyczne (FEEA)), Resekcja esicy, Resekcja odbytnicy (Linia przez środek; Rakieta tenisowa; Przednia ściana; Ultraniska (ULAR)), Amputacja brzuszno-kroczowa (APR; zamknięcie krocza), Kolektomia (zakres: subtotalna / proktokolektomia × zespolenie: IRA / IPAA (zbiornik J) / ileostomia końcowa — subtotalna z IRA albo z ileostomią końcową i kikutem odbytnicy, proktokolektomia z IPAA albo z ileostomią końcową), Hartmann, Odtworzenie ciągłości po Hartmannie, Ileostomia (Pętlowa — wydzielnicza górna; Pętlowa — wydzielnicza dolna; Dwulufowa — wydzielnicza górna; Dwulufowa — wydzielnicza dolna), Zamknięcie ileostomii, Appendektomia (Pętle (endoloop); Stapler)
 - **Herniologia:** Lichtenstein, TAPP, TEP (pachwina prawa: warstwy od przodu w plastyce Lichtensteina, widok laparoskopowy od tyłu na otwór mięśniowo-łonowy w TAPP i TEP), Przepuklina pępkowa (Siatka przedotrzewnowa (≥ 1 cm); Szew (< 1 cm)), TAR (Novitsky) (tylne rozdzielenie komponentów, siatka sublay), Ramirez — przednie rozdzielenie komponentów (Oryginał (bez siatki); Z siatką (onlay)); warstwowy model powłok brzucha, zakładka TK z RDR i utratą domeny w TAR i Ramirezie
 - **Endokrynologia:** Tyreoidektomia (Całkowita; Lobektomia; Całkowita + przedział VI; Całkowita + VI + boczna II–V), Paratyreoidektomia (Celowana (MIP) z PTH śródoperacyjnym; Eksploracja obustronna; Subtotalna (3½); Całkowita z autoprzeszczepem do przedramienia), Adrenalektomia laparoskopowa (przezotrzewnowa boczna — prawa; lewa; kadr „Dostęp” ze schematem ułożenia na boku)
+- **Pierś:** Leczenie oszczędzające (Szeroka miejscowa resekcja z drutem lokalizacyjnym; Onkoplastyka I stopnia (round block); Mammoplastyka terapeutyczna (wzór Wise’a); wycięcie z marginesem — „no ink on tumour”, orientacja preparatu, klipsy tytanowe w lożu do boostu), Mastektomia (Prosta (Stewart); Oszczędzająca skórę (SSM); Oszczędzająca brodawkę (NSM) z marginesem zabrodawkowym; Endoskopowa oszczędzająca brodawkę (E-NSM: jedno cięcie w pasze, implant); Zmodyfikowana radykalna (Madden) z limfadenektomią I–II w bloku), Rekonstrukcja natychmiastowa (Implant przedmięśniowy z macierzą; Implant podmięśniowy dual-plane; Ekspander — dwuetapowa; Płat LD szypułowy przez tunel w pasze; Wolny płat DIEP z zespoleniem z naczyniami piersiowymi wewnętrznymi w III przestrzeni międzyżebrowej), Operacje w pasze (Biopsja węzła wartowniczego: Tc-99m i barwnik niebieski, sonda gamma, reguła 10%; Celowana limfadenektomia pachowa (TAD): węzeł z klipsem i ≥ 3 węzły wartownicze, RTG preparatu; Limfadenektomia pachowa: poziomy I–II, granice i zachowane nerwy); pierś prawa, chora na plecach z odwiedzionym ramieniem
 
 ## Widok badań
 
@@ -192,7 +194,7 @@ Piśmiennictwo do każdego zabiegu (opisy oryginalne, aktualne wytyczne, źród�
 
 Jeśli korzystasz z SURGITOME w dydaktyce, badaniach lub publikacjach, zacytuj wersję zarchiwizowaną w Zenodo:
 
-> Spychalski P. *SURGITOME: interactive 3D atlas of postoperative gastrointestinal anatomy* [software]. Zenodo; 2026. doi:[10.5281/zenodo.23185125](https://doi.org/10.5281/zenodo.23185125)
+> Spychalski P. *SURGITOME: interactive 3D atlas of postoperative anatomy* [software]. Zenodo; 2026. doi:[10.5281/zenodo.23185125](https://doi.org/10.5281/zenodo.23185125)
 
 DOI koncepcyjny (wszystkie wersje, zawsze prowadzi do najnowszej): [10.5281/zenodo.23185125](https://doi.org/10.5281/zenodo.23185125). Wersja 1.1.0: [10.5281/zenodo.23196737](https://doi.org/10.5281/zenodo.23196737); wersja 1.0.0: [10.5281/zenodo.23185126](https://doi.org/10.5281/zenodo.23185126). Aby zacytować konkretną wersję, użyj jej DOI z [rekordu w Zenodo](https://doi.org/10.5281/zenodo.23185125). Metadane: `CITATION.cff` i `.zenodo.json`.
 
