@@ -141,7 +141,9 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 
 ## Żołądek
 
-### Resekcja dystalna żołądka — warianty rekonstrukcji (`dg`)
+### Gastrektomia — zakres i odtworzenie (`dg`)
+
+*Warianty `b1`, `b2`, `b2br`, `dgry` (dawna karta `dg`):*
 
 41. Japanese Gastric Cancer Association. Japanese Gastric Cancer Treatment Guidelines 2021 (6th edition). Gastric Cancer. 2023;26(1):1-25. [PubMed 36342574](https://pubmed.ncbi.nlm.nih.gov/36342574/) · [doi:10.1007/s10120-022-01331-8](https://doi.org/10.1007/s10120-022-01331-8)  
    *wytyczne / konsensus* — Wytyczne JGCA: metody rekonstrukcji po resekcji dystalnej (B-I, B-II, Roux-en-Y)
@@ -196,7 +198,7 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 60. Chan DC, Fan YM, Lin CK, Chen CJ, Chen CY, Chao YC. Roux-en-Y reconstruction after distal gastrectomy to reduce enterogastric reflux and Helicobacter pylori infection. J Gastrointest Surg. 2007;11(12):1732-40. [PubMed 17876675](https://pubmed.ncbi.nlm.nih.gov/17876675/) · [doi:10.1007/s11605-007-0302-0](https://doi.org/10.1007/s11605-007-0302-0)  
    *wyniki badań* — Roux-en-Y: znacznie mniej refluksu jelitowo-żołądkowego niż Billroth II
 
-### Gastrektomia całkowita z rekonstrukcją Roux-en-Y (`tg`)
+*Tylko wariant `tg`:*
 
 61. Hutchison RL, Hutchison AL. César Roux and his original 1893 paper. Obes Surg. 2010;20(7):953-6. [PubMed 20373047](https://pubmed.ncbi.nlm.nih.gov/20373047/) · [doi:10.1007/s11695-010-0141-z](https://doi.org/10.1007/s11695-010-0141-z)  
    *opis oryginalny* — Oryginalna praca Roux (1893) w tłumaczeniu angielskim

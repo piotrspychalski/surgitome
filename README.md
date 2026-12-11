@@ -36,12 +36,12 @@ In oncological resections (small bowel, colon and rectum, stomach, pancreatoduod
 
 Other features: rotatable 3D models, labels, Polish/English interface, favourites for teaching sessions, procedure search, mobile version, keyboard and presentation-clicker control, a short guided tour on the first visit.
 
-### Procedures (47 operations, 95 variants)
+### Procedures (46 operations, 95 variants)
 
 Plus two teaching slides: liver anatomy and choosing the extent of colorectal resection.
 
 - **Oesophagus:** Oesophagectomy (Ivor Lewis; Ivor Lewis — side-to-side; McKeown; McKeown — side-to-side; Transhiatal (Orringer); Akiyama; Colon interposition)
-- **Stomach:** Distal gastrectomy (Billroth I; Billroth II; Billroth II + Braun; Roux-en-Y), Total gastrectomy, Bypass gastroenterostomy, Gastrostomy (PEG; Stamm)
+- **Stomach:** Gastrectomy (extent: distal / total × reconstruction: Billroth I / Billroth II / Billroth II + Braun / Roux-en-Y — total gastrectomy with Roux-en-Y only), Bypass gastroenterostomy, Gastrostomy (PEG; Stamm)
 - **Bariatric surgery:** Sleeve gastrectomy, Roux-en-Y bypass (RYGB), One-anastomosis bypass (OAGB), Duodenal switch (SADI-S; BPD-DS), BPD (Scopinaro)
 - **Pancreas and bile ducts:** Laparoscopic cholecystectomy (laparoscope view: gallbladder retraction, hepatocystic triangle, critical view of safety, clips, removal from the gallbladder bed), Whipple (classic) (PJ + HJ + GJ; PG + HJ + GJ), Traverso-Longmire (PPPD) (PJ + HJ + DJ; PG + HJ + DJ), Distal pancreatectomy, Hepaticojejunostomy (Roux-en-Y), Choledochoduodenostomy, Drainage procedures (Puestow, Frey) (Puestow (Partington–Rochelle); Frey)
 - **Liver:** Liver anatomy (hilum: portal vein, hepatic artery and bile ducts with their branches, hepatic veins and IVC; Couinaud segments I–VIII highlighted on click and pulled apart with a slider; Brisbane 2000 terminology), Liver resections: tumour slide (drag the tumour — metastasectomy with margin or anatomical resection of the involved segments with the name of the procedure and the remnant volume), Bisegmentectomy II/III, Right and Left hemihepatectomy (inflow control, demarcation, transection, stumps), ALPPS (stage I, hypertrophy of segments II/III, stage II)
@@ -147,12 +147,12 @@ W resekcjach onkologicznych (jelito cienkie, jelito grube i odbytnica, żołąde
 - **Lekarze w trakcie specjalizacji chirurgicznej** — konfiguracje zespoleń (izo- i antyperystaltyczne, koniec-do-końca, bok-do-boku, podwójne staplowanie).
 - **Pacjenci**, razem z lekarzem — wyjaśnienie zakresu resekcji i rekonstrukcji w zrozumiały, obrazowy sposób.
 
-## Zabiegi (47 operacji, 95 wariantów)
+## Zabiegi (46 operacji, 95 wariantów)
 
 Do tego dwa slajdy dydaktyczne: anatomia wątroby i wybór zakresu resekcji jelita grubego.
 
 - **Przełyk:** Esofagektomia (Ivor Lewis; Ivor Lewis — bok-do-boku; McKeown; McKeown — bok-do-boku; Przezrozworowa (Orringer); Akiyama; Interpozycja okrężnicy)
-- **Żołądek:** Resekcja dystalna (Billroth I; Billroth II; Billroth II + Braun; Roux-en-Y), Gastrektomia całkowita, Gastroenterostomia omijająca, Gastrostomia (PEG; Stamm)
+- **Żołądek:** Gastrektomia (zakres: dystalna / całkowita × odtworzenie: Billroth I / Billroth II / Billroth II + Braun / Roux-en-Y — całkowita tylko z Roux-en-Y), Gastroenterostomia omijająca, Gastrostomia (PEG; Stamm)
 - **Bariatria:** Rękawowa resekcja (sleeve), Bypass Roux-en-Y (RYGB), Bypass jednozespoleniowy (OAGB), Przełączenie dwunastnicze (SADI-S; BPD-DS), BPD (Scopinaro)
 - **Trzustka i drogi żółciowe:** Cholecystektomia laparoskopowa (widok z optyki: odciągnięcie pęcherzyka, trójkąt wątrobowo-pęcherzykowy, krytyczny widok bezpieczeństwa, klipsy, wycięcie z łoża), Whipple (klasyczny) (PJ + HJ + GJ; PG + HJ + GJ), Traverso-Longmire (PPPD) (PJ + HJ + DJ; PG + HJ + DJ), Pankreatektomia dystalna, Hepatikojejunostomia (Roux-en-Y), Choledochoduodenostomia, Operacje drenujące (Puestow, Frey) (Puestow (Partington–Rochelle); Frey)
 - **Wątroba:** Anatomia wątroby (wnęka: żyła wrotna, tętnica wątrobowa i drogi żółciowe z podziałem, żyły wątrobowe i IVC; segmenty Couinauda I–VIII wyróżniane kliknięciem i rozsuwane suwakiem; nazewnictwo Brisbane 2000), Resekcje wątroby: slajd z guzem (przesuwany guz — metastazektomia z marginesem albo resekcja anatomiczna objętych segmentów z nazwą zabiegu i objętością pozostałej wątroby), Bisegmentektomia II/III, Prawa i lewa hemihepatektomia (kontrola dopływu, linia demarkacyjna, przecięcie miąższu, kikuty), ALPPS (etap I, przerost segmentów II/III, etap II)

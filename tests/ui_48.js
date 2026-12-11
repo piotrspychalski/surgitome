@@ -17,7 +17,8 @@ const pick=(cat,tab)=>{ [...$('cats').children].find(b=>b.textContent===cat).cli
 (async()=>{ await sleep(300);
   const b=$('fLn'); ok(b&&b.closest('#mFloat')&&b.textContent==='LNs','brak przycisku „LNs” w grupie przycisków przy ⓘ i etykietach');
   // zabieg z grupami węzłów: przycisk widoczny, domyślnie wyłączony (jak przełącznik w panelu)
-  pick('Żołądek','Resekcja dystalna'); await sleep(400);
+  pick('Żołądek','Gastrektomia');   // karta „Gastrektomia” — start na resekcji dystalnej (Billroth I)
+  await sleep(400);
   ok(!b.hidden&&!$('togNodes').hidden,'resekcja dystalna: przycisk lub przełącznik węzłów ukryty');
   ok($('viewport').classList.contains('lnon'),'brak klasy lnon (przycisk uwag na telefonie przesunięty pod „LNs”)');
   ok(b.getAttribute('aria-pressed')==='false'&&!w.__sgTest.state().nodes&&!$('optNodes').checked,'węzły powinny być domyślnie wyłączone');
