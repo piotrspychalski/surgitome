@@ -25,6 +25,7 @@
     S.frame = i;
     S.m = fr.m0; S.playing = true;
     accFrame(fr); // slajd „Dostęp”: okno wyboru albo animacja wybranego dostępu
+    nxtFrame(fr); // kadr z oknem kolejnej operacji (v.next, np. „Operacja węzłowa?” po resekcji piersi)
     capHead();
     applyM();
     if (fr.kind === 'endo') { setCT(false); setEndo(true, fr.route); }
