@@ -248,7 +248,8 @@
         one(GEBP, 'Gastroenterostomia omijająca', 'Gastroenterostomia omijająca'),
         multi('upper', 'gstom', 'Gastrostomia', 'Gastrostomia — warianty', [P(gstomAnat(true), 'PEG'), P(gstomAnat(false), 'Stamm')]),
         multi('upper', 'ds', 'Dywersja żółciowo-trzustkowa', 'Dywersja żółciowo-trzustkowa — rodzaj operacji', [P(SCOP, 'Scopinaro (BPD)', { rodzaj: 'scop' }),
-          P(BPDDS, 'BPD-DS', { rodzaj: 'bpdds' }), P(SADIS, 'SADI-S', { rodzaj: 'sadis' })], AX_DYW),   // piśmiennictwo: wspólne „ds” + wariantu (do czasu v.base)
+          P(BPDDS, 'BPD-DS', { rodzaj: 'bpdds' }, 'ds'), P(SADIS, 'SADI-S', { rodzaj: 'sadis' }, 'ds')], AX_DYW, true),
+          // piśmiennictwo: wariantu i dawnej karty „ds” (v.base — wspólne pozycje przełączenia dwunastniczego tylko przy BPD-DS i SADI-S; Scopinaro: tylko „bpd”)
         // jedna karta zamiast dawnych whip i pppd, jedna zamiast hj i cdd (ANAT.ALIAS niżej, docs/TECHNICAL.md); 4. argument P — dawna karta wariantu (v.base)
         multi('hpb', 'whip', 'Pankreatoduodenektomia', 'Pankreatoduodenektomia — zakres i zespolenie trzustkowe', [P(whipple(false, false), 'Whipple, PJ + HJ + GJ', { zakres: 'klas', zesp: 'pj' }, 'whip'),
           P(whipple(false, true), 'Whipple, PG + HJ + GJ', { zakres: 'klas', zesp: 'pg' }, 'whip'), P(whipple(true, false), 'PPPD, PJ + HJ + DJ', { zakres: 'ppd', zesp: 'pj' }, 'pppd'),
