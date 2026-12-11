@@ -34,7 +34,7 @@ const pick=(cat,tab)=>{ [...$('cats').children].find(b=>b.textContent===cat).cli
   pick('Jelito grube','Ileostomia'); await sleep(400);
   ok(b.hidden&&$('togNodes').hidden,'ileostomia: przycisk „LNs” widoczny bez grup węzłów');
   ok(!$('viewport').classList.contains('lnon'),'ileostomia: klasa lnon zostaje bez przycisku „LNs”');
-  pick('Trzustka i drogi żółciowe','Whipple'); await sleep(400); ok(!b.hidden&&b.getAttribute('aria-pressed')==='true','Whipple: przycisk ukryty albo stan nie zachowany');
+  pick('Trzustka i drogi żółciowe','Pankreatoduodenektomia'); await sleep(400); ok(!b.hidden&&b.getAttribute('aria-pressed')==='true','Pankreatoduodenektomia: przycisk ukryty albo stan nie zachowany');
   // EN
   $('btnLang').click(); await sleep(100);
   ok(b.getAttribute('aria-label')==='Lymph node groups'&&b.title==='Lymph node groups'&&b.textContent==='LNs','opis przycisku nieprzetłumaczony: '+b.getAttribute('aria-label'));
