@@ -42,26 +42,31 @@
     if (alphaFn) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
     g.computeVertexNormals(); return g;
   }
-  function bodySkinGeo(k, holes) {
+  // off(x, y) — przesunięcie skóry (herniologia: uwypuklenie przepukliny, ujemne — na zewnątrz)
+  function bodySkinGeo(k, holes, off) {
     var B = A.BODY;
-    return gridGeo(72, 52, function (v, u) { var y = B.Y0 + (B.Y1 - B.Y0) * v; return [(-1 + 2 * u) * B.W(y) * 0.985, y]; }, 0, k, holes,
+    return gridGeo(72, 52, function (v, u) { var y = B.Y0 + (B.Y1 - B.Y0) * v; return [(-1 + 2 * u) * B.W(y) * 0.985, y]; }, off || 0, k, holes,
       function (v, u) { var y = B.Y0 + (B.Y1 - B.Y0) * v, uu = -1 + 2 * u; return sm((1 - Math.abs(uu)) / 0.14) * sm((y - B.Y0) / 1.6) * sm((B.Y1 - y) / 1.6); });
   }
   // mięsień prosty: środek jego grubości ze wspólnego modelu warstw (BODY.depth)
-  function bodyRectusGeo(sd, k, holes) {
+  // rd(y) — boczne odsunięcie mięśnia (herniologia: ubytek w linii białej)
+  function bodyRectusGeo(sd, k, holes, rd) {
     var B = A.BODY;
-    return gridGeo(48, 8, function (v, u) { var y = B.RY[0] + (B.RY[1] - B.RY[0]) * v; return [sd * (B.RECT_MED + (B.rectLat(y) - B.RECT_MED) * u), y]; }, function (x, y) { return B.depth(['rect', 0.5], x, y); }, k, holes, null);
+    return gridGeo(48, 8, function (v, u) { var y = B.RY[0] + (B.RY[1] - B.RY[0]) * v; return [sd * (B.RECT_MED + (B.rectLat(y) - B.RECT_MED) * u + (rd ? rd(y) : 0)), y]; }, function (x, y) { return B.depth(['rect', 0.5], x, y); }, k, holes, null);
   }
   function accessAttach(key) {
     var B = A.BODY, X = A.ACCESS[key], TGT = new V3().fromArray(X.target), grp = new THREE.Group(), morphs = [], labels = [], XF = X.xf || { s: 1, d: [0, 0, 0] };
     grp.scale.setScalar(XF.s); grp.position.fromArray(XF.d);
     function W(v) { return v.multiplyScalar(XF.s).add(new V3().fromArray(XF.d)); }   // kotwica etykiety: z układu powłok do układu modelu
-    function skinP(x, y, off, k) { return B.at(x, y, off || 0, k); }
+    // rozbudowa modelu (herniologia): X.skin(x, y) — uwypuklenie skóry nad przepukliną (dotyczy punktów na skórze: przesunięcie ≤ 0,3 — cięcia, trokary,
+    // punkty orientacyjne, pępek, podpisy), X.rect(y) — boczne odsunięcie mięśni prostych z ich smugami i naczyniami nabrzusznymi
+    var SK = X.skin || function () { return 0; }, RD = X.rect || function () { return 0; };
+    function skinP(x, y, off, k) { off = off || 0; return B.at(x, y, off + (off <= 0.3 ? SK(x, y) : 0), k); }
     function morphGeo(build, sheet) { var g0 = track(build(0)), g1 = build(1); morphs.push({ g: g0, a: Float32Array.from(g0.attributes.position.array), b: Float32Array.from(g1.attributes.position.array), sheet: sheet }); g1.dispose(); return g0; }
     function tubeOn(pts2, off, r, k) { return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts2.map(function (p) { return skinP(p[0], p[1], off, k); }), false, 'centripetal'), Math.max(12, pts2.length * 10), r, 6, false); }
     function mat(col, op, extra) { var m = track(new THREE.MeshStandardMaterial(Object.assign({ color: col, roughness: 0.7, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide }, extra || {}))); m.userData.op = op; return m; }
     // skóra: siatka (y, u) z zanikaniem przy brzegach (kolory RGBA)
-    var skinG = morphGeo(function (k) { return bodySkinGeo(k, null); }, true);
+    var skinG = morphGeo(function (k) { return bodySkinGeo(k, null, X.skin); }, true);
     var skinM = mat('#ffffff', 0.74, { vertexColors: true, roughness: 0.85 });
     grp.add(new THREE.Mesh(skinG, skinM));
     // mięśnie proste: pasma pod skórą od spojenia do łuku żebrowego; smugi ścięgniste
@@ -71,12 +76,12 @@
     function sideOf() { var D = ACC.kind && X[ACC.kind]; return D ? (D.side || 0) : 0; }
     [1, -1].forEach(function (sd) {
       var musM = musBy[String(sd)];
-      grp.add(new THREE.Mesh(morphGeo(function (k) { return bodyRectusGeo(sd, k, null); }, true), musM));
-      B.TEND.forEach(function (ty) { grp.add(new THREE.Mesh(morphGeo(function (k) { return tubeOn([[sd * (B.RECT_MED + 0.1), ty], [sd * (B.rectLat(ty) - 0.1), ty + 0.15]], dTend, 0.05, k); }), tendM)); });
+      grp.add(new THREE.Mesh(morphGeo(function (k) { return bodyRectusGeo(sd, k, null, X.rect); }, true), musM));
+      B.TEND.forEach(function (ty) { grp.add(new THREE.Mesh(morphGeo(function (k) { return tubeOn([[sd * (B.RECT_MED + 0.1 + RD(ty)), ty], [sd * (B.rectLat(ty) - 0.1 + RD(ty + 0.15)), ty + 0.15]], dTend, 0.05, k); }), tendM)); });
       // naczynia nabrzuszne dolne i górne (tętnica i żyła obok) — za mięśniem prostym, głębokość ze wspólnego modelu
       ['a', 'v'].forEach(function (kind) {
         wallVesselsLod(0).forEach(function (v) {
-          grp.add(new THREE.Mesh(morphGeo(function (k) { return wallTubeGeo(wallVesselPts(v, sd, kind, function (x, y, d) { return skinP(x, y, d, k); }), v.r, 40); }), mat(wallCol(kind === 'a' ? 'art' : 'vein'), v.id === 'epiSup' ? 0.6 : 0.85)));
+          grp.add(new THREE.Mesh(morphGeo(function (k) { return wallTubeGeo(wallVesselPts(v, sd, kind, function (x, y, d) { return skinP(x + sd * RD(y), y, d, k); }), v.r, 40); }), mat(wallCol(kind === 'a' ? 'art' : 'vein'), v.id === 'epiSup' ? 0.6 : 0.85)));
         });
       });
     });
@@ -91,7 +96,7 @@
       lab('Łuk żebrowy', '', '#7d6152', 'ghost', function (k) { return skinP(LM.costalR[4][0], LM.costalR[4][1], -0.1, k); }),
       lab('Kolec biodrowy przedni górny', '', '#7d6152', 'ghost', function (k) { return skinP(LM.asisR[0], LM.asisR[1], -0.1, k); }),
       lab('Spojenie łonowe', '', '#7d6152', 'ghost', function (k) { return skinP(LM.pubis[0], LM.pubis[1], -0.1, k); }),
-      lab('Mięsień prosty brzucha', '', '#b04a42', 'ghost', function (k) { return sideOf() >= 0 ? skinP(2.2, -9.2, 0.3, k) : skinP(-2.2, -9.2, 0.3, k); }),
+      lab('Mięsień prosty brzucha', '', '#b04a42', 'ghost', function (k) { return sideOf() >= 0 ? skinP(2.2 + RD(-9.2), -9.2, 0.3, k) : skinP(-2.2 - RD(-9.2), -9.2, 0.3, k); }),
       lab('Prawa strona chorego', '', '#56636f', 'ghost', function (k) { return skinP(-9.6, 10.5, -0.2, k); }),
       lab('Lewa strona chorego', '', '#56636f', 'ghost', function (k) { return skinP(9.6, 10.5, -0.2, k); }),
       lab('Naczynia nabrzuszne dolne', '', '#b83227', 'ghost', function (k) { return sideOf() >= 0 ? skinP(4.7, -11.8, 1.0, k) : skinP(-4.7, -11.8, 1.0, k); })];

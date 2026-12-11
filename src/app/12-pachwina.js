@@ -120,11 +120,13 @@
         return (lower ? -1 : 1) * g * Math.exp(-dd * dd / 5.5);
       }
       function bulge(s, t, st) { var p = G.xy(s, t), r2 = Math.pow(p[0] - sacC[0], 2) + Math.pow(p[1] - sacC[1], 2); return 0.32 * st.sac * Math.exp(-r2 / 1.1); }
-      var mSkin = mat(GR_COL.skin, { rough: 0.8 }), mFat = mat(GR_COL.fat, { rough: 0.85 });
+      // skóra i tkanka podskórna w stylu tułowia ze slajdu „Dostęp” (półprzezroczyste — bez osobnej nieprzezroczystej bryły; uwaga autora 2026-12-08),
+      // ściana rany (brzeg tkanki podskórnej) czytelna jak ściana przekroju
+      var mSkin = mat(GR_COL.skin, { rough: 0.8, op: 0.62, dw: false }), mFat = mat(GR_COL.fat, { rough: 0.85, op: 0.3, dw: false }), mFatE = mat(GR_COL.fat, { rough: 0.85, op: 0.85, dw: false });
       function slab(lower) {
         var tr = lower ? function () { return [TB, TS]; } : function () { return [TS, TT]; }, nt = lower ? 30 : 34;
         var top = surf(NS, nt, [S0, S1], tr, mSkin), bot = surf(NS, nt, [S0, S1], tr, mFat);
-        var edges = [strip(NS, mFat), strip(NS, mFat), strip(nt, mFat), strip(nt, mFat)];
+        var edges = [strip(NS, mFatE), strip(NS, mFatE), strip(nt, mFatE), strip(nt, mFatE)];
         edges.forEach(function (e, k) { e.mesh.visible = k === (lower ? 1 : 0); });   // tylko ściana rany; brzegi bryły pod skórą podbrzusza
         return { lower: lower, top: top, bot: bot, edges: edges, nt: nt, tr: tr };
       }
@@ -132,7 +134,7 @@
       // tułów ze slajdu „Dostęp” (12-powloki: wallTorso) wokół bryły pachwiny — ten sam model ściany; skóra cofnięta w buforze głębi: na styku wygrywa bryła
       (function () {
         function inBlock(x, y) { var q = G.st(x, y); return q[0] > S0 + 0.01 && q[0] < S1 - 0.01 && q[1] > TB + 0.06 && q[1] < TT - 0.06; }
-        ant.torso = wallTorso({ clip: inBlock, behind: true, op: 1.2, res: 2.5 }); ant.body = ant.torso.grp; grp.add(ant.body);
+        ant.torso = wallTorso({ clip: inBlock, behind: true, op: 1.2, res: 4 });   // gęsta siatka — drobniejsze schodki na brzegu okna (bryła półprzezroczysta) ant.body = ant.torso.grp; grp.add(ant.body);
       })();
       ant.updSkin = function (st) {
         ant.slabs.forEach(function (sl) {
@@ -144,7 +146,7 @@
         });
       };
       // rozcięgno m. skośnego zewnętrznego: płat dolny (do więzadła) i górny; nacięcie wzdłuż linii split, pierścień powierzchowny = szczelina przy guzku
-      var mEO = mat(GR_COL.eo, { rough: 0.55 });
+      var mEO = mat(GR_COL.eo, { rough: 0.55, op: 0.6, dw: false });   // rozcięgno półprzezroczyste jak warstwy modelu powłok (ankieta autora 2026-12-11) — przez nie widać powrózek i m. skośny wewnętrzny
       function eoLo(s) { return G.split(Math.max(s, 0.06)) * sm((s + 0.05) / 0.11); }
       function eoGap(s, st) { var inc = st.eoInc > 0 ? bump(s, 0.12, 0.17 + 0.53 * st.eoInc, 0.5) : 0; return { ring: G.ringGap(s) * (1 - 0.5 * st.eoClose), open: st.eo * 1.15 * Math.max(inc, s < 0.2 && st.eoInc > 0 ? bump(s, 0.0, 0.4, 0.6) : 0) }; }
       ant.eoL = surf(48, 10, [0.0, S1], function (s) { return [0, Math.max(0.01, eoLo(s))]; }, mEO);
@@ -163,10 +165,10 @@
       function ioTop(s) { return D.fat + 0.12 + 0.46 * (1 - sm(s / 0.28)); }
       function ioTh(s) { return 0.14 + 0.32 * sm((s - 0.15) / 0.3); }
       function ioCol(s, t) { var p = G.xy(s, t), apo = Math.abs(p[0]) < B.rectLat(p[1]) - 0.3 || s < 0.13; return apo ? GR_COL.apo : GR_COL.io; }
-      ant.io = surf(64, 26, [S0, S1], function (s) { return [G.archIO(s), G.TW]; }, mat('#ffffff', { vc: true, rough: 0.75 }), ioCol);
-      ant.ioE = strip(64, mat(GR_COL.io, { rough: 0.8 }));
+      ant.io = surf(64, 26, [S0, S1], function (s) { return [G.archIO(s), G.TW]; }, mat('#ffffff', { vc: true, rough: 0.75, op: 0.78, dw: false }), ioCol);
+      ant.ioE = strip(64, mat(GR_COL.io, { rough: 0.8, op: 0.9, dw: false }));
       // powięź poprzeczna (tylna ściana kanału)
-      ant.tf = surf(64, 30, [S0, S1], function () { return [0.0, G.TW]; }, mat(GR_COL.tf, { rough: 0.8 }));
+      ant.tf = surf(64, 30, [S0, S1], function () { return [0.0, G.TW]; }, mat(GR_COL.tf, { rough: 0.8, op: 0.7, dw: false }));   // jak warstwy modelu powłok — półprzezroczysta
       ant.tf.update(function (s, t, u, v, q) { wallP(s, t, D.tf, q); });
       ant.io.update(function (s, t, u, v, q) { wallP(s, t, ioTop(s), q); });
       (function () { var a = [], b = []; for (var i = 0; i <= 64; i++) { var s = S0 + (S1 - S0) * i / 64, t = G.archIO(s); a.push(wallP(s, t, ioTop(s))); b.push(wallP(s, t, ioTop(s) + ioTh(s))); } ant.ioE.set(a, b); })();
@@ -307,6 +309,10 @@
       // tło jamy brzusznej: ciemna kula wokół pola (widoczna tylko od środka) — brzegi modelu giną w ciemności jak poza zasięgiem światła optyki
       var cav = new THREE.Mesh(track(new THREE.SphereGeometry(26, 32, 20)), track(new THREE.MeshBasicMaterial({ color: '#24120f', side: THREE.BackSide, depthWrite: false })));
       cav.position.copy(IS(0.45, 1.0, 1.5)); cav.renderOrder = -1; grp.add(cav);
+      // tułów ze slajdu „Dostęp” od środka (ankieta autora 2026-12-11): ta sama ściana uniesiona odmą — mięśnie proste ze smugami, naczynia nabrzuszne,
+      // pępek, półprzezroczysta skóra; poza polem pachwiny (tam warstwy tego widoku: otrzewna, powięź, naczynia nabrzuszne dolne)
+      lap.torso = wallTorso({ k: LK, op: 0.85, clip: function (x, y) { var q = G.st(x, y); return q[0] > S0 - 0.03 && q[0] < S1 + 0.03 && q[1] > BOT - 0.15 && q[1] < TOPT + 0.15; } });
+      grp.add(lap.torso.grp);
       // nacięcie otrzewnej i szew (TAPP)
       var mCut = mat(A.COL.cut, { rough: 0.5 }), mSut = mat(GR_COL.suture, { rough: 0.5 });
       lap.incL = tubeMesh(mCut); setTube(lap.incL, smoothPL([[SA, tInc(SA)], [0.6, tInc(0.6)], [SB, tInc(SB)]], 40).map(function (p) { return IS(p.x, p.y, lap.base ? per0(p.x, p.y) + 0.03 : D.per); }), 0.05, 80);
@@ -395,6 +401,9 @@
     /* ---------- aktualizacja ---------- */
     var lastKey = '', tool = { d: d, grp: grp, overlay: false, labels: labels };
     tool.update = function (m) {
+      // slajd „Dostęp” (m < 0): sam wspólny model powłok (12-dostep) — scena zabiegu ukryta, światło sceny zwykłe
+      grp.visible = m >= -1e-3; M.light = LAP && grp.visible ? LAP_LIGHT : null;
+      if (!grp.visible) { labels.forEach(function (Lb) { Lb.alpha = 0; }); return; }
       var st = stateAt(m), key = m.toFixed(4);
       if (key !== lastKey) {
         lastKey = key;
@@ -421,7 +430,8 @@
       labels.forEach(function (Lb) { var p = Lb.fn(st, m); Lb.anchor = p ? grp.localToWorld(p.clone ? p.clone() : p) : null; Lb.alpha = Lb.when(st, m) ? 1 : 0; });
     };
     tool.test = { state: stateAt, IS: IS, wallP: wallP, lap: lap, ant: ant };
-    M.groin = tool; if (LAP) M.light = [0.42, 0.12, 0.08];   // światło sceny (półkula, kierunkowe, kontra) — resztę daje światło optyki
+    var LAP_LIGHT = [0.42, 0.12, 0.08];   // światło sceny (półkula, kierunkowe, kontra) w widoku laparoskopowym — resztę daje światło optyki
+    M.groin = tool; if (LAP) M.light = LAP_LIGHT;
     return tool;
   }
   TOOL_EXT.groin = makeGroin;
