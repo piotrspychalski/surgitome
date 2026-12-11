@@ -4897,11 +4897,14 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   root.ANAT = {
     PROCS: (function () {
       // ax — położenie wariantu w osiach karty (np. { zakres: 'posz', zesp: 'izo' }); bez osi — zwykła lista wariantów
-      var P = function (v, short, ax) { v.vshort = short; if (ax) v.ax = ax; return v; };
+      // base — dawna karta wariantu w karcie scalonej (piśmiennictwo, slajd „Dostęp”, krezka, guz: klucze dawnej karty, np. lh-iso → lh)
+      var P = function (v, short, ax, base) { v.vshort = short; if (ax) v.ax = ax; if (base) v.base = base; return v; };
       function one(an, short, title) { return { cat: an.cat, id: an.id, short: short || an.short, title: title || an.title, variants: [prepare(an)] }; }
-      // refsByVariant — piśmiennictwo tylko wariantu (karta scalona z kilku dawnych kart, id karty = id jednego z wariantów; 12-bibliografia)
-      function multi(cat, id, short, title, vs, axes, refsByVariant) {
-        var p = { cat: cat, id: id, short: short, title: title, variants: vs.map(prepare) }; if (axes) p.axes = axes; if (refsByVariant) p.refsByVariant = true; return p;
+      // o.refsByVariant (albo true) — piśmiennictwo wariantu i jego dawnej karty (v.base), bez pozycji karty (karta scalona z kilku dawnych, id karty = id jednej z nich; 12-bibliografia)
+      // o.vdef — id wariantu otwieranego po wejściu w kartę (zakładka, wyszukanie karty); „Dalej” z poprzedniej karty zaczyna od pierwszego wariantu
+      function multi(cat, id, short, title, vs, axes, o) {
+        var p = { cat: cat, id: id, short: short, title: title, variants: vs.map(prepare) }; if (axes) p.axes = axes; if (o === true) o = { refsByVariant: true };
+        if (o && o.refsByVariant) p.refsByVariant = true; if (o && o.vdef) p.vdef = o.vdef; return p;
       }
       /* osie wariantów (karta = jedna operacja, warianty wybierane w osiach; docs/TECHNICAL.md „Osie wariantów”): id osi, nazwa (PL, EN w DICT)
          i wartości w kolejności przycisków — { id, name, title? (podpowiedź) }; kombinacja bez wariantu jest w interfejsie wyszarzona */
@@ -4911,7 +4914,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
         { id: 'zesp', name: 'Zespolenie', vals: [{ id: 'ira', name: 'IRA', title: 'Zespolenie krętniczo-odbytnicze' }, { id: 'ipaa', name: 'IPAA', title: 'Zbiornik J z zespoleniem krętniczo-odbytowym' },
           { id: 'endi', name: 'Ileostomia końcowa', title: 'Bez zespolenia' }] }];
       // trzustka i drogi żółciowe (decyzja autora 2026-12-07): pankreatoduodenektomia — zakres × zespolenie trzustkowe; zespolenie żółciowo-jelitowe — jedna oś
-      var AX_PD = [{ id: 'zakres', name: 'Zakres', vals: [{ id: 'klas', name: 'Klasyczna z antrektomią', title: 'Sposobem Whipple’a' }, { id: 'ppd', name: 'Z zachowaniem odźwiernika', title: 'Traverso-Longmire (PPPD)' }] },
+      var AX_PD = [{ id: 'zakres', name: 'Zakres', vals: [{ id: 'klas', name: 'Whipple', title: 'Klasyczna z antrektomią' }, { id: 'ppd', name: 'Traverso-Longmire (PPPD)', title: 'Z zachowaniem odźwiernika' }] },
         { id: 'zesp', name: 'Zespolenie trzustkowe', vals: [{ id: 'pj', name: 'PJ', title: 'Zespolenie trzustkowo-jelitowe' }, { id: 'pg', name: 'PG', title: 'Zespolenie trzustkowo-żołądkowe' }] }];
       var AX_BIL = [{ id: 'zesp', name: 'Zespolenie', vals: [{ id: 'hj', name: 'HJ (Roux-en-Y)', title: 'Hepatikojejunostomia na pętli Roux' }, { id: 'cdd', name: 'Choledochoduodenostomia', title: 'Choledochoduodenostomia bok-do-boku' }] }];
       var esoP = multi('eso', 'esoph', 'Esofagektomia', 'Esofagektomia — warianty resekcji i rekonstrukcji', [P(esoAnat('il'), 'Ivor Lewis'), P(esoAnat('il', true), 'Ivor Lewis — bok-do-boku'), P(esoAnat('mck'), 'McKeown'), P(esoAnat('mck', true), 'McKeown — bok-do-boku'), P(esoAnat('the'), 'Przezrozworowa (Orringer)'), P(esoAnat('aki'), 'Akiyama'), P(esoAnat('col'), 'Interpozycja okrężnicy')]);
@@ -4973,7 +4976,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       LIST.forEach(function (p) { if (p.id === 'rh') p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([mesoRight(/^rh-ext/.test(v.id) ? 'ext' : 'rh')]); v.tumour = true; }); });
       // access — slajd „Dostęp” przed anatomią prawidłową (ANAT.ACCESS[klucz]): wszystkie zabiegi jelitowe
       // osobny dostęp wariantu (np. rh-ext); klucz tylko dla wariantu (gstom-stamm) — pozostałe warianty bez slajdu (PEG)
-      LIST.forEach(function (p) { p.variants.forEach(function (v) { var k = ACCESS[v.id] ? v.id : ACCESS[p.id] ? p.id : null; if (k) v.access = k; }); });
+      LIST.forEach(function (p) { p.variants.forEach(function (v) { var k = ACCESS[v.id] ? v.id : ACCESS[v.base] ? v.base : ACCESS[p.id] ? p.id : null; if (k) v.access = k; }); });
       // jelito cienkie: krezka z arkadami, naczyniami prostymi i węzłami
       LIST.forEach(function (p) { if (p.id === 'sb') p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([v.sbMeso]); delete v.sbMeso; }); });
       // żołądek (zabiegi onkologiczne): naczynia, sieci i stacje węzłowe JGCA (D2)
@@ -4982,16 +4985,16 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       LIST.forEach(function (p) { if (p.id === 'whip' || p.id === 'dp') p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([pancMeso(p.id === 'dp' ? 'dp' : v.id.split('-')[0], p.id === 'dp' ? [6, 1, 5] : [-6, -3, 6])]); v.notes = v.notes.concat([UP_NOTES[p.id === 'dp' ? 'dp' : 'pd']]); addSpleen(v); }); });   // mezopankreas wg wariantu: whip-… / pppd-… (RGA zachowana w PPPD)
       // przełyk: esofagektomie z rurą żołądkową (bez interpozycji okrężnicy) — łuk RGEA za rurą, stacje AJCC 8
       LIST.forEach(function (p) { if (p.id === 'esoph') p.variants.forEach(function (v) { var k = v.id.split('-')[1], st = v.objects.filter(function (o) { return o.id === 'stom' && o.post; })[0]; if (k !== 'col' && st) { v.cutTools = v.cutTools.concat([esoMeso(k, st, [-7, 2, 7])]); v.notes = v.notes.concat([UP_NOTES.eso, UP_NOTES[k]]); addSpleen(v); } }); });
-      // krezka lewej połowy: klucz karty (ML) albo wariantu (MLV — karta „Kolektomia”: tylko IRA i IPAA, kolektomie z ileostomią bez krezki z węzłami)
+      // krezka lewej połowy: klucz dawnej karty wariantu (ML, v.base) albo karty, albo wariantu (MLV — karta „Kolektomia”: tylko IRA i IPAA, kolektomie z ileostomią bez krezki z węzłami)
       var ML = { lh: 'lh', ar: 'ar', hartmann: 'hart', apr: 'apr', sig: 'sig', sf: 'sf' }, MLV = { ira: 'ira', ipaa: 'ipaa' };
       // ileostomie: krezka końcowego odcinka jelita krętego przechodzi z pętlą do stomii
       LIST.forEach(function (p) { if (p.id === 'ileo') p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([v.ileoMeso]); delete v.ileoMeso; }); });
       LIST.forEach(function (p) { if (p.id === 'appy') p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([v.appyMeso]); delete v.appyMeso; }); });   // krezka wyrostka
-      LIST.forEach(function (p) { p.variants.forEach(function (v) { var k = MLV[v.id] || ML[p.id]; if (k) v.cutTools = v.cutTools.concat([mesoLeft(v.id === 'ar-side' ? 'arp' : k)]); }); });
+      LIST.forEach(function (p) { p.variants.forEach(function (v) { var k = MLV[v.id] || ML[v.base || p.id]; if (k) v.cutTools = v.cutTools.concat([mesoLeft(v.id === 'ar-side' ? 'arp' : k)]); }); });
       // APR: krocze — cięcie wokół odbytu, rana i jej zamknięcie (po krezce, czasy w skali po przygotowaniu)
       LIST.forEach(function (p) { p.variants.forEach(function (v) { if (v.krocze) { v.cutTools = v.cutTools.concat([v.krocze]); delete v.krocze; } }); });   // APR, proktokolektomia
       // guz (przeciągany w kadrze „Prawidłowa”, położenie wspólne z „Wyborem zakresu resekcji”): także resekcje lewostronne i APR
-      LIST.forEach(function (p) { if (/^(lh|ar|apr|sig|sf)$/.test(p.id)) p.variants.forEach(function (v) { v.tumour = true; }); });
+      LIST.forEach(function (p) { p.variants.forEach(function (v) { if (/^(lh|ar|apr|sig|sf)$/.test(v.base || p.id)) v.tumour = true; }); });   // v.base — dawna karta wariantu w karcie scalonej
       // zabiegi lewostronne: końcowy odcinek jelita krętego tylko jako tło (przygaszony, wolny koniec zaokrąglony) — nie zasłania IMA/SB ani zespolenia
       // i nie wygląda na połączony z kolostomią (audyt 2026-11-24)
       function tiBg(v) { v.objects.forEach(function (o) { if (o.id === 'ti' && !o.opacity) { o.opacity = [[0, 0.42]]; o.capEnds = [0]; } }); }
@@ -5016,7 +5019,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       };
       LIST.forEach(function (p) { p.variants.forEach(function (v) {
         var f = ADAPT[v.id]; if (!f) return;
-        v.adapt = function (t) { var r = f(t); if (!r) return null; var a = prepare(r[0]); a.vshort = v.vshort; a.cutTools = a.cutTools.concat([r[1]]); a.tumour = true; a.tumourDef = v.tumourDef; if (/^(lh|ar|apr|sig|sf)/.test(v.id)) tiBg(a); a.adapted = t; a.access = v.access; return a; };   // tumourDef: bez niego guz wracał na wstępnicę (GUZ_DEF)
+        v.adapt = function (t) { var r = f(t); if (!r) return null; var a = prepare(r[0]); a.vshort = v.vshort; a.cutTools = a.cutTools.concat([r[1]]); a.tumour = true; a.tumourDef = v.tumourDef; if (/^(lh|ar|apr|sig|sf)/.test(v.id)) tiBg(a); a.adapted = t; a.access = v.access; a.base = v.base; a.ax = v.ax; return a; };   // tumourDef: bez niego guz wracał na wstępnicę (GUZ_DEF); base, ax: dawna karta i położenie w osiach także po przebudowie dla guza
       }); });
       var BAR = { sleeve: 1, rygb: 1, oagb: 1, ds: 1, bpd: 1 }, ORDER = ['eso', 'upper', 'bar', 'hpb', 'sb', 'colon'];
       LIST.forEach(function (p) { if (BAR[p.id]) p.cat = 'bar'; });
@@ -8548,7 +8551,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     else if (!curProc().split && (S.vi || 0) < curProc().variants.length - 1) switchVariant((S.vi || 0) + 1, curProc().distinct ? 'first' : 'firstVar');
     // „Wybór zakresu resekcji”: dalej — do resekcji wskazanej przez położenie guza (jak przycisk „Przejdź do resekcji”), nie do kolejnego zabiegu na liście
     else if (M && M.zakresGo && !SPLIT.on) switchAn(M.zakresGo.pi, 0, M.zakresGo.vi);
-    else { var L = navList(), p = L.indexOf(S.an); if (p >= 0 && p < L.length - 1) switchAn(L[p + 1], 0); }
+    else { var L = navList(), p = L.indexOf(S.an); if (p >= 0 && p < L.length - 1) switchAn(L[p + 1], 0, 0); }   // „Dalej” — od pierwszego wariantu (nie vdef), by przejść przez wszystkie
   }
   function prev() {
     if (S.frame > 0) goTo(S.frame - 1);
@@ -8591,10 +8594,12 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     S.cat = id; var L = catProcs(id);
     if (L.length && L.indexOf(S.an) < 0) switchAn(L[0], 0); else renderTabs();
   }
+  // wariant otwierany po wejściu w kartę: P.vdef (np. „Lewa połowa okrężnicy” → resekcja esicy), inaczej pierwszy
+  function vdefOf(P) { var k = P.vdef ? P.variants.map(function (v) { return v.id; }).indexOf(P.vdef) : 0; return k > 0 ? k : 0; }
   function switchAn(idx, frame, vi) {
     S.an = (idx + A.PROCS.length) % A.PROCS.length; S.highlight = null;
     if (S.cat !== A.PROCS[S.an].cat && !(S.cat === 'fav' && isFav(S.an))) S.cat = A.PROCS[S.an].cat;
-    S.vi = vi != null ? vi : frame === 'last' ? curProc().variants.length - 1 : 0;
+    S.vi = vi != null ? vi : frame === 'last' ? curProc().variants.length - 1 : vdefOf(curProc());
     FR = framesFor(curProc(), S.vi);
     renderTabs(); renderStrip();
     goTo(frame === 'last' ? FR.length - 1 : (frame || 0), { fade: true });
@@ -8789,7 +8794,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       var base = [p.short, p.title, DICT[p.short], DICT[p.title]].join(' ');
       p.variants.forEach(function (v, k) {
         var vt = p.variants.length > 1 ? [v.vshort, v.title, v.sub, DICT[v.vshort], DICT[v.title], DICT[v.sub]].join(' ') : [v.sub, DICT[v.sub]].join(' ');
-        SIDX.push({ i: i, k: k, multi: p.variants.length > 1, head: fold(base), vname: fold(v.vshort + ' ' + (DICT[v.vshort] || '')), text: fold(base + ' ' + vt) });
+        SIDX.push({ i: i, k: k, multi: p.variants.length > 1, head: fold(base), vname: fold(v.vshort + ' ' + (DICT[v.vshort] || '')), vtitle: p.variants.length > 1 ? fold(v.title + ' ' + (DICT[v.title] || '')) : '', text: fold(base + ' ' + vt) });
       });
     });
     return SIDX;
@@ -8799,11 +8804,15 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     if (!w.length) return out;
     searchIndex().forEach(function (e) {
       if (!w.every(function (x) { return e.text.indexOf(x) >= 0; })) return;
-      var procHit = w.every(function (x) { return e.head.indexOf(x) >= 0; }) && !(e.multi && w.some(function (x) { return e.vname.indexOf(x) >= 0; }));
+      // słowa spoza nazwy karty muszą wszystkie trafić w nazwę wariantu („lewa połowa” → karta, nie „Hemikolektomia lewa”; „left colon” ≠ „Colon interposition”)
+      var vw = w.filter(function (x) { return e.head.indexOf(x) < 0; });
+      var vHit = e.multi && vw.length > 0 && vw.every(function (x) { return e.vname.indexOf(x) >= 0; });
+      var procHit = !vw.length;
       var key = procHit && e.multi ? e.i + ':' : e.i + ':' + e.k;
       if (seen[key]) return; seen[key] = 1;
-      var vHit = e.multi && w.some(function (x) { return e.vname.indexOf(x) >= 0; });
-      out.push({ i: e.i, k: procHit && e.multi ? 0 : e.k, variant: !procHit && e.multi, score: vHit ? 0 : procHit ? 1 : 2 });
+      // pełny tytuł wariantu (np. dawna nazwa karty „Resekcja odbytnicy”, „Resekcja zagięcia śledzionowego”) przed trafieniem tylko w opisie
+      var tHit = !!e.vtitle && w.every(function (x) { return e.vtitle.indexOf(x) >= 0; });
+      out.push({ i: e.i, k: procHit && e.multi ? vdefOf(A.PROCS[e.i]) : e.k, variant: !procHit && e.multi, score: vHit ? 0 : procHit ? 1 : tHit ? 1.5 : 2 });
     });
     var named = {}; out.forEach(function (r) { if (r.score === 0) named[r.i] = 1; });
     return out.filter(function (r) { return !(named[r.i] && !r.variant); }).sort(function (a, b) { return a.score - b.score; }).slice(0, 14);
@@ -9792,8 +9801,12 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     ids.forEach(function (id) { (BIB.P[id] || []).forEach(function (x) { if (!seen[x[0]] && BIB.R[x[0]]) { seen[x[0]] = 1; out.push(x); } }); });
     return out.sort(function (a, b) { return (ROLES.indexOf(a[1]) - ROLES.indexOf(b[1])) || (BIB.R[a[0]].y - BIB.R[b[0]].y); });
   }
-  // P.refsByVariant — karta scalona z kilku (np. „Kolektomia”, id = ira): pozycje tylko wariantu, bo pod id karty są pozycje jednego z wariantów
-  function procRefIds(P, V) { return V && V.id !== P.id ? (P.refsByVariant ? [V.id] : [P.id, V.id]) : [P.id]; }
+  // P.refsByVariant — karta scalona z kilku dawnych (np. „Kolektomia”, id = ira): pozycje dawnej karty wariantu (V.base) i samego wariantu, bez pozycji karty
+  // (pod id karty są pozycje jednej z dawnych kart)
+  function procRefIds(P, V) {
+    if (P.refsByVariant && V) return V.base && V.base !== V.id ? [V.base, V.id] : [V.id];
+    return V && V.id !== P.id ? [P.id, V.id] : [P.id];
+  }
   function refLink(li, href, text) {
     var a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = text;
     li.appendChild(document.createTextNode(' ')); li.appendChild(a);
@@ -9821,7 +9834,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     var lastCat = null;
     A.PROCS.forEach(function (P) {
       if (P.split && P.published === false) return;
-      var ids = [P.id]; P.variants.forEach(function (v) { if (v.id !== P.id && BIB.P[v.id]) ids.push(v.id); });
+      var ids = [P.id]; P.variants.forEach(function (v) { [v.base, v.id].forEach(function (k) { if (k && ids.indexOf(k) < 0 && BIB.P[k]) ids.push(k); }); });   // także dawne karty (v.base)
       var list = refsFor(ids); if (!list.length) return;
       if (P.cat !== lastCat) { lastCat = P.cat; var h3 = document.createElement('h3'); h3.textContent = tr(catName[P.cat] || P.cat); box.appendChild(h3); }
       var h4 = document.createElement('h4'); h4.id = 'bib-' + P.id; h4.textContent = tr(P.title || P.short); box.appendChild(h4);

@@ -25,7 +25,7 @@ const has=(w,re)=>lblOn(w).some(e=>re.test(e.textContent));
   const WANT={ chole:['open','lap'], whip:['open','rob'], drain:['open'], hj:['open'], dp:['open','lap','rob'] };
   const hpb=A.PROCS.filter(p=>p.cat==='hpb'); ok(hpb.length===5,'kategoria (5 kart, osie wariantów 2026-12-07): '+hpb.map(p=>p.id));
   hpb.forEach(p=>{ ok(WANT[p.id],'zabieg bez oczekiwanego dostępu: '+p.id); if(!WANT[p.id]) return;
-    p.variants.forEach(v=>ok(v.access===p.id||(v.access===v.id&&A.ACCESS[v.id]),v.id+': brak dostępu ('+v.access+')'));
+    p.variants.forEach(v=>ok(v.access===p.id||((v.access===v.id||v.access===v.base)&&A.ACCESS[v.access]),v.id+': brak dostępu ('+v.access+')'));   // także klucz dawnej karty wariantu (v.base, np. pppd)
     const X=A.ACCESS[p.id], kinds=['open','lap','rob'].filter(k=>X&&X[k]); ok(kinds.join()===WANT[p.id].join(),p.id+': dostępy '+kinds);
     kinds.forEach(k=>{ const D=X[k]; ok(D.title&&D.text&&D.short,p.id+'/'+k+': brak tytułu, opisu lub podpisu');
       (D.ports||[]).forEach((P,i)=>{ ok(Math.abs(P.at[0])<B.W(P.at[1])*0.9&&P.at[1]<B.LM.xiph[1]&&P.at[1]>B.LM.pubis[1]+1,p.id+'/'+k+': port '+i+' poza powłokami');
@@ -41,6 +41,13 @@ const has=(w,re)=>lblOn(w).some(e=>re.test(e.textContent));
   ok(JSON.stringify(A.ALIAS.pppd)==='["whip","pppd-pj"]'&&JSON.stringify(A.ALIAS.cdd)==='["hj","cdd"]','ALIAS dawnych kart pppd i cdd');
   ok(!A.PROCS.some(p=>p.id==='pppd'||p.id==='cdd'),'dawne karty pppd lub cdd nadal na liście');
   ok(pd.refsByVariant&&bil.refsByVariant,'karty scalone bez piśmiennictwa wariantu');
+  // dawna karta wariantu (v.base; ui_66 pomija te warianty): piśmiennictwo, slajd „Dostęp” i mezopankreas z klucza dawnej karty
+  ok(pd.variants.map(v=>v.base).join()==='whip,whip,pppd,pppd'&&bil.variants.map(v=>v.base).join()==='hj,cdd','dawne karty wariantów (base): '+pd.variants.map(v=>v.base)+' / '+bil.variants.map(v=>v.base));
+  for(const p of [pd,bil]) for(let vi=0; vi<p.variants.length; vi++){ const v=p.variants[vi]; w.__sgTest.open(A.PROCS.indexOf(p),vi,0); await sleep(60);
+    const keys=new Set([].concat(A.BIB.P[v.base]||[],A.BIB.P[v.id]||[]).map(e=>e[0])), n=$('pRefsList').querySelectorAll('li').length;
+    ok(A.BIB.P[v.base]&&A.BIB.P[v.base].length>=2&&n===keys.size,v.id+': piśmiennictwo dawnej karty '+v.base+' ('+n+' w okienku, '+keys.size+' w danych)');
+    ok(v.access===v.base||v.access===v.id,v.id+': slajd „Dostęp” nie z dawnej karty ('+v.access+')'); }
+  ok(/Traverso/.test(A.BIB.P.pppd.map(e=>e.join(' ')).join(' ')),'piśmiennictwo dawnej karty pppd bez pracy Traverso');
   // 2. cięcia podżebrowe: 1,5–4 cm poniżej łuku żebrowego (y łuku przy tym samym x), strona wg zabiegu
   const costal=x=>{ const L=x<0?B.LM.costalR:B.LM.costalL; for(let i=1;i<L.length;i++){ const a=L[i-1],b=L[i]; if((x-a[0])*(x-b[0])<=0){ const u=(x-a[0])/(b[0]-a[0]); return a[1]+(b[1]-a[1])*u; } } return null; };
   const segD=(p,a,b)=>{ const ax=b[0]-a[0], ay=b[1]-a[1], t=Math.max(0,Math.min(1,((p[0]-a[0])*ax+(p[1]-a[1])*ay)/(ax*ax+ay*ay))); return Math.hypot(p[0]-a[0]-ax*t,p[1]-a[1]-ay*t); };

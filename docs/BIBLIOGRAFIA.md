@@ -354,7 +354,9 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 119. Strasberg SM, Pucci MJ, Brunt LM, Deziel DJ. Subtotal Cholecystectomy-"Fenestrating" vs "Reconstituting" Subtypes and the Prevention of Bile Duct Injury: Definition of the Optimal Procedure in Difficult Operative Conditions. J Am Coll Surg. 2016;222(1):89-96. [PubMed 26521077](https://pubmed.ncbi.nlm.nih.gov/26521077/) · [doi:10.1016/j.jamcollsurg.2015.09.019](https://doi.org/10.1016/j.jamcollsurg.2015.09.019)  
    *technika* — Cholecystektomia częściowa: odmiana „fenestrating” i „reconstituting”
 
-### Pankreatoduodenektomia sposobem Whipple’a — warianty zespolenia trzustkowego (`whip`)
+### Pankreatoduodenektomia — zakres i zespolenie trzustkowe (`whip`)
+
+*Warianty `whip-pj`, `whip-pg` (dawna karta `whip`):*
 
 120. Whipple AO, Parsons WB, Mullins CR. Treatment of carcinoma of the ampulla of Vater. Ann Surg. 1935;102(4):763-79. [PubMed 17856666](https://pubmed.ncbi.nlm.nih.gov/17856666/) · [doi:10.1097/00000658-193510000-00023](https://doi.org/10.1097/00000658-193510000-00023)  
    *opis oryginalny* — Opis oryginalny pankreatoduodenektomii (Whipple, Parsons, Mullins 1935)
@@ -375,7 +377,7 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 128. Varghese C, Bhat S, Wang TH, O'Grady G, Pandanaboyana S. Impact of gastric resection and enteric anastomotic configuration on delayed gastric emptying after pancreaticoduodenectomy: a network meta-analysis of randomized trials. BJS Open. 2021;5(3):zrab035. [PubMed 33989392](https://pubmed.ncbi.nlm.nih.gov/33989392/) · [doi:10.1093/bjsopen/zrab035](https://doi.org/10.1093/bjsopen/zrab035)  
    *wyniki badań* — Zakres resekcji żołądka i droga GJ (przed-/zaokrężnicza) a opóźnione opróżnianie żołądka
 
-### Pankreatoduodenektomia z zachowaniem odźwiernika (Traverso-Longmire) (`pppd`)
+*Warianty `pppd-pj`, `pppd-pg` (dawna karta `pppd`):*
 
 129. Traverso LW, Longmire WP Jr. Preservation of the pylorus in pancreaticoduodenectomy. Surg Gynecol Obstet. 1978;146(6):959-62. [PubMed 653575](https://pubmed.ncbi.nlm.nih.gov/653575/)  
    *opis oryginalny* — Opis oryginalny PD z zachowaniem odźwiernika (Traverso-Longmire)
@@ -411,7 +413,9 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 143. Diener MK, Seiler CM, Rossion I, Kleeff J, Glanemann M, Butturini G, et al. Efficacy of stapler versus hand-sewn closure after distal pancreatectomy (DISPACT): a randomised, controlled multicentre trial. Lancet. 2011;377(9776):1514-22. [PubMed 21529927](https://pubmed.ncbi.nlm.nih.gov/21529927/) · [doi:10.1016/S0140-6736(11)60237-7](https://doi.org/10.1016/S0140-6736(11)60237-7)  
    *technika* — DISPACT: zamknięcie kikuta staplerem vs szwem ręcznym, podobny odsetek przetok
 
-### Hepatikojejunostomia na pętli Roux (`hj`)
+### Zespolenie żółciowo-jelitowe — hepatikojejunostomia albo choledochoduodenostomia (`hj`)
+
+*Tylko wariant `hj`:*
 
 144. Hepp J, Couinaud C. [Approach to and use of the left hepatic duct in reparation of the common bile duct]. Presse Med. 1956;64(41):947-8. [PubMed 13335941](https://pubmed.ncbi.nlm.nih.gov/13335941/)  
    *opis oryginalny* — Dostęp do przewodu wątrobowego lewego w naprawie dróg żółciowych (Hepp–Couinaud)
@@ -430,7 +434,7 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 151. Cocca S, Casoni Pattacini G, Grova A, Esposito S, Lupo M, Ferrante M, et al. Biliary drainage in patients with altered anatomy: Literature review of different endoscopic approaches. World J Gastroenterol. 2026;32(2):113071. [PubMed 41551827](https://pubmed.ncbi.nlm.nih.gov/41551827/) · [doi:10.3748/wjg.v32.i2.113071](https://doi.org/10.3748/wjg.v32.i2.113071)  
    *endoskopia* — Drenaż żółci w zmienionej anatomii: enteroskopia, EUS, dostęp przezskórny
 
-### Choledochoduodenostomia bok-do-boku (`cdd`)
+*Tylko wariant `cdd`:*
 
 152. Escudero-Fabre A, Escallon A Jr, Sack J, Halpern NB, Aldrete JS. Choledochoduodenostomy. Analysis of 71 cases followed for 5 to 15 years. Ann Surg. 1991;213(6):635-42; discussion 643-4. [PubMed 2039295](https://pubmed.ncbi.nlm.nih.gov/2039295/) · [doi:10.1097/00000658-199106000-00014](https://doi.org/10.1097/00000658-199106000-00014)  
    *technika* — Wyniki odległe CDD; warunek: przewód > 16 mm, zespolenie > 14 mm
@@ -888,6 +892,8 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
    *wyniki badań* — BIOPEX: zamknięcie krocza pierwotne vs siatka biologiczna (po ELAPE) — gojenie rany krocza
 
 ### Kolektomia — zakres i zespolenie (`ira`)
+
+*Tylko wariant `ira`:*
 
 315. Herzig DO, Buie WD, Weiser MR, You YN, Rafferty JF, Feingold D, et al. Clinical Practice Guidelines for the Surgical Treatment of Patients With Lynch Syndrome. Dis Colon Rectum. 2017;60(2):137-43. [PubMed 28059909](https://pubmed.ncbi.nlm.nih.gov/28059909/) · [doi:10.1097/DCR.0000000000000785](https://doi.org/10.1097/DCR.0000000000000785)  
    *wytyczne / konsensus* — Zespół Lyncha: kolektomia całkowita z IRA jako opcja przy raku okrężnicy
