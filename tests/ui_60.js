@@ -1,5 +1,5 @@
 // SURGITOME — (c) 2026 Piotr Spychalski, MD, PhD, Medical University of Gdańsk · piotr.spychalski@gumed.edu.pl · ORCID 0000-0001-7111-4660 · MIT License
-// Przełyk (test ui_60) — slajd „Dostęp” w esofagektomii (decyzja autora 2026-11-25): model tułowia (szyja, klatka piersiowa, nadbrzusze); Ivor Lewis, McKeown
+// Przełyk (test ui_60) — jedna karta „Esofagektomia” z osiami „Operacja” × „Zespolenie” (autor 7.12.2026); slajd „Dostęp” w esofagektomii (decyzja autora 2026-11-25): model tułowia (szyja, klatka piersiowa, nadbrzusze); Ivor Lewis, McKeown
 // i Akiyama — otwarty, hybrydowy, małoinwazyjny (MIE), robotyczny (RAMIE); przezrozworowa — otwarty i laparoskopowy; interpozycja okrężnicy — otwarty.
 // Kolejność etapów (Ivor Lewis: brzuch → klatka; McKeown: klatka → brzuch → szyja), torakotomia tylno-boczna prawa (Ivor Lewis V, McKeown IV
 // przestrzeń międzyżebrowa) poniżej kąta dolnego łopatki, trokary torakoskopii i robota po prawej stronie, cięcie na szyi po lewej (4–8 cm),
@@ -55,6 +55,21 @@ const CM=1.64;   // 1 jednostka modelu ≈ 1,64 cm
       });
     });
   }
+  // osie wariantów (autor 7.12.2026): jedna karta „Esofagektomia”, „Operacja” × „Zespolenie”; zespolenie tylko w Ivorze Lewisie i McKeownie
+  ok(P.short==='Esofagektomia'&&A.PROCS.filter(p=>p.cat==='eso').length===1,'przełyk: więcej niż jedna karta albo inna nazwa');
+  ok(P.axes&&P.axes.map(a=>a.id+':'+a.vals.map(q=>q.id).join('/')).join(' ')==='op:il/mck/the/aki/col zesp:kdb/bdb','esofagektomia: osie '+(P.axes&&JSON.stringify(P.axes.map(a=>a.id))));
+  ok(P.variants.map(v=>v.id+'='+(v.ax.op)+(v.ax.zesp?'+'+v.ax.zesp:'')).join()==='eso-il=il+kdb,eso-il-ss=il+bdb,eso-mck=mck+kdb,eso-mck-ss=mck+bdb,eso-the=the,eso-aki=aki,eso-col=col','esofagektomia: położenie wariantów w osiach');
+  { const vid=()=>A.PROCS[S.an].variants[S.vi||0].id, groups=()=>[...$('variants').querySelectorAll('.vaxis')], btn=(a,v)=>$('variants').querySelector('.vbtn[data-ax="'+a+'"][data-val="'+v+'"]');
+    const pressed=()=>groups().map(g=>[...g.querySelectorAll('.vbtn')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.val).join('+')).join('|');
+    w.__sgTest.open(an,0,1); await sleep(60);
+    ok($('variants').classList.contains('axes')&&groups().length===2&&pressed()==='il|kdb','Ivor Lewis: dwa rzędy osi ('+groups().length+', '+pressed()+')');
+    btn('zesp','bdb').click(); await sleep(300); ok(vid()==='eso-il-ss'&&pressed()==='il|bdb','Ivor Lewis bok-do-boku: '+vid());
+    btn('op','the').click(); await sleep(300); ok(vid()==='eso-the'&&groups().length===1&&pressed()==='the','przezrozworowa: oś zespolenia nie ukryta ('+groups().length+')');
+    btn('op','mck').click(); await sleep(300); ok(vid()==='eso-mck'&&groups().length===2&&pressed()==='mck|kdb','McKeown po przezrozworowej: '+vid()+' '+pressed());
+    btn('zesp','bdb').click(); await sleep(300); ok(vid()==='eso-mck-ss','McKeown bok-do-boku: '+vid());
+    btn('op','il').click(); await sleep(300); ok(vid()==='eso-il-ss'&&pressed()==='il|bdb','Ivor Lewis z McKeowna bok-do-boku: zespolenie nie zostało ('+vid()+')');
+    btn('op','col').click(); await sleep(300); ok(vid()==='eso-col'&&groups().length===1,'interpozycja okrężnicy: '+vid());
+    await sleep(1500); }   // przełączenia wariantów idą przez wygaszenie ekranu — poczekaj, aż kolejka się skończy
   // przebieg slajdu: Ivor Lewis, dostęp otwarty — etap brzuszny, potem piersiowy (kamera i schemat ułożenia), elementy etapu 1 zostają
   w.__sgTest.open(an,0,0); await sleep(40); $('acc').querySelector('.accopt[data-acc="open"]').click(); await sleep(40); S.playing=false;
   let Tl=w.__sgTest.model().access; ok(Tl&&Tl.torso&&Tl.sets.open,'Ivor Lewis: brak narzędzia slajdu');
@@ -96,6 +111,7 @@ const CM=1.64;   // 1 jednostka modelu ≈ 1,64 cm
   w=boot('en'); await sleep(300); { const A2=w.ANAT, an2=A2.PROCS.findIndex(p=>p.id==='esoph'); w.__sgTest.open(an2,0,0); await sleep(40);
     const b=[...w.document.querySelectorAll('#acc .accopt')].filter(x=>!x.hidden).map(x=>x.querySelector('b').textContent).join();
     ok(b==='Open,Hybrid,Minimally invasive (MIE),Robotic','EN: przyciski '+b);
+    const vl=[...w.document.querySelectorAll('#variants .vaxis .vlabel')].map(x=>x.textContent).join('|'); ok(/Operation/.test(vl)&&/Anastomosis/.test(vl),'EN: nazwy osi '+vl);
     w.document.querySelector('#acc .accopt[data-acc="hyb"]').click(); await sleep(40); w.__sgTest.state().playing=false; w.__sgTest.at(-0.1); await sleep(20);
     const cap=w.document.getElementById('capTitle').textContent+' '+w.document.getElementById('capText').textContent;
     ok(/thoracic stage/.test(cap)&&!/[ąćęłńóśźż]/i.test(cap),'EN: podpis etapu: '+cap.slice(0,120));

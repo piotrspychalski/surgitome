@@ -104,13 +104,16 @@
     ];
     if (an.commonCuts) F.push({ k: 'cut', vi: v, kind: 'orbit', m0: 1, m1: 2, dur: 1 + 2.6 * an.commonCuts, cam: cut, short: 'Stapler', title: 'Przecięcie staplerem liniowym',
       cap: 'Stapler liniowy (typu Endo GIA) zaciska tkankę, zakłada po obu stronach linii cięcia rzędy zszywek (Endo GIA: po 3) i przecina tkankę nożem między nimi.' });
-    F.push({ k: 'remove', vi: v, kind: 'orbit', m0: 2, m1: 3, dur: 3.6, cam: cut, short: fx.remove[2], title: fx.remove[0], cap: fx.remove[1] });
+    // an.extract (zespolenia EEA): wydobycie, przecięcie koagulacją, szew kapciuchowy i kowadełko — dłuższy kadr z opisami etapów, kamera z przodu i z dołu
+    var ex = an.extract;
+    F.push(Object.assign({ k: 'remove', vi: v, kind: 'orbit', m0: 2, m1: 3, dur: ex ? 12 : 3.6, cam: cut, short: fx.remove[2], title: fx.remove[0], cap: fx.remove[1] },
+      ex ? { caps: ex.caps, cam: 'custom', camP: { t: [0.6, -12.6, 4.9], az: 38, el: 18, k: 0.68, tp: [0.0, -11.8, 5.4], kp: 1.0 } } : {}));
     if (an.mEnd > 3) {
-      var nT = (an.anastTools || []).length, caps = [[3, fx.recon[1]]];
+      var nT = (an.anastTools || []).length, caps = [[3, ex ? ex.back : fx.recon[1]]];
       if (nT) caps.push([4, an.anastText || fx.recon[1]]);
       caps.push([an.mEnd, fx.post]);
-      F.push({ k: 'var', vi: v, kind: 'orbit', m0: 3, m1: an.mEnd, dur: 5 + 3.2 * nT + (an.cutTools.length - an.commonCuts) * 2, cam: nT && an.focusVar ? 'focusVar' : nT && an.focus ? 'focus' : 'full',
-        short: fx.recon[2], title: fx.recon[0], cap: fx.recon[1], caps: caps });
+      F.push({ k: 'var', vi: v, kind: 'orbit', m0: 3, m1: an.mEnd, dur: 5 + 3.2 * nT + (an.cutTools.length - an.commonCuts) * 2 + (ex ? 2 : 0), cam: nT && an.focusVar ? 'focusVar' : nT && an.focus ? 'focus' : 'full',
+        short: fx.recon[2], title: fx.recon[0], cap: ex ? ex.back : fx.recon[1], caps: caps });
     } else F[F.length - 1].caps = [[2, fx.remove[1]], [3, fx.post]];
     F.push({ k: 'endo', vi: v, kind: 'endo', m0: an.mEnd, route: 'post', short: 'Endoskopia', title: (an.endoTitles || [])[1] || 'Endoskopia po operacji', cap: fx.endoPost });
     // dostęp operacyjny (okno wyboru, powłoki, cięcia i trokary): przed anatomią prawidłową, oś czasu m −1 → −0,02

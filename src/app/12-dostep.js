@@ -125,7 +125,7 @@
       (D.ports || []).forEach(function (p, i) { if (i !== D.first) order.push(i); });
       (D.ports || []).forEach(function (p, i) {
         var r = p.mm >= 12 ? 0.36 : p.mm >= 8 ? 0.27 : 0.2, robot = D.robot && !p.assist, tg = new THREE.Group();
-        var cm = mat(robot ? '#c9ced3' : '#9aa3ab', 1, { metalness: 0.6, roughness: 0.35, depthWrite: true, side: THREE.FrontSide }), hm = mat(robot ? '#1e2327' : p.mm >= 12 ? '#2c3338' : '#3d6e8f', 1, { roughness: 0.5, depthWrite: true, side: THREE.FrontSide });
+        var cm = mat(robot ? '#c9ced3' : '#9aa3ab', 1, { metalness: 0.6, roughness: 0.35, depthWrite: true, side: THREE.FrontSide }), hm = mat(robot ? '#1e2327' : p.mm >= 12 ? '#2c3338' : '#071433', 1, { roughness: 0.5, depthWrite: true, side: THREE.FrontSide });
         var can = new THREE.Mesh(track(new THREE.CylinderGeometry(r, r, 4.1, 18)), cm); can.position.y = -0.35;   // od +1,7 (na zewnątrz) do −2,4 (w jamie brzusznej)
         var head = new THREE.Mesh(track(new THREE.CylinderGeometry(r * 2.3, r * 2.0, 0.9, 20)), hm); head.position.y = 2.15;
         tg.add(can, head);

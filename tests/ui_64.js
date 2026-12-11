@@ -32,7 +32,7 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   // --- dane: osie, identyfikatory wariantów, scalone karty
   const P=id=>A.PROCS.find(p=>p.id===id);
   ok(!P('ipaa')&&!P('tcei'),'dawne karty ipaa/tcei nadal są na liście');
-  ok(JSON.stringify(A.ALIAS)===JSON.stringify({ipaa:['ira','ipaa'],tcei:['ira','stc'],pppd:['whip','pppd-pj'],cdd:['hj','cdd']}),'ANAT.ALIAS: '+JSON.stringify(A.ALIAS));   // pppd, cdd — trzustka (ui_62)
+  ok(JSON.stringify(A.ALIAS.ipaa)==='["ira","ipaa"]'&&JSON.stringify(A.ALIAS.tcei)==='["ira","stc"]','ANAT.ALIAS: '+JSON.stringify(A.ALIAS));   // inne karty scalone (np. bariatria) — ui_63
   const RH=P('rh'), KOL=P('ira');
   ok(RH&&RH.axes&&RH.variants.map(v=>v.id).join()==='rh-iso,rh-anti,rh-ext,rh-ext-anti','hemikolektomia prawa: warianty '+(RH&&RH.variants.map(v=>v.id)));
   ok(RH.axes.map(a=>a.id+':'+a.vals.map(q=>q.id).join('/')).join(' ')==='zakres:typ/posz zesp:izo/feea','hemikolektomia prawa: osie');

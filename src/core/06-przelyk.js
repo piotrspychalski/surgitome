@@ -59,14 +59,14 @@
         'Rura z krzywizny większej (linia staplera równoległa do krzywizny większej, krzywizna mniejsza usunięta) przeprowadzona tylnym śródpiersiem; zespolenie przełykowo-żołądkowe powyżej żyły nieparzystej. Łuk żyły nieparzystej zwykle podwiązany i przecięty (na schemacie pozostawiony).',
         'W kontroli: nieszczelność, zwężenie, niedokrwienie szczytu rury, zaleganie w rurze.'],
       resect: 'Dolna i środkowa część przełyku z wpustem i krzywizną mniejszą; przecięcie przełyku w klatce piersiowej powyżej żyły nieparzystej.',
-      recon: ['Rura żołądkowa w tylnym śródpiersiu', 'Rura żołądkowa podciągnięta tylnym śródpiersiem; zespolenie przełykowo-żołądkowe w klatce piersiowej (szew ręczny, stapler liniowy lub okrężny).'],
+      recon: ['Rura żołądkowa w tylnym śródpiersiu', 'Rura żołądkowa podciągnięta tylnym śródpiersiem; zespolenie przełykowo-żołądkowe koniec-do-boku w klatce piersiowej (stapler okrężny albo szew ręczny).'],
       post: 'Rura żołądkowa biegnie od zespolenia na wysokości łuku żyły nieparzystej (ok. Th4) do odźwiernika.', endo: 'Od przełyku przez zespolenie w klatce piersiowej do początku rury żołądkowej.' },
     mck: { short: 'McKeown', title: 'Esofagektomia sposobem McKeowna (z trzech dostępów)', sub: 'Dostęp przez prawą jamę opłucnej, brzuszny i szyjny; zespolenie na szyi',
       notes: ['Subtotalna resekcja przełyku; przy guzach środkowej i górnej części przełyku piersiowego.',
         'Rura żołądkowa w tylnym śródpiersiu (w łożu przełyku); zespolenie przełykowo-żołądkowe na szyi. Łuk żyły nieparzystej zwykle podwiązany i przecięty (na schemacie pozostawiony).',
         'Zespolenie szyjne: nieszczelność ok. 3 razy częstsza niż w klatce, często z szerzeniem do śródpiersia; większe ryzyko porażenia nerwu krtaniowego wstecznego i zwężenia.'],
       resect: 'Cały przełyk piersiowy i brzuszny z wpustem i krzywizną mniejszą; przecięcie przełyku na szyi.',
-      recon: ['Rura żołądkowa do szyi', 'Rura żołądkowa podciągnięta tylnym śródpiersiem do szyi; zespolenie przełykowo-żołądkowe szyjne.'],
+      recon: ['Rura żołądkowa do szyi', 'Rura żołądkowa podciągnięta tylnym śródpiersiem do szyi; zespolenie przełykowo-żołądkowe szyjne koniec-do-boku (szew ręczny albo stapler okrężny).'],
       post: 'Rura żołądkowa od szyi do odźwiernika, w łożu przełyku.', endo: 'Zespolenie szyjne na wysokości otworu górnego klatki piersiowej (ok. 18–20 cm od siekaczy), tuż za nim początek rury żołądkowej.' },
     the: { short: 'Przezrozworowa (Orringer)', title: 'Esofagektomia przezrozworowa (Orringer)', sub: 'Bez torakotomii: dostęp brzuszny i szyjny, tępe wypreparowanie przełyku przez rozwór',
       notes: ['Bez otwierania klatki piersiowej; ograniczona limfadenektomia śródpiersiowa.',
@@ -144,7 +144,7 @@
         ] }
       : [{ obj: 'esoStump', note: neck ? 'Przełyk szyjny' : 'Przełyk' }, { obj: 'stom', to: tAfter(conP, conP[0]), note: neck ? 'Za zespoleniem szyjnym — początek rury żołądkowej' : 'Za zespoleniem w klatce — początek rury żołądkowej' }];
     return {
-      cat: 'eso', id: 'eso-' + kind + (S2 ? '-ss' : ''), short: T.short, title: T.title + (S2 ? ': zespolenie bok-do-boku' : ''), sub: S2 ? T.sub + '; zespolenie bok-do-boku staplerem liniowym' : T.sub,
+      cat: 'eso', id: 'eso-' + kind + (S2 ? '-ss' : ''), short: T.short, title: T.title + (S2 ? ': zespolenie bok-do-boku' : kind === 'il' || kind === 'mck' ? ': zespolenie koniec-do-boku' : ''), sub: S2 ? T.sub + '; zespolenie bok-do-boku staplerem liniowym' : T.sub,
       notes: S2 ? T.notes.slice(0, 2).concat(['Zespolenie bok-do-boku: przełyk zamknięty staplerem i ułożony wzdłuż rury żołądkowej; stapler liniowy tworzy wspólne światło, otwór po staplerze zamknięty szwem.',
         'W endoskopii na wprost widać ślepy kikut przełyku (za linią zszywek), a wejście do rury żołądkowej jest z boku — kikut bywa mylnie rozpoznawany jako uchyłek, przetoka lub patologia.',
         'Szczyt rury żołądkowej powyżej zespolenia również jest ślepo zakończony.']) : T.notes,
