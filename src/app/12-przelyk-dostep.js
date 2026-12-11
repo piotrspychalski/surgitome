@@ -119,7 +119,7 @@
         (ph.ports || []).forEach(function (p, i) { if (i !== ph.first) order.push(i); });
         (ph.ports || []).forEach(function (p, i) {
           var r = p.mm >= 12 ? 0.36 : p.mm >= 10 ? 0.32 : p.mm >= 8 ? 0.27 : 0.2, robot = ph.robot && !p.assist, tg = new THREE.Group();
-          var cm = mat(robot ? '#c9ced3' : '#9aa3ab', 1, { metalness: 0.6, roughness: 0.35, depthWrite: true, side: THREE.FrontSide }), hm = mat(robot ? '#1e2327' : p.mm >= 10 ? '#2c3338' : '#071433', 1, { roughness: 0.5, depthWrite: true, side: THREE.FrontSide });
+          var cm = mat(robot ? '#c9ced3' : '#9aa3ab', 1, { metalness: 0.6, roughness: 0.35, depthWrite: true, side: THREE.FrontSide }), hm = mat(robot ? '#1e2327' : p.mm >= 10 ? '#2c3338' : '#3d6e8f', 1, { roughness: 0.5, depthWrite: true, side: THREE.FrontSide });
           var can = new THREE.Mesh(track(new THREE.CylinderGeometry(r, r, 4.1, 18)), cm); can.position.y = -0.35;
           var head = new THREE.Mesh(track(new THREE.CylinderGeometry(r * 2.3, r * 2.0, 0.9, 20)), hm); head.position.y = 2.15;
           tg.add(can, head);

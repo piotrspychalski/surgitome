@@ -135,7 +135,7 @@
     if (an.access) F.unshift({ k: 'access', vi: v, kind: 'orbit', m0: -1, m1: -0.02, dur: A.ACCESS[an.access].dur || 11, cam: 'custom', camP: A.ACCESS[an.access].cam || { t: [0, -4.4, 0.8], az: 0, el: 12, k: 1.08 }, short: 'Dostęp', title: 'Dostęp operacyjny',
       cap: accPrompt(A.ACCESS[an.access]) });
     F.push({ k: 'ct', vi: v, kind: 'ct', m0: an.mEnd, m1: an.mEnd, cam: 'front', short: 'TK', title: 'TK — przekroje poprzeczne (schemat)',
-      cap: 'Przekroje od najwyższego. Suwak, kółko myszy nad obrazem lub strzałki ↑/↓ zmieniają poziom; „Przejazd” (spacja) prowadzi z góry na dół. Kontrast doustny wypełnia drogę pokarmową; odcinki wyłączone i drogi żółciowe zawierają płyn.' });
+      cap: 'Przekroje od najwyższego. Suwak, przeciągnięcie myszą lub palcem po obrazie (w dół — niżej, jak w stacji radiologicznej), kółko myszy albo strzałki ↑/↓ zmieniają poziom; „Przejazd” (spacja) prowadzi z góry na dół. Kontrast doustny wypełnia drogę pokarmową; odcinki wyłączone i drogi żółciowe zawierają płyn.' });
     F.forEach(function (fr, i) { fr.num = String(i + 1); });
     return F;
   }
