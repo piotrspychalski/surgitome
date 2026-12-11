@@ -33,6 +33,8 @@ function boot(){ const dom=new JSDOM(html,{runScripts:'outside-only',pretendToBe
     ok(axb.filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.val).join()==='rh','po wejściu w kartę nie prawa hemihepatektomia');
     ok(['lv-b23','lv-lh','lv-alpps'].every(id=>String(w.ANAT.ALIAS[id])==='lv-rh,'+id),'ANAT.ALIAS: '+JSON.stringify(w.ANAT.ALIAS));
     ok(P.refsByVariant===true,'karta bez refsByVariant'); }
+  // koniec bieżącego kadru bez czekania na animację (przy obciążonym komputerze animacja w jsdom nie zdąża w stałym czasie)
+  const toEnd=async()=>{ const S=w.__sgTest.state(); S.playing=false; w.__sgTest.at(w.__sgTest.frames()[S.frame].m1); await sleep(300); };
   const lbl=()=>[...D.querySelectorAll('#labels .lbl')].filter(e=>e.style.display!=='none'&&+(e.style.opacity||1)>0.3).map(e=>e.querySelector('b').textContent);
   const WANT={'Bisegmentektomia II/III':['Szypuła segmentu II (podwiązana)','Szypuła segmentu III (podwiązana)','Żyła wątrobowa lewa (stapler)','Pozostała wątroba: I, IV–VIII'],
     'Prawa hemihepatektomia':['Tętnica wątrobowa prawa (podwiązana)','Prawa gałąź żyły wrotnej (podwiązana)','Przewód wątrobowy prawy (przecięty)','Żyła wątrobowa prawa (stapler)','Pozostała wątroba: I–IV'],
@@ -62,7 +64,7 @@ function boot(){ const dom=new JSDOM(html,{runScripts:'outside-only',pretendToBe
     console.log(name,'| etykiety po:',L.length);
   }
   // ALPPS, koniec etapu I: podwiązana prawa gałąź PV i przecięte szypuły segmentu IV; struktury etapu II jeszcze nietknięte
-  { const st=[...D.querySelectorAll('.srow1 .step')]; st[2].click(); await sleep(4600); const L=lbl();
+  { const st=[...D.querySelectorAll('.srow1 .step')]; st[2].click(); await sleep(300); await toEnd(); const L=lbl();
     ['Prawa gałąź żyły wrotnej (podwiązana — etap I)','Szypuły segmentu IV (przecięte — etap I)'].forEach(x=>ok(L.includes(x),'ALPPS etap I: brak „'+x+'”: '+L.join('|')));
     ['Tętnica wątrobowa prawa','Żyła wątrobowa pośrodkowa (stapler)'].forEach(x=>ok(!L.includes(x),'ALPPS etap I: „'+x+'” już przecięta: '+L.join('|'))); }
   // guz: wariant „Metastazektomia” — kadr 1 położenie, kadr 2 wycięcie z marginesem (preparat odjeżdża, zostaje loża)
@@ -76,7 +78,7 @@ function boot(){ const dom=new JSDOM(html,{runScripts:'outside-only',pretendToBe
   // domyślne położenie (segment VIII): szypuła segmentu VIII w marginesie — przecięta, ostrzeżenie w podpisie
   ok(['p8','ha_p8','bd_p8'].every(x=>G.cut.includes(x)),'szypuła VIII nie w marginesie: '+G.cut.join(','));
   ok(/W marginesie leży szypuła lub żyła wątrobowa/.test($('capText').textContent),'brak ostrzeżenia o szypule w marginesie: '+$('capText').textContent);
-  D.querySelectorAll('.srow1 .step')[1].click(); await sleep(4600);
+  D.querySelectorAll('.srow1 .step')[1].click(); await sleep(300); await toEnd();
   ok($('capTitle').textContent==='Metastazektomia','kadr 2 metastazektomii: '+$('capTitle').textContent);
   let L=lbl(); ok(L.includes('Loża po metastazektomii'),'brak loży po metastazektomii: '+L.join('|'));
   G=w.__sgTest.lvTumor(); ok(G.res&&G.res.rings>=3,'za mało pierścieni podwiązań na kikutach: '+JSON.stringify(G.res));
@@ -99,7 +101,7 @@ function boot(){ const dom=new JSDOM(html,{runScripts:'outside-only',pretendToBe
     w.__sgTest.lvTumor(p); await sleep(30); ok($('capTitle').textContent===want,'guz '+p+': '+$('capTitle').textContent+' (chciano '+want+')');
     ok(/Pozostaje ok\. \d+% miąższu/.test($('capText').textContent),'brak odsetka: '+$('capText').textContent);
     if(pct) ok(new RegExp('Pozostaje ok\\. '+pct+'% miąższu').test($('capText').textContent),want+': odsetek inny niż '+pct+'%: '+$('capText').textContent);
-    D.querySelectorAll('.srow1 .step')[1].click(); await sleep(6600); L=lbl();
+    D.querySelectorAll('.srow1 .step')[1].click(); await sleep(300); await toEnd(); L=lbl();
     ligs.forEach(x=>ok(L.includes(x),want+': brak „'+x+'”: '+L.join('|')));
     if(/hemihepatektomia/.test(want)) ok(!L.some(x=>/Szypuł/.test(x)),want+': szypuły segmentów podwiązywane obok podwiązania we wnęce: '+L.join('|'));
     ok(L.includes('Pozostała wątroba')&&!L.includes('Preparat'),want+': koniec resekcji: '+L.join('|'));
