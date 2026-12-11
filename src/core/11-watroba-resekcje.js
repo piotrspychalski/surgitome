@@ -175,8 +175,19 @@
     // metastazektomia: naczynie (szypuła, żyła wątrobowa) w kuli guza z marginesem — przecięte i podwiązane na brzegu loży
     vesWarn: 'W marginesie leży szypuła lub żyła wątrobowa: jej przecięcie pozbawia dopływu lub odpływu miąższ obwodowo od guza — wtedy rozważa się resekcję anatomiczną.',
     anatRes: 'Podwiązanie szypuł usuwanych segmentów, linia demarkacyjna, przecięcie miąższu i usunięcie segmentów:' };
-  function one(an) { return { cat: 'liver', id: an.id, short: an.short, title: an.title, variants: [an] }; }
+  /* jedna karta „Resekcja wątroby” zamiast dawnych lv-b23, lv-rh, lv-lh, lv-alpps (układ zatwierdzony przez autora 7.12.2026; docs/TECHNICAL.md „Osie wariantów”):
+     oś Zakres, kolejność przycisków = kolejność „dalej / wstecz”. Id wariantów bez zmian — klucze ACCESS i BIB.P (refsByVariant: piśmiennictwo tylko wariantu),
+     ścieżki statystyk zabieg/lv-rh/<id wariantu>. Id karty — dawne lv-rh (prawa hemihepatektomia), ona też otwiera się po wejściu w kartę (vdef). */
+  var AX_LV = [{ id: 'zakres', name: 'Zakres', vals: [{ id: 'b23', name: 'Bisegmentektomia II/III', title: 'Segmenty II i III (sekcja boczna lewa)' },
+    { id: 'lh', name: 'Lewa hemihepatektomia', title: 'Segmenty II–IV' }, { id: 'rh', name: 'Prawa hemihepatektomia', title: 'Segmenty V–VIII' },
+    { id: 'alpps', name: 'ALPPS', title: 'Dwuetapowa trisekcjonektomia prawa (segmenty IV–VIII)' }] }];
+  function axv(v, z) { v.vshort = v.short; v.ax = { zakres: z }; return v; }
+  var RESECT = { cat: 'liver', id: 'lv-rh', short: 'Resekcja wątroby', title: 'Resekcja wątroby — zakres', axes: AX_LV, refsByVariant: true, vdef: 'lv-rh',
+    variants: [axv(P_B23, 'b23'), axv(P_LH, 'lh'), axv(P_RH, 'rh'), axv(P_ALPPS, 'alpps')] };
+  if (A.checkAxes) A.checkAxes(RESECT);   // poprawność osi (08-narzedzia-os-czasu-lista.js)
+  // dawne id kart — ulubione zapisane w przeglądarce przechodzą na kartę „Resekcja wątroby” (08-nawigacja-ui.js)
+  A.ALIAS = A.ALIAS || {}; ['lv-b23', 'lv-lh', 'lv-alpps'].forEach(function (id) { A.ALIAS[id] = ['lv-rh', id]; });
   var at = 0; A.PROCS.forEach(function (p, i) { if (p.id === 'liver') at = i + 1; });
-  A.PROCS.splice.apply(A.PROCS, [at, 0].concat([TUMOR], [P_B23, P_RH, P_LH, P_ALPPS].map(one)));
+  A.PROCS.splice(at, 0, TUMOR, RESECT);
   A.LIVER.RES = RES;
 })(typeof window !== 'undefined' ? window : globalThis);

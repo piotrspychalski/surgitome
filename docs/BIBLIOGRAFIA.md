@@ -141,7 +141,9 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 
 ## Żołądek
 
-### Resekcja dystalna żołądka — warianty rekonstrukcji (`dg`)
+### Gastrektomia — zakres i odtworzenie (`dg`)
+
+*Warianty `b1`, `b2`, `b2br`, `dgry` (dawna karta `dg`):*
 
 41. Japanese Gastric Cancer Association. Japanese Gastric Cancer Treatment Guidelines 2021 (6th edition). Gastric Cancer. 2023;26(1):1-25. [PubMed 36342574](https://pubmed.ncbi.nlm.nih.gov/36342574/) · [doi:10.1007/s10120-022-01331-8](https://doi.org/10.1007/s10120-022-01331-8)  
    *wytyczne / konsensus* — Wytyczne JGCA: metody rekonstrukcji po resekcji dystalnej (B-I, B-II, Roux-en-Y)
@@ -196,7 +198,7 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 60. Chan DC, Fan YM, Lin CK, Chen CJ, Chen CY, Chao YC. Roux-en-Y reconstruction after distal gastrectomy to reduce enterogastric reflux and Helicobacter pylori infection. J Gastrointest Surg. 2007;11(12):1732-40. [PubMed 17876675](https://pubmed.ncbi.nlm.nih.gov/17876675/) · [doi:10.1007/s11605-007-0302-0](https://doi.org/10.1007/s11605-007-0302-0)  
    *wyniki badań* — Roux-en-Y: znacznie mniej refluksu jelitowo-żołądkowego niż Billroth II
 
-### Gastrektomia całkowita z rekonstrukcją Roux-en-Y (`tg`)
+*Tylko wariant `tg`:*
 
 61. Hutchison RL, Hutchison AL. César Roux and his original 1893 paper. Obes Surg. 2010;20(7):953-6. [PubMed 20373047](https://pubmed.ncbi.nlm.nih.gov/20373047/) · [doi:10.1007/s11695-010-0141-z](https://doi.org/10.1007/s11695-010-0141-z)  
    *opis oryginalny* — Oryginalna praca Roux (1893) w tłumaczeniu angielskim
@@ -356,7 +358,9 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 119. Strasberg SM, Pucci MJ, Brunt LM, Deziel DJ. Subtotal Cholecystectomy-"Fenestrating" vs "Reconstituting" Subtypes and the Prevention of Bile Duct Injury: Definition of the Optimal Procedure in Difficult Operative Conditions. J Am Coll Surg. 2016;222(1):89-96. [PubMed 26521077](https://pubmed.ncbi.nlm.nih.gov/26521077/) · [doi:10.1016/j.jamcollsurg.2015.09.019](https://doi.org/10.1016/j.jamcollsurg.2015.09.019)  
    *technika* — Cholecystektomia częściowa: odmiana „fenestrating” i „reconstituting”
 
-### Pankreatoduodenektomia sposobem Whipple’a — warianty zespolenia trzustkowego (`whip`)
+### Pankreatoduodenektomia — zakres i zespolenie trzustkowe (`whip`)
+
+*Warianty `whip-pj`, `whip-pg` (dawna karta `whip`):*
 
 120. Whipple AO, Parsons WB, Mullins CR. Treatment of carcinoma of the ampulla of Vater. Ann Surg. 1935;102(4):763-79. [PubMed 17856666](https://pubmed.ncbi.nlm.nih.gov/17856666/) · [doi:10.1097/00000658-193510000-00023](https://doi.org/10.1097/00000658-193510000-00023)  
    *opis oryginalny* — Opis oryginalny pankreatoduodenektomii (Whipple, Parsons, Mullins 1935)
@@ -377,7 +381,7 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 128. Varghese C, Bhat S, Wang TH, O'Grady G, Pandanaboyana S. Impact of gastric resection and enteric anastomotic configuration on delayed gastric emptying after pancreaticoduodenectomy: a network meta-analysis of randomized trials. BJS Open. 2021;5(3):zrab035. [PubMed 33989392](https://pubmed.ncbi.nlm.nih.gov/33989392/) · [doi:10.1093/bjsopen/zrab035](https://doi.org/10.1093/bjsopen/zrab035)  
    *wyniki badań* — Zakres resekcji żołądka i droga GJ (przed-/zaokrężnicza) a opóźnione opróżnianie żołądka
 
-### Pankreatoduodenektomia z zachowaniem odźwiernika (Traverso-Longmire) (`pppd`)
+*Warianty `pppd-pj`, `pppd-pg` (dawna karta `pppd`):*
 
 129. Traverso LW, Longmire WP Jr. Preservation of the pylorus in pancreaticoduodenectomy. Surg Gynecol Obstet. 1978;146(6):959-62. [PubMed 653575](https://pubmed.ncbi.nlm.nih.gov/653575/)  
    *opis oryginalny* — Opis oryginalny PD z zachowaniem odźwiernika (Traverso-Longmire)
@@ -413,7 +417,9 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 143. Diener MK, Seiler CM, Rossion I, Kleeff J, Glanemann M, Butturini G, et al. Efficacy of stapler versus hand-sewn closure after distal pancreatectomy (DISPACT): a randomised, controlled multicentre trial. Lancet. 2011;377(9776):1514-22. [PubMed 21529927](https://pubmed.ncbi.nlm.nih.gov/21529927/) · [doi:10.1016/S0140-6736(11)60237-7](https://doi.org/10.1016/S0140-6736(11)60237-7)  
    *technika* — DISPACT: zamknięcie kikuta staplerem vs szwem ręcznym, podobny odsetek przetok
 
-### Hepatikojejunostomia na pętli Roux (`hj`)
+### Zespolenie żółciowo-jelitowe — hepatikojejunostomia albo choledochoduodenostomia (`hj`)
+
+*Tylko wariant `hj`:*
 
 144. Hepp J, Couinaud C. [Approach to and use of the left hepatic duct in reparation of the common bile duct]. Presse Med. 1956;64(41):947-8. [PubMed 13335941](https://pubmed.ncbi.nlm.nih.gov/13335941/)  
    *opis oryginalny* — Dostęp do przewodu wątrobowego lewego w naprawie dróg żółciowych (Hepp–Couinaud)
@@ -432,7 +438,7 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 151. Cocca S, Casoni Pattacini G, Grova A, Esposito S, Lupo M, Ferrante M, et al. Biliary drainage in patients with altered anatomy: Literature review of different endoscopic approaches. World J Gastroenterol. 2026;32(2):113071. [PubMed 41551827](https://pubmed.ncbi.nlm.nih.gov/41551827/) · [doi:10.3748/wjg.v32.i2.113071](https://doi.org/10.3748/wjg.v32.i2.113071)  
    *endoskopia* — Drenaż żółci w zmienionej anatomii: enteroskopia, EUS, dostęp przezskórny
 
-### Choledochoduodenostomia bok-do-boku (`cdd`)
+*Tylko wariant `cdd`:*
 
 152. Escudero-Fabre A, Escallon A Jr, Sack J, Halpern NB, Aldrete JS. Choledochoduodenostomy. Analysis of 71 cases followed for 5 to 15 years. Ann Surg. 1991;213(6):635-42; discussion 643-4. [PubMed 2039295](https://pubmed.ncbi.nlm.nih.gov/2039295/) · [doi:10.1097/00000658-199106000-00014](https://doi.org/10.1097/00000658-199106000-00014)  
    *technika* — Wyniki odległe CDD; warunek: przewód > 16 mm, zespolenie > 14 mm
@@ -520,49 +526,51 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 182. Hasegawa K, Kokudo N, Imamura H, Matsuyama Y, Aoki T, Minagawa M, et al. Prognostic impact of anatomic resection for hepatocellular carcinoma. Ann Surg. 2005;242(2):252-9. [PubMed 16041216](https://pubmed.ncbi.nlm.nih.gov/16041216/) · [doi:10.1097/01.sla.0000171307.37401.db](https://doi.org/10.1097/01.sla.0000171307.37401.db)  
    *wyniki badań* — Resekcja anatomiczna korzystniejsza od nieanatomicznej w raku wątrobowokomórkowym
 
-### Bisegmentektomia II/III (`lv-b23`)
+### Resekcja wątroby — zakres (`lv-rh`)
 
-183. Strasberg SM, Belghiti J, Clavien PA, Gadzijev E, Garden JO, Lau WY, et al. The Brisbane 2000 terminology of liver anatomy and resections. HPB (Oxford). 2000;2(3):333-9. [doi:10.1016/S1365-182X(17)30755-4](https://doi.org/10.1016/S1365-182X(17)30755-4)  
+*Tylko wariant `lv-rh`:*
+
+183. Lortat-Jacob JL, Robert HG. [Well defined technic for right hepatectomy]. Presse Med. 1952;60(26):549-51. [PubMed 14948909](https://pubmed.ncbi.nlm.nih.gov/14948909/)  
+   *opis oryginalny* — Pierwszy opis „regulowanej” prawej hepatektomii z kontrolą szypuły we wnęce
+184. Strasberg SM, Belghiti J, Clavien PA, Gadzijev E, Garden JO, Lau WY, et al. The Brisbane 2000 terminology of liver anatomy and resections. HPB (Oxford). 2000;2(3):333-9. [doi:10.1016/S1365-182X(17)30755-4](https://doi.org/10.1016/S1365-182X(17)30755-4)  
    *wytyczne / konsensus* — Oryginalna terminologia IHPBA Brisbane 2000: segmenty, sekcje, hemiwątroby, nazwy resekcji
-184. Strasberg SM. Nomenclature of hepatic anatomy and resections: a review of the Brisbane 2000 system. J Hepatobiliary Pancreat Surg. 2005;12(5):351-5. [PubMed 16258801](https://pubmed.ncbi.nlm.nih.gov/16258801/) · [doi:10.1007/s00534-005-0999-7](https://doi.org/10.1007/s00534-005-0999-7)  
-   *wytyczne / konsensus* — Bisegmentektomia II/III = sekcjonektomia boczna lewa (Brisbane 2000)
-185. Abu Hilal M, Aldrighetti L, Dagher I, Edwin B, Troisi RI, Alikhanov R, et al. The Southampton Consensus Guidelines for Laparoscopic Liver Surgery: From Indication to Implementation. Ann Surg. 2018;268(1):11-8. [PubMed 29064908](https://pubmed.ncbi.nlm.nih.gov/29064908/) · [doi:10.1097/SLA.0000000000002524](https://doi.org/10.1097/SLA.0000000000002524)  
+185. Strasberg SM. Nomenclature of hepatic anatomy and resections: a review of the Brisbane 2000 system. J Hepatobiliary Pancreat Surg. 2005;12(5):351-5. [PubMed 16258801](https://pubmed.ncbi.nlm.nih.gov/16258801/) · [doi:10.1007/s00534-005-0999-7](https://doi.org/10.1007/s00534-005-0999-7)  
+   *wytyczne / konsensus* — Prawa hemihepatektomia = usunięcie segmentów V–VIII (Brisbane 2000)
+186. Abu Hilal M, Aldrighetti L, Dagher I, Edwin B, Troisi RI, Alikhanov R, et al. The Southampton Consensus Guidelines for Laparoscopic Liver Surgery: From Indication to Implementation. Ann Surg. 2018;268(1):11-8. [PubMed 29064908](https://pubmed.ncbi.nlm.nih.gov/29064908/) · [doi:10.1097/SLA.0000000000002524](https://doi.org/10.1097/SLA.0000000000002524)  
    *wytyczne / konsensus* — Wytyczne Southampton 2017: laparoskopowe resekcje wątroby — wskazania i wdrażanie
-186. Bismuth H. Surgical anatomy and anatomical surgery of the liver. World J Surg. 1982;6(1):3-9. [PubMed 7090393](https://pubmed.ncbi.nlm.nih.gov/7090393/) · [doi:10.1007/BF01656368](https://doi.org/10.1007/BF01656368)  
-   *anatomia* — Żyła wątrobowa lewa między segmentami II i III; anatomia lewej wątroby
-187. Couinaud C. Liver anatomy: portal (and suprahepatic) or biliary segmentation. Dig Surg. 1999;16(6):459-67. [PubMed 10805544](https://pubmed.ncbi.nlm.nih.gov/10805544/) · [doi:10.1159/000018770](https://doi.org/10.1159/000018770)  
-   *anatomia* — Szczelina pępkowa oddziela segment IV od segmentów II i III
-188. Starzl TE, Bell RH, Beart RW, Putnam CW. Hepatic trisegmentectomy and other liver resections. Surg Gynecol Obstet. 1975;141(3):429-37. [PubMed 1162576](https://pubmed.ncbi.nlm.nih.gov/1162576/)  
-   *technika* — Szypuły II/III podwiązywać na lewo od szczeliny pępkowej, by nie odnaczynić IV
-189. Chang SB, Palavecino M, Wray CJ, Kishi Y, Pisters PW, Vauthey JN. Modified Makuuchi incision for foregut procedures. Arch Surg. 2010;145(3):281-4. [PubMed 20231630](https://pubmed.ncbi.nlm.nih.gov/20231630/) · [doi:10.1001/archsurg.2010.7](https://doi.org/10.1001/archsurg.2010.7)  
+187. Bismuth H. Surgical anatomy and anatomical surgery of the liver. World J Surg. 1982;6(1):3-9. [PubMed 7090393](https://pubmed.ncbi.nlm.nih.gov/7090393/) · [doi:10.1007/BF01656368](https://doi.org/10.1007/BF01656368)  
+   *anatomia* — Płaszczyzna Cantliego wzdłuż żyły wątrobowej pośrodkowej dzieli wątrobę na prawą i lewą
+188. Abdalla EK, Denys A, Chevalier P, Nemr RA, Vauthey JN. Total and segmental liver volume variations: implications for liver surgery. Surgery. 2004;135(4):404-10. [PubMed 15041964](https://pubmed.ncbi.nlm.nih.gov/15041964/) · [doi:10.1016/j.surg.2003.08.024](https://doi.org/10.1016/j.surg.2003.08.024)  
+   *anatomia* — Lewa wątroba (II–IV) to średnio ok. 1/3 objętości (zakres 17–49%)
+189. Clavien PA, Petrowsky H, DeOliveira ML, Graf R. Strategies for safer liver surgery and partial liver transplantation. N Engl J Med. 2007;356(15):1545-59. [PubMed 17429086](https://pubmed.ncbi.nlm.nih.gov/17429086/) · [doi:10.1056/NEJMra065156](https://doi.org/10.1056/NEJMra065156)  
+   *technika* — Minimalna bezpieczna FLR zależy od czynności wątroby (zdrowa vs uszkodzona)
+190. Chang SB, Palavecino M, Wray CJ, Kishi Y, Pisters PW, Vauthey JN. Modified Makuuchi incision for foregut procedures. Arch Surg. 2010;145(3):281-4. [PubMed 20231630](https://pubmed.ncbi.nlm.nih.gov/20231630/) · [doi:10.1001/archsurg.2010.7](https://doi.org/10.1001/archsurg.2010.7)  
    *technika* — Cięcie J (Makuuchiego) w wersji zmodyfikowanej (bez przecinania mięśni międzyżebrowych) — dostęp otwarty
-190. Herman P, Krüger J, Lupinacci R, Coelho F, Perini M. Laparoscopic bisegmentectomy 6 and 7 using a Glissonian approach and a half-Pringle maneuver. Surg Endosc. 2013;27(5):1840-1. [PubMed 23389058](https://pubmed.ncbi.nlm.nih.gov/23389058/) · [doi:10.1007/s00464-012-2681-x](https://doi.org/10.1007/s00464-012-2681-x)  
+191. Herman P, Krüger J, Lupinacci R, Coelho F, Perini M. Laparoscopic bisegmentectomy 6 and 7 using a Glissonian approach and a half-Pringle maneuver. Surg Endosc. 2013;27(5):1840-1. [PubMed 23389058](https://pubmed.ncbi.nlm.nih.gov/23389058/) · [doi:10.1007/s00464-012-2681-x](https://doi.org/10.1007/s00464-012-2681-x)  
    *technika* — Laparoskopia: trokary w łuku przypominającym cięcie Makuuchiego, preparat wydobyty przez cięcie Pfannenstiela
-191. Macacari RL, Coelho FF, Bernardo WM, Kruger JAP, Jeismann VB, Fonseca GM, et al. Laparoscopic vs. open left lateral sectionectomy: An update meta-analysis of randomized and non-randomized controlled trials. Int J Surg. 2019;61:1-10. [PubMed 30496866](https://pubmed.ncbi.nlm.nih.gov/30496866/) · [doi:10.1016/j.ijsu.2018.11.021](https://doi.org/10.1016/j.ijsu.2018.11.021)  
+
+*Tylko wariant `lv-b23`:*
+
+192. Strasberg SM, Belghiti J, Clavien PA, Gadzijev E, Garden JO, Lau WY, et al. The Brisbane 2000 terminology of liver anatomy and resections. HPB (Oxford). 2000;2(3):333-9. [doi:10.1016/S1365-182X(17)30755-4](https://doi.org/10.1016/S1365-182X(17)30755-4)  
+   *wytyczne / konsensus* — Oryginalna terminologia IHPBA Brisbane 2000: segmenty, sekcje, hemiwątroby, nazwy resekcji
+193. Strasberg SM. Nomenclature of hepatic anatomy and resections: a review of the Brisbane 2000 system. J Hepatobiliary Pancreat Surg. 2005;12(5):351-5. [PubMed 16258801](https://pubmed.ncbi.nlm.nih.gov/16258801/) · [doi:10.1007/s00534-005-0999-7](https://doi.org/10.1007/s00534-005-0999-7)  
+   *wytyczne / konsensus* — Bisegmentektomia II/III = sekcjonektomia boczna lewa (Brisbane 2000)
+194. Abu Hilal M, Aldrighetti L, Dagher I, Edwin B, Troisi RI, Alikhanov R, et al. The Southampton Consensus Guidelines for Laparoscopic Liver Surgery: From Indication to Implementation. Ann Surg. 2018;268(1):11-8. [PubMed 29064908](https://pubmed.ncbi.nlm.nih.gov/29064908/) · [doi:10.1097/SLA.0000000000002524](https://doi.org/10.1097/SLA.0000000000002524)  
+   *wytyczne / konsensus* — Wytyczne Southampton 2017: laparoskopowe resekcje wątroby — wskazania i wdrażanie
+195. Bismuth H. Surgical anatomy and anatomical surgery of the liver. World J Surg. 1982;6(1):3-9. [PubMed 7090393](https://pubmed.ncbi.nlm.nih.gov/7090393/) · [doi:10.1007/BF01656368](https://doi.org/10.1007/BF01656368)  
+   *anatomia* — Żyła wątrobowa lewa między segmentami II i III; anatomia lewej wątroby
+196. Couinaud C. Liver anatomy: portal (and suprahepatic) or biliary segmentation. Dig Surg. 1999;16(6):459-67. [PubMed 10805544](https://pubmed.ncbi.nlm.nih.gov/10805544/) · [doi:10.1159/000018770](https://doi.org/10.1159/000018770)  
+   *anatomia* — Szczelina pępkowa oddziela segment IV od segmentów II i III
+197. Starzl TE, Bell RH, Beart RW, Putnam CW. Hepatic trisegmentectomy and other liver resections. Surg Gynecol Obstet. 1975;141(3):429-37. [PubMed 1162576](https://pubmed.ncbi.nlm.nih.gov/1162576/)  
+   *technika* — Szypuły II/III podwiązywać na lewo od szczeliny pępkowej, by nie odnaczynić IV
+198. Chang SB, Palavecino M, Wray CJ, Kishi Y, Pisters PW, Vauthey JN. Modified Makuuchi incision for foregut procedures. Arch Surg. 2010;145(3):281-4. [PubMed 20231630](https://pubmed.ncbi.nlm.nih.gov/20231630/) · [doi:10.1001/archsurg.2010.7](https://doi.org/10.1001/archsurg.2010.7)  
+   *technika* — Cięcie J (Makuuchiego) w wersji zmodyfikowanej (bez przecinania mięśni międzyżebrowych) — dostęp otwarty
+199. Herman P, Krüger J, Lupinacci R, Coelho F, Perini M. Laparoscopic bisegmentectomy 6 and 7 using a Glissonian approach and a half-Pringle maneuver. Surg Endosc. 2013;27(5):1840-1. [PubMed 23389058](https://pubmed.ncbi.nlm.nih.gov/23389058/) · [doi:10.1007/s00464-012-2681-x](https://doi.org/10.1007/s00464-012-2681-x)  
+   *technika* — Laparoskopia: trokary w łuku przypominającym cięcie Makuuchiego, preparat wydobyty przez cięcie Pfannenstiela
+200. Macacari RL, Coelho FF, Bernardo WM, Kruger JAP, Jeismann VB, Fonseca GM, et al. Laparoscopic vs. open left lateral sectionectomy: An update meta-analysis of randomized and non-randomized controlled trials. Int J Surg. 2019;61:1-10. [PubMed 30496866](https://pubmed.ncbi.nlm.nih.gov/30496866/) · [doi:10.1016/j.ijsu.2018.11.021](https://doi.org/10.1016/j.ijsu.2018.11.021)  
    *wyniki badań* — Laparoskopowa sekcjonektomia boczna lewa: mniejsza utrata krwi, mniej przetoczeń, krótszy pobyt — postępowanie z wyboru
 
-### Prawa hemihepatektomia (`lv-rh`)
-
-192. Lortat-Jacob JL, Robert HG. [Well defined technic for right hepatectomy]. Presse Med. 1952;60(26):549-51. [PubMed 14948909](https://pubmed.ncbi.nlm.nih.gov/14948909/)  
-   *opis oryginalny* — Pierwszy opis „regulowanej” prawej hepatektomii z kontrolą szypuły we wnęce
-193. Strasberg SM, Belghiti J, Clavien PA, Gadzijev E, Garden JO, Lau WY, et al. The Brisbane 2000 terminology of liver anatomy and resections. HPB (Oxford). 2000;2(3):333-9. [doi:10.1016/S1365-182X(17)30755-4](https://doi.org/10.1016/S1365-182X(17)30755-4)  
-   *wytyczne / konsensus* — Oryginalna terminologia IHPBA Brisbane 2000: segmenty, sekcje, hemiwątroby, nazwy resekcji
-194. Strasberg SM. Nomenclature of hepatic anatomy and resections: a review of the Brisbane 2000 system. J Hepatobiliary Pancreat Surg. 2005;12(5):351-5. [PubMed 16258801](https://pubmed.ncbi.nlm.nih.gov/16258801/) · [doi:10.1007/s00534-005-0999-7](https://doi.org/10.1007/s00534-005-0999-7)  
-   *wytyczne / konsensus* — Prawa hemihepatektomia = usunięcie segmentów V–VIII (Brisbane 2000)
-195. Abu Hilal M, Aldrighetti L, Dagher I, Edwin B, Troisi RI, Alikhanov R, et al. The Southampton Consensus Guidelines for Laparoscopic Liver Surgery: From Indication to Implementation. Ann Surg. 2018;268(1):11-8. [PubMed 29064908](https://pubmed.ncbi.nlm.nih.gov/29064908/) · [doi:10.1097/SLA.0000000000002524](https://doi.org/10.1097/SLA.0000000000002524)  
-   *wytyczne / konsensus* — Wytyczne Southampton 2017: laparoskopowe resekcje wątroby — wskazania i wdrażanie
-196. Bismuth H. Surgical anatomy and anatomical surgery of the liver. World J Surg. 1982;6(1):3-9. [PubMed 7090393](https://pubmed.ncbi.nlm.nih.gov/7090393/) · [doi:10.1007/BF01656368](https://doi.org/10.1007/BF01656368)  
-   *anatomia* — Płaszczyzna Cantliego wzdłuż żyły wątrobowej pośrodkowej dzieli wątrobę na prawą i lewą
-197. Abdalla EK, Denys A, Chevalier P, Nemr RA, Vauthey JN. Total and segmental liver volume variations: implications for liver surgery. Surgery. 2004;135(4):404-10. [PubMed 15041964](https://pubmed.ncbi.nlm.nih.gov/15041964/) · [doi:10.1016/j.surg.2003.08.024](https://doi.org/10.1016/j.surg.2003.08.024)  
-   *anatomia* — Lewa wątroba (II–IV) to średnio ok. 1/3 objętości (zakres 17–49%)
-198. Clavien PA, Petrowsky H, DeOliveira ML, Graf R. Strategies for safer liver surgery and partial liver transplantation. N Engl J Med. 2007;356(15):1545-59. [PubMed 17429086](https://pubmed.ncbi.nlm.nih.gov/17429086/) · [doi:10.1056/NEJMra065156](https://doi.org/10.1056/NEJMra065156)  
-   *technika* — Minimalna bezpieczna FLR zależy od czynności wątroby (zdrowa vs uszkodzona)
-199. Chang SB, Palavecino M, Wray CJ, Kishi Y, Pisters PW, Vauthey JN. Modified Makuuchi incision for foregut procedures. Arch Surg. 2010;145(3):281-4. [PubMed 20231630](https://pubmed.ncbi.nlm.nih.gov/20231630/) · [doi:10.1001/archsurg.2010.7](https://doi.org/10.1001/archsurg.2010.7)  
-   *technika* — Cięcie J (Makuuchiego) w wersji zmodyfikowanej (bez przecinania mięśni międzyżebrowych) — dostęp otwarty
-200. Herman P, Krüger J, Lupinacci R, Coelho F, Perini M. Laparoscopic bisegmentectomy 6 and 7 using a Glissonian approach and a half-Pringle maneuver. Surg Endosc. 2013;27(5):1840-1. [PubMed 23389058](https://pubmed.ncbi.nlm.nih.gov/23389058/) · [doi:10.1007/s00464-012-2681-x](https://doi.org/10.1007/s00464-012-2681-x)  
-   *technika* — Laparoskopia: trokary w łuku przypominającym cięcie Makuuchiego, preparat wydobyty przez cięcie Pfannenstiela
-
-### Lewa hemihepatektomia (`lv-lh`)
+*Tylko wariant `lv-lh`:*
 
 201. Strasberg SM, Belghiti J, Clavien PA, Gadzijev E, Garden JO, Lau WY, et al. The Brisbane 2000 terminology of liver anatomy and resections. HPB (Oxford). 2000;2(3):333-9. [doi:10.1016/S1365-182X(17)30755-4](https://doi.org/10.1016/S1365-182X(17)30755-4)  
    *wytyczne / konsensus* — Oryginalna terminologia IHPBA Brisbane 2000: segmenty, sekcje, hemiwątroby, nazwy resekcji
@@ -577,7 +585,7 @@ Różnice między źródłami, a także między źródłami a modelem, wynikają
 206. Herman P, Krüger J, Lupinacci R, Coelho F, Perini M. Laparoscopic bisegmentectomy 6 and 7 using a Glissonian approach and a half-Pringle maneuver. Surg Endosc. 2013;27(5):1840-1. [PubMed 23389058](https://pubmed.ncbi.nlm.nih.gov/23389058/) · [doi:10.1007/s00464-012-2681-x](https://doi.org/10.1007/s00464-012-2681-x)  
    *technika* — Laparoskopia: trokary w łuku przypominającym cięcie Makuuchiego, preparat wydobyty przez cięcie Pfannenstiela
 
-### ALPPS — podział wątroby i podwiązanie prawej gałęzi żyły wrotnej (resekcja dwuetapowa) (`lv-alpps`)
+*Tylko wariant `lv-alpps`:*
 
 207. Schnitzbauer AA, Lang SA, Goessmann H, Nadalin S, Baumgart J, Farkas SA, et al. Right portal vein ligation combined with in situ splitting induces rapid left lateral liver lobe hypertrophy enabling 2-staged extended right hepatic resection in small-for-size settings. Ann Surg. 2012;255(3):405-14. [PubMed 22330038](https://pubmed.ncbi.nlm.nih.gov/22330038/) · [doi:10.1097/SLA.0b013e31824856f5](https://doi.org/10.1097/SLA.0b013e31824856f5)  
    *opis oryginalny* — Podwiązanie prawej PV + podział in situ; przerost II/III w medianie 9 dni
