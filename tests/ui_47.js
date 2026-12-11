@@ -16,11 +16,12 @@ function ok(c,m){ if(!c) fails.push(m); }
 (async()=>{ await sleep(300);
   const A=w.ANAT, mesoOf=v=>v.cutTools.find(t=>t.type==='meso'), rem=d=>d.groups.list.filter(g=>g.removed).map(g=>g.code).sort().join(' '), keep=d=>d.groups.list.filter(g=>!g.removed).map(g=>g.code).sort().join(' ');
   const proc=id=>A.PROCS.find(p=>p.id===id), sort=a=>a.slice().sort().join(' ');
-  // gastrektomia całkowita i dystalna: D2 wg JGCA 2025
-  const tg=mesoOf(proc('tg').variants[0]);
+  // gastrektomia całkowita i dystalna (jedna karta „Gastrektomia”, warianty dawnych kart dg i tg — v.base): D2 wg JGCA 2025
+  const tg=mesoOf(proc('dg').variants.find(v=>v.id==='tg'));
+  ok(!proc('tg')&&proc('dg').variants.map(v=>v.id+':'+v.base).join()==='b1:dg,b2:dg,b2br:dg,dgry:dg,tg:tg','karta „Gastrektomia”: warianty i dawne karty '+proc('dg').variants.map(v=>v.id+':'+v.base));
   ok(rem(tg)===sort(['1','2','3a','3b','4sa','4sb','4d','5','6','7','8a','9','11p','11d','12a'])&&keep(tg)==='10','TG: zły zakres D2: '+rem(tg)+' | '+keep(tg));
   ok(['lga','rga','rgea','lgea'].every(k=>tg.vessels.find(x=>x.id===k).tie!=null)&&tg.vessels.filter(x=>/^sg\d/.test(x.id)).every(x=>x.tie!=null),'TG: brak podwiązań u odejścia lub krótkich tętnic');
-  proc('dg').variants.forEach(v=>{ const d=mesoOf(v); ok(d&&rem(d)===sort(['1','3a','3b','4sb','4d','5','6','7','8a','9','11p','12a'])&&keep(d)===sort(['2','4sa','10','11d']),v.id+': zły zakres D2 dystalnej: '+(d&&rem(d)));
+  proc('dg').variants.filter(v=>v.id!=='tg').forEach(v=>{ const d=mesoOf(v); ok(d&&rem(d)===sort(['1','3a','3b','4sb','4d','5','6','7','8a','9','11p','12a'])&&keep(d)===sort(['2','4sa','10','11d']),v.id+': zły zakres D2 dystalnej: '+(d&&rem(d)));
     ok(d.vessels.filter(x=>/^sg\d/.test(x.id)).every(x=>!x.removed&&x.tie==null),v.id+': krótkie tętnice żołądkowe powinny zostać (ukrwienie kikuta)'); ok(d.sheets.length===2&&d.sheets.every(s=>s.removed),v.id+': sieci'); });
   // trzustka: ISGPS
   const PD=sort(['5','6','8a','12b1','12b2','12c','13a','13b','14a','14b','17a','17b']);
@@ -38,7 +39,7 @@ function ok(c,m){ if(!c) fails.push(m); }
   ok(/1L/.test(rem(E('eso-aki')))&&!/1L/.test(rem(E('eso-mck'))),'Akiyama: węzły szyjne');
   ok(!/\b7\b/.test(rem(E('eso-the')))&&/8Lo/.test(rem(E('eso-the'))),'przezrozworowa: bez podostrogowych, z 8Lo');
   // śledziona jako narząd odniesienia (stacje 4sa, 10, 11d): zachowana w gastrektomiach, Whipple/PPPD i esofagektomiach z rurą; naczynia poza jej miąższem
-  ['tg','dg','whip'].forEach(id=>proc(id).variants.forEach(v=>ok(v.objects.some(o=>o.id==='spleen'&&o.organ&&!o.offset)&&v.ctMap.spleen==='organ',v.id+': brak śledziony')));
+  ['dg','whip'].forEach(id=>proc(id).variants.forEach(v=>ok(v.objects.some(o=>o.id==='spleen'&&o.organ&&!o.offset)&&v.ctMap.spleen==='organ',v.id+': brak śledziony')));
   ok(eso.variants.filter(v=>v.id!=='eso-col').every(v=>v.objects.some(o=>o.id==='spleen')),'esofagektomia: brak śledziony');
   { const T3=w.THREE, sc=A.curveOf([[6.9,0.6,-3.4],[7.9,2.2,-3.0],[8.3,3.9,-2.2]]), R=t=>t<0.2?0.3+t/0.2:t<0.6?1.3+(t-0.2)/0.4*0.2:1.5-(t-0.6)/0.4*1.2;
     const inside=p=>{ const v=new T3.Vector3(...p); for(let i=0;i<=60;i++){ const t=i/60; if(sc.getPointAt(t).distanceTo(v)<R(t)-0.3) return true; } return false; };
@@ -48,8 +49,11 @@ function ok(c,m){ if(!c) fails.push(m); }
   ['sleeve','rygb','oagb','ds','bpd','gebp','hj','cdd','drain','liver','oltx','lvres'].forEach(id=>{ const p=proc(id); if(p) ok(p.variants.every(v=>!mesoOf(v)),id+': warstwa w zabiegu nieonkologicznym'); });
   // interfejs: przejście przez kadry, przełączniki widoczne, EN
   const visit=async(cat,tab,nv)=>{ [...$('cats').children].find(b=>b.textContent===cat).click(); await sleep(300); [...$('tabs').children].find(b=>b.textContent.startsWith(tab)).click(); await sleep(400);
+    // karta z osiami wariantów: każdy wariant wybrany przyciskami osi (kolejno oś po osi)
+    if($('variants').classList.contains('axes')){ const p=A.PROCS[w.__sgTest.state().an]; for(const v of p.variants.slice(0,nv)){ for(const [ax,x] of Object.entries(v.ax)){ const b=$('variants').querySelector('.vbtn[data-ax="'+ax+'"][data-val="'+x+'"]'); if(b&&!b.disabled){ b.click(); await sleep(300); } }
+      const S=w.__sgTest.state(); ok(A.PROCS[S.an].variants[S.vi]===v,tab+': osie nie wybrały '+v.id); ok(!$('togMeso').hidden&&!$('togNodes').hidden,tab+' '+v.id+': brak przełączników'); for(const s of [...$('strip').querySelectorAll('.step')].slice(0,5)){ s.click(); await sleep(100); } } return; }
     const vb=[...$('variants').querySelectorAll('.vbtn')]; for(let i=0;i<Math.max(1,Math.min(nv,vb.length));i++){ if(vb[i]){ vb[i].click(); await sleep(300); } ok(!$('togMeso').hidden&&!$('togNodes').hidden,tab+' '+i+': brak przełączników'); for(const s of [...$('strip').querySelectorAll('.step')].slice(0,5)){ s.click(); await sleep(100); } } };
-  await visit('Żołądek','Gastrektomia całkowita',1); await visit('Żołądek','Resekcja dystalna',4);
+  await visit('Żołądek','Gastrektomia',5);
   await visit('Trzustka i drogi żółciowe','Pankreatoduodenektomia',4); await visit('Trzustka i drogi żółciowe','Pankreatektomia dystalna',1);
   // esofagektomia: jedna karta z osiami „Operacja” × „Zespolenie” (przyciski data-ax / data-val, pasek przebudowywany po każdym kliknięciu)
   await visit('Przełyk','Esofagektomia',1); const axb=(a,v)=>$('variants').querySelector('.vbtn[data-ax="'+a+'"][data-val="'+v+'"]');
@@ -57,7 +61,8 @@ function ok(c,m){ if(!c) fails.push(m); }
     ok(!$('togMeso').hidden&&!$('togNodes').hidden,'Esofagektomia '+o+(z?'/'+z:'')+': brak przełączników'); for(const s of [...$('strip').querySelectorAll('.step')].slice(0,5)){ s.click(); await sleep(100); } }
   axb('op','col').click(); await sleep(400); ok($('togMeso').hidden&&$('togNodes').hidden,'interpozycja okrężnicy: przełączniki widoczne: meso:'+$('togMeso').hidden+' nodes:'+$('togNodes').hidden);
   [...$('cats').children].find(b=>b.textContent==='Bariatria').click(); await sleep(300); ok($('togMeso').hidden,'bariatria: przełącznik krezki widoczny');
-  [...$('cats').children].find(b=>b.textContent==='Żołądek').click(); await sleep(300); [...$('tabs').children].find(b=>b.textContent.startsWith('Gastrektomia całkowita')).click(); await sleep(400);
+  [...$('cats').children].find(b=>b.textContent==='Żołądek').click(); await sleep(300); [...$('tabs').children].find(b=>b.textContent.startsWith('Gastrektomia')).click(); await sleep(400);
+  $('variants').querySelector('.vbtn[data-ax="zakres"][data-val="calk"]').click(); await sleep(300); ok(w.ANAT.PROCS[w.__sgTest.state().an].variants[w.__sgTest.state().vi].id==='tg','Gastrektomia: oś „Zakres” nie wybrała całkowitej');
   $('strip').querySelectorAll('.step')[1].click(); await sleep(200); $('optNodes').click(); await sleep(200); $('btnLang').click(); await sleep(300);
   const en=[...$('labels').children].filter(e=>e.style.display!=='none').map(e=>e.textContent).join(' | ');
   ok(/Coeliac trunk/.test(en)&&/infrapyloric/.test(en)&&!/Pień trzewny|pododźwiernikowe/.test(en),'EN: nieprzetłumaczone podpisy: '+en.slice(0,240));

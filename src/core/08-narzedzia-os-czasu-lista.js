@@ -212,6 +212,11 @@
       var AX_PD = [{ id: 'zakres', name: 'Zakres', vals: [{ id: 'klas', name: 'Whipple', title: 'Klasyczna z antrektomią' }, { id: 'ppd', name: 'Traverso-Longmire (PPPD)', title: 'Z zachowaniem odźwiernika' }] },
         { id: 'zesp', name: 'Zespolenie trzustkowe', vals: [{ id: 'pj', name: 'PJ', title: 'Zespolenie trzustkowo-jelitowe' }, { id: 'pg', name: 'PG', title: 'Zespolenie trzustkowo-żołądkowe' }] }];
       var AX_BIL = [{ id: 'zesp', name: 'Zespolenie', vals: [{ id: 'hj', name: 'HJ (Roux-en-Y)', title: 'Hepatikojejunostomia na pętli Roux' }, { id: 'cdd', name: 'Choledochoduodenostomia', title: 'Choledochoduodenostomia bok-do-boku' }] }];
+      // gastrektomia (karta scalona z dawnych dg i tg — id dawnej „dg”; układ zatwierdzony przez autora 7.12.2026): przy całkowitej tylko Roux-en-Y,
+      // pozostałe odtworzenia wyszarzone. Piśmiennictwo, krezka D2 i opis — z dawnej karty wariantu (v.base: dg / tg)
+      var AX_GAS = [{ id: 'zakres', name: 'Zakres', vals: [{ id: 'dyst', name: 'Dystalna', title: 'Resekcja dystalna żołądka' }, { id: 'calk', name: 'Całkowita', title: 'Gastrektomia całkowita' }] },
+        { id: 'odtw', name: 'Odtworzenie', vals: [{ id: 'b1', name: 'Billroth I', title: 'Zespolenie żołądkowo-dwunastnicze' }, { id: 'b2', name: 'Billroth II', title: 'Zespolenie żołądkowo-jelitowe na pętli' },
+          { id: 'b2br', name: 'Billroth II + Braun', title: 'Billroth II z zespoleniem Brauna' }, { id: 'ry', name: 'Roux-en-Y', title: 'Rekonstrukcja Roux-en-Y' }] }];
       // bariatria (7.12.2026): 3 karty zamiast 5 — „Bypass żołądkowy” (dawne rygb + oagb) i „Dywersja żółciowo-trzustkowa” (dawne ds + bpd); ANAT.ALIAS niżej
       var AX_BYP = [{ id: 'zesp', name: 'Zespolenie', vals: [{ id: 'ry', name: 'Roux-en-Y (RYGB)', title: 'Dwa zespolenia: żołądkowo-jelitowe i jelitowo-jelitowe' },
         { id: 'oagb', name: 'Jednozespoleniowe (OAGB)', title: 'Jedno zespolenie z pętlą jelita czczego (MGB)' }] }];
@@ -229,8 +234,10 @@
       esoP.distinct = true;
       var LIST = [
         esoP,
-        multi('upper', 'dg', 'Resekcja dystalna', 'Resekcja dystalna żołądka — warianty rekonstrukcji', [P(BI, 'Billroth I'), P(B2, 'Billroth II'), P(B2BR, 'Billroth II + Braun'), P(DGRY, 'Roux-en-Y')]),
-        one(TG, 'Gastrektomia całkowita', 'Gastrektomia całkowita z rekonstrukcją Roux-en-Y'),
+        // jedna karta zamiast dawnych dg i tg (ANAT.ALIAS niżej, docs/TECHNICAL.md)
+        multi('upper', 'dg', 'Gastrektomia', 'Gastrektomia — zakres i odtworzenie', [P(BI, 'Dystalna, Billroth I', { zakres: 'dyst', odtw: 'b1' }, 'dg'),
+          P(B2, 'Dystalna, Billroth II', { zakres: 'dyst', odtw: 'b2' }, 'dg'), P(B2BR, 'Dystalna, Billroth II + Braun', { zakres: 'dyst', odtw: 'b2br' }, 'dg'),
+          P(DGRY, 'Dystalna, Roux-en-Y', { zakres: 'dyst', odtw: 'ry' }, 'dg'), P(TG, 'Całkowita, Roux-en-Y', { zakres: 'calk', odtw: 'ry' }, 'tg')], AX_GAS, true),
         one(SLV, 'Rękawowa resekcja (sleeve)', 'Rękawowa resekcja żołądka (sleeve gastrectomy)'),
         multi('upper', 'rygb', 'Bypass żołądkowy', 'Pomostowanie żołądkowe (bypass) — rodzaj zespolenia', [P(RYGB, 'Roux-en-Y (RYGB)', { zesp: 'ry' }),
           P(OAGB, 'Jednozespoleniowy (OAGB)', { zesp: 'oagb' })], AX_BYP, true),
@@ -288,7 +295,8 @@
       // jelito cienkie: krezka z arkadami, naczyniami prostymi i węzłami
       LIST.forEach(function (p) { if (p.id === 'sb') p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([v.sbMeso]); delete v.sbMeso; }); });
       // żołądek (zabiegi onkologiczne): naczynia, sieci i stacje węzłowe JGCA (D2)
-      LIST.forEach(function (p) { if (p.id === 'tg' || p.id === 'dg') p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([gastricMeso(p.id, p.id === 'tg' ? [5, 2, 6] : [4, -1, 6])]); v.notes = v.notes.concat([UP_NOTES[p.id]]); addSpleen(v); }); });
+      // (karta „Gastrektomia”: zakres D2 i opis według dawnej karty wariantu — v.base dg / tg)
+      LIST.forEach(function (p) { p.variants.forEach(function (v) { var k = v.base || p.id; if (k !== 'tg' && k !== 'dg') return; v.cutTools = v.cutTools.concat([gastricMeso(k, k === 'tg' ? [5, 2, 6] : [4, -1, 6])]); v.notes = v.notes.concat([UP_NOTES[k]]); addSpleen(v); }); });
       // trzustka (zabiegi onkologiczne): Whipple, PPPD, pankreatektomia dystalna — naczynia, mezopankreas, stacje JPS (ISGPS)
       LIST.forEach(function (p) { if (p.id === 'whip' || p.id === 'dp') p.variants.forEach(function (v) { v.cutTools = v.cutTools.concat([pancMeso(p.id === 'dp' ? 'dp' : v.id.split('-')[0], p.id === 'dp' ? [6, 1, 5] : [-6, -3, 6])]); v.notes = v.notes.concat([UP_NOTES[p.id === 'dp' ? 'dp' : 'pd']]); addSpleen(v); }); });   // mezopankreas wg wariantu: whip-… / pppd-… (RGA zachowana w PPPD)
       // przełyk: esofagektomie z rurą żołądkową (bez interpozycji okrężnicy) — łuk RGEA za rurą, stacje AJCC 8
@@ -333,7 +341,7 @@
       }); });
       var BAR = { sleeve: 1, rygb: 1, ds: 1 }, ORDER = ['eso', 'upper', 'bar', 'hpb', 'sb', 'colon'];
       LIST.forEach(function (p) { if (BAR[p.id]) p.cat = 'bar'; });
-      var SEQ = ['esoph', 'dg', 'tg', 'gebp', 'gstom', 'sleeve', 'rygb', 'ds', 'whip', 'dp', 'hj', 'drain',
+      var SEQ = ['esoph', 'dg', 'gebp', 'gstom', 'sleeve', 'rygb', 'ds', 'whip', 'dp', 'hj', 'drain',
         'sb', 'witzel', 'zakres', 'rh', 'sf', 'lh', 'sig', 'ar', 'apr', 'ira', 'hartmann', 'hrev', 'ileo', 'iclo', 'appy'];
       LIST.forEach(checkAxes);   // osie wariantów — poprawność danych (wyżej)
       return LIST.map(function (p, i) { var s = SEQ.indexOf(p.id); return [ORDER.indexOf(p.cat) * 100 + (s < 0 ? 90 + i : s), p]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
@@ -344,7 +352,7 @@
     SUBS: { colon: [{ name: 'Kolektomie', ids: ['zakres', 'rh', 'sf', 'lh', 'sig', 'ira'] }, { name: 'Odbytnica', ids: ['ar', 'apr'] },
       { name: 'Stomie', ids: ['hartmann', 'hrev', 'ileo', 'iclo'] }, { name: 'Wyrostek', ids: ['appy'] }] },
     // dawne id kart scalonych w jedną (osie wariantów): stare id → [id karty, id wariantu] — ulubione zapisane pod starym id trafiają do nowej karty
-    ALIAS: { ipaa: ['ira', 'ipaa'], tcei: ['ira', 'stc'], oagb: ['rygb', 'oagb'], bpd: ['ds', 'bpd'], pppd: ['whip', 'pppd-pj'], cdd: ['hj', 'cdd'] },
+    ALIAS: { ipaa: ['ira', 'ipaa'], tcei: ['ira', 'stc'], oagb: ['rygb', 'oagb'], bpd: ['ds', 'bpd'], tg: ['dg', 'tg'], pppd: ['whip', 'pppd-pj'], cdd: ['hj', 'cdd'] },
     checkAxes: checkAxes,
     resectionFor: resectionFor, COL: COL, BODY: BODY, ACCESS: ACCESS, curveOf: curveOf, buildTube: buildTube, nearestT: nearestT, papillaPoint: papillaPoint, V: V, endoGeometries: endoGeometries,
     // klocki dla modułu badań (09-badania.js); tylko funkcje i krzywe
