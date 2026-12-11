@@ -39,7 +39,8 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
     ok(!!a&&a.base==='rh'&&JSON.stringify(a.ax)===JSON.stringify(v.ax),'adapt: base/ax '+(a&&a.base)+' '+JSON.stringify(a&&a.ax)); }
   // karty z base, sprawdzane w testach kategorii: dg „Gastrektomia” (ui_47 — dawne karty dg / tg, ui_59 — dostęp), mast (pierś, base = mast) — ui_58
   const BASE_KAT=['dg','mast'];
-  ok(!A.PROCS.some(p=>p.vdef&&p.id!=='ira')&&!A.PROCS.some(p=>!BASE_KAT.includes(p.id)&&p.variants.some(v=>v.base&&v.id!=='stc')),'karta z vdef albo wariant z base poza danymi testu — dopisz do tego testu albo do testu kategorii');
+  const VDEF_KAT=['lv-rh'];   // karty z vdef sprawdzane w teście kategorii: wątroba — „Resekcja wątroby” otwiera prawą hemihepatektomię (ui_38)
+  ok(!A.PROCS.some(p=>p.vdef&&p.id!=='ira'&&!VDEF_KAT.includes(p.id))&&!A.PROCS.some(p=>!BASE_KAT.includes(p.id)&&p.variants.some(v=>v.base&&v.id!=='stc')),'karta z vdef albo wariant z base poza danymi testu — dopisz do tego testu albo do testu kategorii');
 
   // --- p.vdef: kliknięcie karty i wyszukanie karty otwierają wariant domyślny; karta bez vdef — pierwszy wariant
   await tab('Kolektomia'); ok(card()==='ira'&&vid()==='ipaa','karta Kolektomia otwiera '+card()+'/'+vid()+' zamiast vdef (ipaa)');
