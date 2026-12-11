@@ -279,11 +279,19 @@
       notes: notes, objects: [], marks: [], cutTools: [{ type: 'neck', op: op }], anastTools: [], commonCuts: 0, mEnd: O.end, single: true, box: A.NECK.box,
       singleFrames: O.kind === 'thy' ? thyFrames(op) : ptxFrames(op) };
   }
-  var THYR = { cat: 'endo', id: 'thyr', short: 'Tyreoidektomia', title: 'Tyreoidektomia — warianty zakresu', variants: [
-    variant('thyr', 'tt', 'Całkowita', 'Tyreoidektomia całkowita', 'Cięcie Kochera, biegun górny i gałąź zewnętrzna nerwu krtaniowego górnego, przytarczyce z ukrwieniem, nerw krtaniowy wsteczny, oba płaty', [VAR_NOTES.tt].concat(THY_NOTES, [COMMON])),
-    variant('thyr', 'lob', 'Lobektomia', 'Lobektomia (hemityreoidektomia) prawa', 'Płat prawy z cieśnią; płat lewy pozostaje', [VAR_NOTES.lob].concat(THY_NOTES, [COMMON])),
-    variant('thyr', 'cnd', 'Całkowita + przedział VI', 'Tyreoidektomia całkowita z centralną limfadenektomią szyjną', 'Węzły przedkrtaniowe, przedtchawicze i przytchawicze obustronnie', [VAR_NOTES.tt, VAR_NOTES.cnd].concat(THY_NOTES, [COMMON])),
-    variant('thyr', 'lnd', 'Całkowita + VI + boczna II–V', 'Tyreoidektomia całkowita z limfadenektomią centralną i boczną (II–V)', 'Przedział centralny obustronnie i boczny lewy: poziomy IIa, III, IV, Vb', [VAR_NOTES.tt, VAR_NOTES.cnd, VAR_NOTES.lnd].concat(THY_NOTES, [COMMON]))] };
+  /* osie wariantów (docs/TECHNICAL.md „Osie wariantów”, decyzja autora 7.12.2026): Zakres (lobektomia / całkowita) × Węzły (bez / przedział VI /
+     VI + boczna II–V); istnieją: całkowita bez, lobektomia bez, całkowita + VI, całkowita + VI + boczna — lobektomia z limfadenektomią wyszarzona.
+     Identyfikatory wariantów bez zmian (ścieżki statystyk zabieg/thyr/<id>); kolejność listy = kolejność „dalej / wstecz” */
+  var AX_THY = [{ id: 'zakres', name: 'Zakres', vals: [{ id: 'lob', name: 'Lobektomia', title: 'Płat z cieśnią (hemityreoidektomia)' }, { id: 'cal', name: 'Całkowita', title: 'Oba płaty, cieśń i płat piramidowy' }] },
+    { id: 'wezly', name: 'Węzły', vals: [{ id: 'bez', name: 'Bez limfadenektomii' }, { id: 'vi', name: 'Przedział VI', title: 'Centralna limfadenektomia szyjna' },
+      { id: 'boczna', name: 'VI + boczna II–V', title: 'Limfadenektomia centralna i boczna (poziomy IIa, III, IV, Vb)' }] }];
+  function ax(v, a) { v.ax = a; return v; }
+  var THYR = { cat: 'endo', id: 'thyr', short: 'Tyreoidektomia', title: 'Tyreoidektomia — zakres operacji i limfadenektomia', axes: AX_THY, variants: [
+    ax(variant('thyr', 'tt', 'Całkowita', 'Tyreoidektomia całkowita', 'Cięcie Kochera, biegun górny i gałąź zewnętrzna nerwu krtaniowego górnego, przytarczyce z ukrwieniem, nerw krtaniowy wsteczny, oba płaty', [VAR_NOTES.tt].concat(THY_NOTES, [COMMON])), { zakres: 'cal', wezly: 'bez' }),
+    ax(variant('thyr', 'lob', 'Lobektomia', 'Lobektomia (hemityreoidektomia) prawa', 'Płat prawy z cieśnią; płat lewy pozostaje', [VAR_NOTES.lob].concat(THY_NOTES, [COMMON])), { zakres: 'lob', wezly: 'bez' }),
+    ax(variant('thyr', 'cnd', 'Całkowita + przedział VI', 'Tyreoidektomia całkowita z centralną limfadenektomią szyjną', 'Węzły przedkrtaniowe, przedtchawicze i przytchawicze obustronnie', [VAR_NOTES.tt, VAR_NOTES.cnd].concat(THY_NOTES, [COMMON])), { zakres: 'cal', wezly: 'vi' }),
+    ax(variant('thyr', 'lnd', 'Całkowita + VI + boczna II–V', 'Tyreoidektomia całkowita z limfadenektomią centralną i boczną (II–V)', 'Przedział centralny obustronnie i boczny lewy: poziomy IIa, III, IV, Vb', [VAR_NOTES.tt, VAR_NOTES.cnd, VAR_NOTES.lnd].concat(THY_NOTES, [COMMON])), { zakres: 'cal', wezly: 'boczna' })] };
+  if (A.checkAxes) A.checkAxes(THYR);   // poprawność osi (08-narzedzia-os-czasu-lista.js)
   var PTX = { cat: 'endo', id: 'ptx', short: 'Paratyreoidektomia', title: 'Paratyreoidektomia — warianty', variants: [
     variant('ptx', 'mip', 'Celowana (MIP)', 'Paratyreoidektomia celowana (małoinwazyjna)', 'Pojedynczy gruczolak dolnej przytarczycy prawej, krótkie cięcie, PTH śródoperacyjny', [PTX_VAR.mip].concat(PTX_NOTES, [COMMON])),
     variant('ptx', 'bne', 'Eksploracja obustronna', 'Paratyreoidektomia z eksploracją obustronną', 'Ocena czterech przytarczyc, gruczolak górnej przytarczycy lewej', [PTX_VAR.bne].concat(PTX_NOTES, [COMMON])),

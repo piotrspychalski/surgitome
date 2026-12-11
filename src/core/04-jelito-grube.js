@@ -445,20 +445,76 @@
     return { D: D, E: E, proxPath: proxPath, proxR: proxR, marks: marks, eea: eea, stumpTo: stumpTo };
   }
   function colSpec(id, t0, t1, name, off) { return colObj(id, t0, t1, { name: name, colors: [[0, COLC.colon], [0.7, COL.spec]], opacity: SPEC_OP, offset: off || [[1.15, [0, 0, 0]], [1.9, [-6, 2, 6]]], win: [-9, 1.4] }); }
+
+  /* ---------- Wydobycie końca okrężnicy z preparatem (zespolenia EEA na kikucie odbytnicy lub esicy; uwaga autora 2026-12-08) ----------
+     Kikut dystalny zamknięty staplerem liniowym w jamie brzusznej (kadr „Stapler”); koniec okrężnicy z preparatem wydobyty przez cięcie Pfannenstiela
+     (dostęp laparoskopowy: miejsce wydobycia z ACCESS), przecięty koagulacją POZA brzuchem (nie staplerem), szew kapciuchowy na brzegu, kowadełko staplera
+     okrężnego w świetle, szew zawiązany na trzpieniu; okrężnica odłożona do jamy brzusznej i sprowadzona do kikuta; kowadełko (od brzucha) łączy się
+     ze staplerem wprowadzonym przez odbyt. Czasy w skali przed przygotowaniem (prepare: t > 1 → t + 1): wydobycie 1,05–1,35 (po przygotowaniu 2,05–2,35),
+     przecięcie 2,38–2,56, szew kapciuchowy 2,6–2,75, kowadełko 2,75–2,97 (narzędzia: czasy po przygotowaniu); odłożenie = dawne sprowadzenie (morph2). */
+  var EX_W = [0.05, -13.8], EX_X = [0.05, -13.8, BODY.z(0.05, -13.8) + 3.0];   // środek cięcia Pfannenstiela; koniec okrężnicy ok. 3 nad skórą
+  var EX_HOLE = { c: EX_W, rx: 1.7, ry: 1.25 };   // otwór w powłokach (rana z osłoną) — okrężnica przechodzi przez jego środek
+  function exRoute(pts) { return pts.concat([[1.6, -13.0, 4.6], [0.3, -13.8, BODY.z(0.3, -13.8) + 0.6], EX_X]); }
+  // preparat na zewnątrz: spirala nad skórą (prawy dolny kwadrant i podbrzusze) o długości preparatu L; promień maleje, pętla wznosi się (bez przenikania zwojów)
+  function exLoop(L) {
+    var V3 = THREE.Vector3, Z = new V3(0, 0, 1), p = new V3(EX_X[0] - 0.1, EX_X[1] + 0.05, EX_X[2] + 0.9), h = new V3(-0.95, -0.3, 0).normalize(), pts = [EX_X.slice(), p.toArray()], s = 0.9, ds = 0.3, turn = 0;
+    while (s < L) {
+      var rho = 4.2 - 1.6 * Math.min(1, s / L), a = ds / rho; h.applyAxisAngle(Z, -a); turn += a;
+      p.addScaledVector(h, ds); s += ds;
+      p.z = Math.max(BODY.z(Math.max(-10, Math.min(10, p.x)), Math.max(-17, Math.min(12, p.y))) + 1.3, EX_X[2] + 0.4) + 2.4 * turn / (2 * Math.PI);
+      pts.push(p.toArray());
+    }
+    return pts.filter(function (q, i) { return i < 2 || i % 3 === 0 || i === pts.length - 1; });
+  }
+  // o: tP (przecięcie proksymalne na C_COL), base — ścieżka zachowanej części do miejsca, skąd okrężnica odchodzi do rany; tb — t końca tej części; route — punkty po drodze
+  function colonExtract(o, prox, spec) {
+    var path = exRoute(o.base.concat(o.route)), cc = curveOf(path), tj = nearestT(cc, o.base[o.base.length - 1]), rb = COL_R(o.tb), re = COL_R(o.tP);
+    prox.mid = { path: path, r: function (t) { return t <= tj ? COL_R(t / tj * o.tb) : rb + (re - rb) * sm01((t - tj) / (1 - tj)); } };
+    prox.morph2 = prox.morph; prox.morph = [1.05, 1.35];
+    var n = path.length, T = new THREE.Vector3().fromArray(path[n - 1]).sub(new THREE.Vector3().fromArray(path[n - 2])).normalize();
+    var sl = curveOf(spec.pre.path).getLength();
+    spec.post = { path: exLoop(sl), r: spec.pre.r }; spec.morph = [1.05, 1.35];
+    spec.offset = [[1.56, [0, 0, 0]], [1.8, [-5, 3, 4]]]; spec.opacity = [[0.35, 1], [0.9, 0.5], [1.6, 0.5], [1.78, 0]];
+    var marks = [
+      { kind: 'body', name: 'Cięcie Pfannenstiela (wydobycie)', holes: [EX_HOLE], opacity: [[1.02, 0], [1.08, 1], [2.3, 1], [2.5, 0]] },
+      { kind: 'ring', name: 'Przecięcie koagulacją poza brzuchem', pos: EX_X.slice(), tan: T.toArray(), r: re + 0.22, color: COL.cut, noStapler: true, opacity: [[1.3, 0], [1.35, 1], [1.55, 1], [1.56, 0]] }
+    ];
+    var W = BODY.at(EX_W[0], EX_W[1], 0, 0), Wn = BODY.nrm(EX_W[0], EX_W[1], 0);
+    return { marks: marks, tools: [{ type: 'koag', w: [2.38, 2.56], c: EX_X.slice(), tan: T.toArray(), r: re + 0.05 },
+      { type: 'oslona', w: [2.03, 3.45], c: W.toArray(), n: Wn.toArray(), rx: EX_HOLE.rx - 0.1, ry: EX_HOLE.ry - 0.1 }], kIn: 0.6 };
+  }
+  // teksty etapów: kikut (dopełniacz: „odbytnicy”, „esicy”), odcinek sprowadzany (mianownik: „Zstępnica”, „Poprzecznica”)
+  var EX_JOIN = 'Kowadełko (od strony brzucha) połączone z kolcem staplera wprowadzonego przez odbyt (od strony odbytnicy); odpalenie.';
+  function exNote(stump) {
+    return 'Kikut ' + stump + ' zamknięty poprzecznie staplerem liniowym w jamie brzusznej. Koniec okrężnicy wydobyty przez cięcie Pfannenstiela i przecięty koagulacją poza brzuchem (nie staplerem); na jego brzegu szew kapciuchowy, w świetle kowadełko staplera okrężnego. Po odłożeniu okrężnicy kowadełko (od strony brzucha) łączy się ze staplerem wprowadzonym przez odbyt (od strony odbytnicy).';
+  }
+  function exText(stump, colon) {
+    var c0 = 'Kikut ' + stump + ' zamknięty staplerem liniowym w jamie brzusznej; koniec okrężnicy z preparatem wydobyty na zewnątrz brzucha przez cięcie Pfannenstiela (z osłoną rany).';
+    return {
+      remove: ['Wydobycie, przecięcie i kowadełko', c0, 'Kowadełko'],
+      caps: [[2, c0], [2.37, 'Okrężnica przecięta poza brzuchem koagulacją (nie staplerem); preparat usunięty, koniec okrężnicy otwarty.'],
+        [2.58, 'Na brzegu otwartego końca okrężnicy szew kapciuchowy.'],
+        [2.74, 'Kowadełko staplera okrężnego wprowadzone do światła okrężnicy; szew kapciuchowy zawiązany na jego trzpieniu.']],
+      back: colon + ' z kowadełkiem odłożona do jamy brzusznej (rana zamknięta, odma odtworzona) i sprowadzona do kikuta ' + stump + '.'
+    };
+  }
+  // odejście do rany: lewa połowa z zstępnicą (resekcja esicy i odbytnicy) — od połowy zstępnicy (tPJ)
+  function exLeft() { return { base: sub(C_COL, COL_R, 0, tPJ, 70).path, tb: tPJ, route: [[6.9, -6.4, 1.0], [4.6, -10.2, 3.2]] }; }
   var COL_BASE_A = sub(C_COL, COL_R, 0, tPJ, 70).path.concat([[7.2, -6.0, 0.0], [5.2, -9.0, 0.6]]);
   var rColA = function (u) { return COL_R(u * tPJ); };
   function colonEEA(o) {
     // o: id, short, title, sub, notes, frames, cutP (t), tD, R, H, kind, base, tail, rBase, rEnd, rc, specs, extraObjs, route, cutNames
     var J = eeaJoin({ tD: o.tD, R: o.R, H: o.H, kind: o.kind, rc: o.rc, base: o.base, tail: o.tail, rBase: o.rBase, rEnd: o.rEnd, rBaseEnd: o.rBaseEnd });
-    var prox = o.proxObj(J);
+    var prox = o.proxObj(J), ex = o.extract ? colonExtract({ tP: o.cutP, base: o.extract.base, tb: o.extract.tb, route: o.extract.route }, prox, o.specs[0]) : null;
     var marks = [
-      o.cutPMark || ringOn(C_COL, COL_R, o.cutP, { name: o.cutNames[0], color: COL.cut, opacity: CUT_OP_JEJ }),
+      o.cutPMark || ringOn(C_COL, COL_R, o.cutP, ex ? { name: o.cutNames[0], color: COL.cut, noStapler: true, opacity: [[0.05, 0], [0.55, 1], [1.04, 1], [1.05, 0]] } : { name: o.cutNames[0], color: COL.cut, opacity: CUT_OP_JEJ }),
       ringOn(C_COL, COL_R, o.tD, { name: o.cutNames[1], stumpCut: true, color: COL.cut, opacity: [[0.05, 0], [0.55, 1], [1.2, 1], [1.4, 0]] })
-    ].concat(J.marks);
+    ].concat(J.marks).concat(ex ? ex.marks : []);
     var route;
     route = [{ obj: 'rect', from: 1, to: J.stumpTo, note: o.routeNotes[0] }, { obj: 'prox', from: 1, to: o.routeTo || 0.93, note: o.routeNotes[1] }];
+    var eea = J.eea; if (ex) { eea = Object.assign({}, J.eea, { extract: { w: [2.6, 4.0], obj: 'prox', kIn: ex.kIn } }); }
     return {
-      eea: J.eea, cat: 'colon', id: o.id, short: o.short, title: o.title, sub: o.sub, notes: o.notes,
+      eea: eea, extract: ex ? { tools: ex.tools, caps: o.extract.caps, back: o.extract.back } : null, cat: 'colon', id: o.id, short: o.short, title: o.title, sub: o.sub, notes: o.notes,
       focus: o.focus, text: COL_TEXT, frames: o.frames,
       endoTitles: ['Kolonoskopia: anatomia prawidłowa', o.endoTitle || 'Endoskopia po operacji'],
       objects: (o.keepObjs || []).concat([prox]).concat(o.specs).concat([
@@ -478,6 +534,7 @@
     side: ['Koniec okrężnicy do przedniej ściany odbytnicy', 'Kolec przebija przednią ścianę kikuta poniżej linii zszywek; zespolenie koniec (okrężnicy) do boku (odbytnicy), tzw. odwrócone zespolenie Bakera — bez krzyżowania linii zszywek; powyżej ślepy szczyt kikuta.',
       'Zespolenie na przedniej ścianie odbytnicy, nad nim ślepo zakończony szczyt kikuta z linią zszywek.']
   };
+  var EXT_AR = exText('odbytnicy', 'Zstępnica'), EXT_SIG = EXT_AR, EXT_LH = exText('esicy', 'Poprzecznica');
   // tDo — przecięcie odbytnicy dopasowane do guza (adaptAR); bez niego domyślne dla wariantu
   function arVariant(kind, tDo) {
     var T = AR_TXT[kind], side = kind === 'side', ular = kind === 'ular', tD = tDo || (side ? tLs : ular ? tU : tL);
@@ -489,15 +546,16 @@
         'Zespolenie bardzo nisko — zwykle z ileostomią protekcyjną (w modelu niepokazana); możliwe zaburzenia czynności po resekcji niskiej (LARS).']
         : side ? ['Resekcja wysoka (guz w górnej części odbytnicy): usunięta esica i górna część odbytnicy; odbytnica i mezorektum przecięte na tej samej wysokości, co najmniej 5 cm poniżej guza (częściowe wycięcie mezorektum — PME); zstępnica po mobilizacji zagięcia śledzionowego sprowadzona do miednicy.', 'Zespolenie na przedniej ścianie (koniec okrężnicy do boku odbytnicy) wykonuje się zwykle przy znacznie dłuższym kikucie odbytnicy, czyli po resekcji wysokiej.'] : ['Usunięta esica z górną i środkową częścią odbytnicy oraz mezorektum (w resekcji niskiej całkowite wycięcie mezorektum — TME; w wysokiej częściowe — PME, z przecięciem mezorektum co najmniej 5 cm poniżej guza); zstępnica po mobilizacji zagięcia śledzionowego sprowadzona do miednicy.',
         'Resekcja wysoka i niska różnią się poziomem przecięcia odbytnicy (odległością zespolenia od odbytu); geometria zespolenia jest taka sama.']).concat([
-        'Kikut odbytnicy zamknięty poprzecznie staplerem liniowym; stapler okrężny przez odbyt, kowadełko w końcu okrężnicy.', T[1],
+        exNote('odbytnicy'), T[1],
         'Tętnica krezkowa dolna (IMA) podwiązana u odejścia (alternatywnie poniżej odejścia LC), z usunięciem węzłów chłonnych u jej korzenia; przy podwiązaniu u odejścia tętnica lewa okrężnicy (LC) przecięta u odejścia, a zstępnica ukrwiona przez łuk brzeżny z tętnicy środkowej okrężnicy. Krezka sprowadzanej zstępnicy z łukiem brzeżnym przemieszcza się razem z jelitem (w modelu po sprowadzeniu niepokazana).']),
       frames: {
         resect: ['Zakres resekcji', ular ? 'Esica i prawie cała odbytnica z krezką i całym mezorektum (TME); przecięcie na granicy zstępnicy i esicy oraz tuż nad kanałem odbytu, co najmniej 1 cm poniżej guza. IMA podwiązana u odejścia.' : side ? 'Esica z górną częścią odbytnicy, krezką i częścią mezorektum (PME): odbytnica i mezorektum przecięte co najmniej 5 cm poniżej guza; przecięcie na granicy zstępnicy i esicy oraz w odbytnicy wyżej niż przy TME — dłuższy kikut odbytnicy. IMA podwiązana u odejścia.' : 'Esica z górną i środkową częścią odbytnicy, krezką i całym mezorektum (TME); przecięcie na granicy zstępnicy i esicy oraz nisko w odbytnicy, nad dnem miednicy. IMA podwiązana u odejścia.', 'Zakres resekcji'],
-        remove: ['Usunięcie preparatu', 'Preparat usunięty; kikut odbytnicy zamknięty poprzecznie staplerem liniowym.', 'Usunięcie'],
-        recon: ['Zespolenie staplerem okrężnym', 'Zstępnica z kowadełkiem sprowadzona do miednicy. ' + T[1], 'Zespolenie'],
+        remove: EXT_AR.remove,
+        recon: ['Zespolenie staplerem okrężnym', T[1] + ' ' + EX_JOIN, 'Zespolenie'],
         post: T[2],
         endoPost: ular ? 'Od odbytu przez bardzo krótki kikut — pierścień zszywek tuż nad kanałem odbytu — do okrężnicy.' : kind === 'side' ? 'Od odbytu do kikuta: zespolenie na przedniej ścianie, powyżej ślepy szczyt kikuta; wejście do okrężnicy.' : 'Od odbytu przez kikut — pierścień zszywek i linia zamknięcia kikuta — tuż za zespolenie.'
       },
+      extract: Object.assign(exLeft(), { caps: EXT_AR.caps, back: EXT_AR.back }),
       focus: { t: [1.0, -15.5, -0.5], k: 0.5 }, kind: ular ? 'center' : kind, tD: tD, R: COL_R(tD) * 1.12, H: ular ? 0.7 : LAR_H, cutP: tA, cutNames: ['Przecięcie okrężnicy', 'Przecięcie odbytnicy'],
       base: COL_BASE_A, tail: [[2.6, -11.4, 0.6]], rBase: rColA, rBaseEnd: 1.15, rEnd: RC,
       keepObjs: [tiObj({}), appObj({})],
@@ -519,14 +577,15 @@
       notes: ['Wskazanie: rak esicy; w zapaleniu uchyłków (zabieg planowy) bez wysokiego podwiązania naczyń, z przecięciem przy jelicie.',
         'Usunięta esica z krezką; przecięcie na granicy zstępnicy i esicy oraz na wysokości połączenia esiczo-odbytniczego, z marginesem co najmniej 5 cm od guza (przy guzie blisko granicy linia przecięcia przesuwa się); mezorektum zostaje.',
         'Tętnica krezkowa dolna (IMA) podwiązana u odejścia z usunięciem węzłów u jej korzenia (alternatywnie poniżej odejścia LC); zstępnica ukrwiona przez łuk brzeżny z tętnicy środkowej okrężnicy, często po mobilizacji zagięcia śledzionowego.',
-        'Kikut odbytnicy zamknięty poprzecznie staplerem liniowym; stapler okrężny przez odbyt, kowadełko w końcu zstępnicy, kolec przebija środek linii zszywek kikuta.'],
+        exNote('odbytnicy') + ' Kolec staplera przebija środek linii zszywek kikuta.'],
       frames: {
         resect: ['Zakres resekcji', 'Esica z krezką; przecięcie na granicy zstępnicy i esicy oraz na wysokości połączenia esiczo-odbytniczego, co najmniej 5 cm od guza. IMA podwiązana u odejścia; mezorektum zostaje.', 'Zakres resekcji'],
-        remove: ['Usunięcie preparatu', 'Preparat usunięty; kikut odbytnicy zamknięty poprzecznie staplerem liniowym.', 'Usunięcie'],
-        recon: ['Zespolenie staplerem okrężnym', 'Zstępnica z kowadełkiem sprowadzona do kikuta odbytnicy; stapler okrężny przez odbyt, kolec przebija środek linii zszywek kikuta.', 'Zespolenie'],
+        remove: EXT_SIG.remove,
+        recon: ['Zespolenie staplerem okrężnym', 'Stapler okrężny przez odbyt; kolec przebija środek linii zszywek kikuta odbytnicy. ' + EX_JOIN, 'Zespolenie'],
         post: 'Zstępnica połączona z górną częścią odbytnicy; esica usunięta.',
         endoPost: 'Od odbytu przez odbytnicę do pierścienia zszywek, dalej zstępnica.'
       },
+      extract: Object.assign(exLeft(), { caps: EXT_SIG.caps, back: EXT_SIG.back }),
       focus: { t: [3.2, -9.5, 1.2], k: 0.62 }, kind: 'center', tD: tD, R: COL_R(tD) * 1.12, H: 0.6, rc: 0.85, cutP: tP,
       cutNames: ['Przecięcie okrężnicy', 'Przecięcie odbytnicy'],
       base: base, tail: [[3.4, -9.8, 2.4]], rBase: function (u) { return COL_R(u * tPJ); }, rBaseEnd: 1.1, rEnd: 0.85,
@@ -588,22 +647,23 @@
   var tSig = ct([0.5, -12.8, 0.9]);
   /* ---------- Lewostronna hemikolektomia ---------- */
   var VES_L = 'Naczynia podwiązane u odejścia z tętnicy krezkowej dolnej (IMA): lewa okrężnicy (LC) i pierwsze gałęzie esicze (SB); pień IMA, dalsze gałęzie esicze i tętnica odbytnicza górna (SRA) zostają.';
-  var tTL = ct([2.4, 4.0, 2.5]), tSg2 = ct([2.6, -8.2, 2.2]);
+  var tTL = ct([2.4, 4.0, 2.5]), tSg2 = ct([2.6, -8.2, 2.2]), tLX = ct([0.6, 3.4, 2.8]);   // tLX — wydobycie: poprzecznica odchodzi do rany od środka
   var LH = (function () {
     var rS = COL_R(tSg2), base = sub(C_COL, COL_R, 0, tTL, 70).path, tt = tTL;
     return colonEEA({
       id: 'lh', short: 'Hemikolektomia lewa', title: 'Lewostronna hemikolektomia: zespolenie poprzeczniczo-esicze koniec-do-końca (EEA)',
       sub: 'Resekcja lewej części poprzecznicy, zagięcia śledzionowego, zstępnicy i początku esicy; EEA (end-to-end anastomosis) przez odbyt',
       notes: ['Usunięte: lewa część poprzecznicy, zagięcie śledzionowe, okrężnica zstępująca i początkowa część esicy.',
-        'Poprzecznica sprowadzona wzdłuż lewej ściany brzucha do kikuta esicy; zespolenie staplerem okrężnym wprowadzonym przez odbyt (alternatywnie ręczne lub bok-do-boku staplerem liniowym).',
+        'Poprzecznica sprowadzona wzdłuż lewej ściany brzucha do kikuta esicy; zespolenie staplerem okrężnym wprowadzonym przez odbyt (alternatywnie ręczne lub bok-do-boku staplerem liniowym).', exNote('esicy'),
         'W kolonoskopii zespolenie w okolicy esicy; dalej poprzecznica bez zagięcia śledzionowego.', VES_L],
       frames: {
         resect: ['Zakres resekcji', 'Lewa część poprzecznicy, zagięcie śledzionowe, zstępnica i początek esicy z krezką. Naczynia podwiązane u odejścia z IMA: LC i pierwsze gałęzie esicze (SB); pień IMA i SRA zostają.', 'Zakres resekcji'],
-        remove: ['Usunięcie preparatu', 'Preparat usunięty; kikut esicy zamknięty poprzecznie staplerem liniowym.', 'Usunięcie'],
-        recon: ['Zespolenie poprzeczniczo-esicze', 'Poprzecznica z kowadełkiem sprowadzona do kikuta esicy; stapler okrężny przez odbyt, kolec przebija środek linii zszywek kikuta.', 'Zespolenie'],
+        remove: EXT_LH.remove,
+        recon: ['Zespolenie poprzeczniczo-esicze', 'Stapler okrężny przez odbyt; kolec przebija środek linii zszywek kikuta esicy. ' + EX_JOIN, 'Zespolenie'],
         post: 'Poprzecznica połączona z esicą; zagięcie śledzionowe i zstępnica usunięte.',
         endoPost: 'Od odbytu przez odbytnicę i esicę do pierścienia zszywek, dalej poprzecznica.'
       },
+      extract: { base: sub(C_COL, COL_R, 0, tLX, 60).path, tb: tLX, route: [[2.6, 1.4, 4.0], [3.0, -4.5, 4.6], [3.2, -9.6, 4.4]], caps: EXT_LH.caps, back: EXT_LH.back },
       focus: { t: [3, -3, 2], k: 0.72 }, kind: 'center', tD: tSg2, R: rS, H: 0.6, rc: 0.78, cutP: tt,
       cutNames: ['Przecięcie poprzecznicy', 'Przecięcie esicy'],
       base: base, tail: [[4.4, 2.2, 3.0], [5.4, -1.6, 3.0], [5.6, -4.8, 2.8]], rBase: function (u) { return COL_R(u * tt); }, rBaseEnd: 1.3, rEnd: 0.78,

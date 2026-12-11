@@ -48,6 +48,8 @@
     var grp = new THREE.Group(), outer = new THREE.Mesh(new THREE.BufferGeometry(), outerMat), inner = new THREE.Mesh(outer.geometry, innerMat);
     grp.add(outer, inner);
     var o = { def: def, A: a, B: b, rA: rA, rB: rB, cols: cols, f: -1, grp: grp, outer: outer, inner: inner, cache: {}, op: 1, isT: false };
+    // trzeci stan (def.mid, np. koniec okrężnicy wydobyty na zewnątrz brzucha): f 0 → 0,5 przed → mid, 0,5 → 1 mid → po (morphF)
+    if (def.mid) { o.Mid = A.curveOf(def.mid.path).getSpacedPoints(K - 1); o.rMid = []; for (var j = 0; j < K; j++) o.rMid.push(def.mid.r(j / (K - 1))); }
     o.labels = (def.labels || []).map(function (L) { return { L: L, el: mkLabel(L.text, L.sub, cols[cols.length - 1][1].getStyle(), 'seg') }; });
     return o;
   }
@@ -55,25 +57,27 @@
     var key = f.toFixed(4);
     if (o.cache[key]) return o.cache[key];
     var lf = o.def.lift, s = lf ? Math.sin(Math.PI * f) : 0;
-    var pts = o.A.map(function (p, i) {
-      var q = p.clone().lerp(o.B[i], f);
-      if (s) { var h = Math.min(lf.max, lf.k * p.distanceTo(o.B[i])) * s; q.x += lf.dir[0] * h; q.y += lf.dir[1] * h; q.z += lf.dir[2] * h; }
+    var P0 = o.A, P1 = o.B, R0 = o.rA, R1 = o.rB, g = f;
+    if (o.Mid) { if (f <= 0.5) { P1 = o.Mid; R1 = o.rMid; g = f * 2; } else { P0 = o.Mid; R0 = o.rMid; g = f * 2 - 1; } s = 0; }
+    var pts = P0.map(function (p, i) {
+      var q = p.clone().lerp(P1[i], g);
+      if (s) { var h = Math.min(lf.max, lf.k * p.distanceTo(P1[i])) * s; q.x += lf.dir[0] * h; q.y += lf.dir[1] * h; q.z += lf.dir[2] * h; }
       return q;
     });
-    var rs = o.rA.map(function (r, i) { return r + (o.rB[i] - r) * f; });
+    var rs = R0.map(function (r, i) { return r + (R1[i] - r) * g; });
     var c = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
     var rFn = function (t) { var x = t * (K - 1), i = Math.floor(x); return i >= K - 1 ? rs[K - 1] : rs[i] + (rs[i + 1] - rs[i]) * (x - i); };
     var st = { curve: c, r: rFn, len: c.getLength() };
-    if (f === 0 || f === 1) o.cache[key] = st;
+    if (f === 0 || f === 1 || (o.Mid && f === 0.5)) o.cache[key] = st;
     return st;
   }
   // przebudowa rury w trakcie przemiany: stała liczba wierzchołków na obiekt, bufory GPU aktualizowane w miejscu
   function setF(o, f) {
     var step = MOBILE ? 0.012 : 0.004;
-    if (o.f >= 0 && Math.abs(f - o.f) < step && !(f === 1 && o.f !== 1) && !(f === 0 && o.f !== 0)) return;
+    if (o.f >= 0 && Math.abs(f - o.f) < step && !(f === 1 && o.f !== 1) && !(f === 0 && o.f !== 0) && !(f === 0.5 && o.f !== 0.5)) return;
     o.f = f;
     var st = stateAt(o, f);
-    if (!o.T) o.T = o.def.morph ? Math.max(40, Math.round(Math.max(stateAt(o, 0).len, stateAt(o, 1).len) * 5)) : Math.max(40, Math.round(st.len * 5));
+    if (!o.T) o.T = o.def.morph ? Math.max(40, Math.round(Math.max(stateAt(o, 0).len, stateAt(o, 1).len, o.Mid ? stateAt(o, 0.5).len : 0) * 5)) : Math.max(40, Math.round(st.len * 5));
     var g = A.buildTube(st.curve, st.r, o.T, 26), cur = o.geo;
     if (cur && cur.attributes.position.count === g.attributes.position.count) {
       ['position', 'normal', 'uv'].forEach(function (k) { if (cur.attributes[k] && g.attributes[k]) { cur.attributes[k].array.set(g.attributes[k].array); cur.attributes[k].needsUpdate = true; } });
@@ -97,7 +101,11 @@
       var cap = new THREE.Mesh(CAP_GEO, E.o.outer.material); E.o.grp.add(cap); (E.o.caps = E.o.caps || []).push({ m: cap, e: E.e });
     });
   }
-  function morphF(o, m) { var w = o.def.morph; return w ? sm((m - w[0]) / (w[1] - w[0])) : 0; }
+  function morphF(o, m) {
+    var w = o.def.morph, w2 = o.def.morph2; if (!w) return 0;
+    var a = sm((m - w[0]) / (w[1] - w[0]));
+    return w2 ? 0.5 * a + 0.5 * sm((m - w2[0]) / (w2[1] - w2[0])) : a;   // trzy stany (def.mid): 0,5 — stan pośredni
+  }
 
   function dashMat(color, len, dash, endoLook) {
     var at = track(dashTex.clone()); at.needsUpdate = true; at.repeat.set(Math.max(2, Math.round(len / (dash || 0.5))), 1);
