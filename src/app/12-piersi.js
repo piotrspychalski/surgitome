@@ -55,7 +55,8 @@
           var P0 = g.attributes.position.array, C0 = g.attributes.color.array;
           for (var q = 0; q < nv; q++) {
             var ii = q % (ns + 1), s0 = SS[q], y0 = YY[q], h = hF(s0, y0, q);
-            P0[q * 3] = FX[ii] + NX[ii] * h; P0[q * 3 + 1] = y0; P0[q * 3 + 2] = FZ[ii] + NZ[ii] * h;
+            if (o.sMap) { var pw = B.P(o.sMap(s0, y0), y0, h); P0[q * 3] = pw[0]; P0[q * 3 + 2] = pw[2]; } else { P0[q * 3] = FX[ii] + NX[ii] * h; P0[q * 3 + 2] = FZ[ii] + NZ[ii] * h; }
+            P0[q * 3 + 1] = y0;
             if (o.mF && y0 > 13.5) { var pm = o.mF([P0[q * 3], y0, P0[q * 3 + 2]]); P0[q * 3] = pm[0]; P0[q * 3 + 2] = pm[2]; }
             cF(s0, y0, q, out); C0[q * 4] = out[0]; C0[q * 4 + 1] = out[1]; C0[q * 4 + 2] = out[2]; C0[q * 4 + 3] = out[3];
           }
@@ -524,17 +525,19 @@
     if (diep) {
       var AB = B.ABD, mRect = mat(C.rect, 1);
       [-1, 1].forEach(function (sg) {
-        var rs = sheet({ s0: sg < 0 ? -AB.rect.s - AB.rect.w / 2 : AB.rect.s - AB.rect.w / 2, s1: sg < 0 ? -AB.rect.s + AB.rect.w / 2 : AB.rect.s + AB.rect.w / 2, y0: -43.5, y1: -14, ds: 0.4, dy: 0.6, dw: true, rough: 0.6 });
+        // mięsień prosty (ANAT.BODY): brzeg przyśrodkowy przy kresie białej, boczny — kresa półksiężycowata zwężająca się ku spojeniu; u — 0 przyśrodkowo, 1 bocznie
+        var rs = sheet({ s0: 0, s1: 1, y0: AB.rect.y0, y1: -14, ds: 1 / 14, dy: 0.6, dw: true, rough: 0.6, sMap: function (u, y) { return sg * (AB.rect.med + u * (AB.rect.lat(y) - AB.rect.med)); } });
         var rc = new THREE.Color(C.rect);
-        rs.upd('r', function (s, y) { return 0.95 * (1 - 0.5 * Math.pow(Math.abs(Math.abs(s) - AB.rect.s) / (AB.rect.w / 2), 4)); }, function (s, y, q2, o) { var stp = 0.85 + 0.15 * Math.cos(y * 1.2); o[0] = rc.r * stp; o[1] = rc.g * stp; o[2] = rc.b * stp; o[3] = 1; });
+        rs.upd('r', function (u, y) { return AB.rect.th * (1 - 0.5 * Math.pow(Math.abs(2 * u - 1), 4)); }, function (s, y, q2, o) { var stp = 0.85 + 0.15 * Math.cos(y * 1.2); o[0] = rc.r * stp; o[1] = rc.g * stp; o[2] = rc.b * stp; o[3] = 1; });
         if (sg < 0) rectR = rs; else rectL = rs;
       });
       diea = tube(AB.diea, 0.16, mA); tube(AB.diea.map(function (p) { return [p[0] + 0.22, p[1], p[2] - 0.05]; }), 0.13, mV);
       perfT = tube(AB.perf, 0.08, mA);
-      rectSlit = smallBox(0.25, 3.0, 0.1, mat('#5b1f1b', 1)); rectSlit.position.fromArray(B.P(-4.75, -32.6, 0.98)); rectSlit.quaternion.setFromUnitVectors(new V3(0, 0, 1), V(B.N(-4.75))); rectSlit.visible = false;
+      rectSlit = smallBox(0.25, 3.0, 0.1, mat('#5b1f1b', 1)); rectSlit.position.fromArray(B.P(AB.perfS[0], AB.perfS[1] - 1.0, AB.rect.th + 0.05)); rectSlit.quaternion.setFromUnitVectors(new V3(0, 0, 1), V(B.N(AB.perfS[0]))); rectSlit.visible = false;
       var mFl = mat('#ffffff', 1, { vertexColors: true, side: THREE.DoubleSide, roughness: 0.7 }), flC = new THREE.Color(C.fat), flSk = new THREE.Color(C.skin), flDe = new THREE.Color(C.dermis);
       flap = slab({ na: 64, nr: 18, mt: mFl, ro: 3 });
-      var FL = AB.flap, CHc = [B.BR.c[0], B.BR.c[1] - 0.4];
+      var FL = AB.flap, CHc = [B.BR.c[0], B.BR.c[1] - 0.4], pu = (AB.perfS[0] - FL.c[0]) / FL.a, pv = (AB.perfS[1] - FL.c[1]) / FL.b, PF_RHO = Math.hypot(pu, pv), PF_ANG = Math.atan2(pv, pu);   // perforator w układzie płata
+      var DN = AB.diea.filter(function (p) { return p[1] < AB.perf[0][1] - 0.3; }).reverse().map(function (p) { return V(p); });   // pień poniżej perforatora — ku początkowi
       flap.pos = function (rho, ang, isTop, o3) {
         // podbrzusze: soczewka; pierś: kopuła; przejście łukiem nad tułowiem
         var sA = FL.c[0] + FL.a * rho * Math.cos(ang), yA = FL.c[1] + FL.b * rho * Math.sin(ang), hA = 1.0 + flapS.lift * 4.0 + (isTop ? AB.fat * Math.pow(Math.max(0, 1 - Math.pow(rho, 4)), 0.35) : 0);
@@ -823,10 +826,10 @@
           flap.upd('f' + [flapS.lift, flapS.tr, flapS.shape].map(function (x) { return x.toFixed(3); }).join(), flap.pos, flap.col);
           flap.mesh.visible = !(fk === 'acc') || false;
           if (fk === 'acc') flap.mesh.visible = false;
-          var pf = [0, 0, 0]; flap.pos(0.42, Math.PI * 0.92, false, pf); var pfV = V(pf);
+          var pf = [0, 0, 0]; flap.pos(PF_RHO, PF_ANG, false, pf); var pfV = V(pf);
           var cutQ = sm((anq - 0.02) / 0.1), endA = V(B.ABD.diea[0]), endIM = PV(-3.5, 3.6, -1.25), endP = endA.clone().lerp(endIM, flapS.tr);
           var mid2 = pfV.clone().lerp(endP, 0.5).add(new V3(0, 0, flapS.tr > 0 && flapS.tr < 1 ? 1.5 : -0.5));
-          var pts = flapS.tr > 0.001 ? [pfV, mid2, endP] : [pfV, V(B.ABD.perf[2]), V(B.ABD.perf[0]), V(B.ABD.diea[3]), V(B.ABD.diea[1]), endA];
+          var pts = flapS.tr > 0.001 ? [pfV, mid2, endP] : [pfV, V(B.ABD.perf[2]), V(B.ABD.perf[1]), V(B.ABD.perf[0])].concat(DN);
           var kk2 = pts.map(function (p) { return p.toArray().map(function (x) { return x.toFixed(2); }).join(); }).join();
           setTube(ped[0], pts, 0.16, kk2 + 'a'); setTube(ped[1], pts.map(function (p, i) { return i === 0 || i === pts.length - 1 ? p.clone().add(new V3(0.25, 0, 0)) : p.clone().add(new V3(0.28, 0, -0.05)); }), 0.15, kk2 + 'v');
           ped.forEach(function (p) { p.visible = hq > 0.3 || anq > 0 || inq > 0 || fP; });
@@ -956,7 +959,7 @@
           put(L.flap, flap.mesh.visible ? (function () { var o4 = [0, 0, 0]; flap.pos(0.2, 0.6, true, o4); return V(o4); })() : null, (fk === 'harv' && lin('harv', m) > 0.5) || (fk === 'anast' && anq < 0.6) || (fk === 'inset' && lin('inset', m) < 0.5));
           put(L.perf, ped[0].userData.curve && fk === 'harv' ? ped[0].userData.curve.getPointAt(0.25) : null, fk === 'harv' && lin('harv', m) > 0.35);
           put(L.diea, V(B.ABD.diea[2]), fk === 'harv' && lin('harv', m) > 0.6 || (fA && acc > 0.7 && false));
-          put(L.rect, PV(-4.2, -38.5, 1.2), fk === 'harv' && lin('harv', m) < 0.4);
+          put(L.rect, PV(-(B.ABD.rect.med + B.ABD.rect.lat(-38.5)) / 2, -38.5, 1.2), fk === 'harv' && lin('harv', m) < 0.4);
           put(L.win, PV(-4.8, 5.6, 1.6), fk === 'rec' && lin('rec', m) > 0.3 && lin('rec', m) < 0.7);
           put(L.ima, PV(-3.4, 7.2, -1.0), (fk === 'rec' && lin('rec', m) > 0.55) || (fA && false));
           put(L.anA, PV(-3.6, 4.3, -0.9), fk === 'anast' && anq > 0.6);

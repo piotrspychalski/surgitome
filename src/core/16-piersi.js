@@ -10,7 +10,8 @@
    międzyżebrowej (s −10,9, y 0,2); fałd podpiersiowy y ≈ −6,6. Warstwy nad ścianą: mięsień piersiowy większy do h ≈ 1,3, gruczoł (grubość gland()),
    tkanka podskórna ok. 1 cm. Pacha: żyła pachowa (granica górna), mięsień najszerszy grzbietu (s ≈ −25, boczna), mięsień zębaty przedni z nerwem
    piersiowym długim (s ≈ −21, przyśrodkowa); węzły poziomów I–III względem mięśnia piersiowego mniejszego. Ramię: walec od głowy kości ramiennej
-   ku −x. Podbrzusze (DIEP): ten sam walec, y −26…−42, naczynia nabrzuszne dolne głębokie pod mięśniem prostym.
+   ku −x. Podbrzusze (DIEP): ten sam walec, y −26…−42; pępek, spojenie, kolce biodrowe, mięśnie proste, naczynia nabrzuszne dolne głębokie
+   i perforator ze wspólnego modelu ściany ANAT.BODY (ABD).
    Oś czasu m: fazy OPS[op].T (np. acc — dostęp, loc — lokalizacja guza, exc — wycięcie, clip — klipsy, close — zamknięcie; flap — płaty skórne,
    gland — gruczoł, alnd — pacha; pocket, adm, imp — kieszeń, macierz, implant; harv, tun, inset, rec, anast — płaty; lymph, probe, count — węzeł
    wartowniczy; loc, sln, xray — TAD; lat, vein, med, rem — limfadenektomia).
@@ -136,12 +137,35 @@
   // tkanka tłuszczowa pachy (blok poziomów I–II): płat (s, y) z grubością; poziom II pod mięśniem piersiowym mniejszym
   var AXFAT = [{ c: [-19.0, 7.0], r: [5.4, 4.7], h0: 0.72, H: 2.95 }, { c: [-14.2, 10.6], r: [2.6, 2.6], h0: 0.7, H: 0.75 }];
 
-  /* ---------- podbrzusze (DIEP): mięśnie proste, naczynia nabrzuszne dolne głębokie, perforatory, płat ---------- */
-  var ABD = { y0: -42, y1: -24, umb: [0, -27.5], fat: 3.2,
-    flap: { c: [0, -33.5], a: 15.5, b: 5.8 },                    // wyspa skórno-tłuszczowa: od pępka do fałdu nadłonowego, między kolcami biodrowymi
-    rect: { s: 3.6, w: 6.2, th: 1.0 },                            // mięsień prosty: środek s ± 3,6, szerokość, grubość
-    diea: L([[-7.8, -44, -1.4], [-6.6, -40, -0.9], [-5.4, -36, -0.45], [-4.8, -33, -0.3], [-4.5, -30, -0.25]]),
-    perf: L([[-4.8, -32.6, -0.28], [-4.75, -32.6, 0.5], [-4.7, -32.6, 1.05], [-4.6, -32.7, 1.6]]) };
+  /* ---------- podbrzusze (DIEP) — anatomia ze wspólnego modelu ściany ANAT.BODY (03z-powloki.js; decyzja autora 2026-12-08): pępek, spojenie
+     łonowe, kolce biodrowe przednie górne, brzegi mięśni prostych (kresa półksiężycowata zwęża się ku spojeniu), naczynia nabrzuszne dolne i perforator
+     okołopępkowy przeniesione do układu piersi: y — od wyrostka mieczykowatego (BODY y 8,7 → y −6,2), s — długość łuku skóry BODY od linii
+     pośrodkowej (gładka elipsa W, D); 1 j. BODY ≈ 1,45 cm. Głębokość naczyń: h = 0 — tylna powierzchnia mięśnia prostego (jak ściana tułowia
+     w modelu piersi), głębiej o różnicę kotwic BODY. Kształt skóry podbrzusza i grubość tkanki podskórnej płata (fat) — własne, jak dotąd.
+     Wyspa płata: górny brzeg tuż pod pępkiem, dolny w fałdzie nadłonowym (linia cięcia Pfannenstiela, 1,55 j. BODY nad spojeniem),
+     bocznie ok. 2 cm za kolce biodrowe przednie górne. ---------- */
+  var ABD = (function () {
+    var BD = A.BODY, K = 1.45, XY = -6.2, BH = ['post', 0, -0.03];
+    function yB(y) { return XY + (y - BD.LM.xiph[1]) * K; }             // y BODY → y piersi
+    function yInv(y) { return BD.LM.xiph[1] + (y - XY) / K; }           // y piersi → y BODY
+    function sB(x, y) {                                                  // x BODY (x+ lewa) → s piersi: długość łuku skóry od linii pośrodkowej
+      var w = BD.W(y), d = BD.D(y), n = Math.max(4, Math.ceil(Math.abs(x) / 0.05)), dx = x / n, acc = 0, z0 = d;
+      for (var i = 1; i <= n; i++) { var u = dx * i / w, z1 = d * Math.sqrt(Math.max(0, 1 - u * u)); acc += Math.hypot(dx, z1 - z0); z0 = z1; }
+      return (x < 0 ? -1 : 1) * acc * K;
+    }
+    var umb = [0, yB(BD.LM.umb[1])], pub = [0, yB(BD.LM.pubis[1])], asis = [sB(BD.LM.asisR[0], BD.LM.asisR[1]), yB(BD.LM.asisR[1])];
+    var top = umb[1] - 0.2, bot = yB(BD.LM.pubis[1] + 1.55);
+    var flap = { c: [0, (top + bot) / 2], a: -asis[0] + 2.0, b: (top - bot) / 2 };
+    var rect = { med: BD.RECT_MED * K, th: BD.T.rect * K, y0: yB(BD.RY[0]), lat: function (y) { var yb = yInv(y); return -sB(-BD.rectLat(yb), yb); } };
+    // naczynia nabrzuszne dolne głębokie (prawa strona: odbicie przebiegu BODY), [s, y, h]
+    var epi = BD.VESSELS.filter(function (v) { return v.id === 'epiInf'; })[0].pts;
+    var dS = epi.map(function (q) { return [sB(-q[0], q[1]), yB(q[1]), -0.25 - K * Math.max(0, BD.depth(q[2], q[0], q[1]) - BD.depth(BH, q[0], q[1]))]; });
+    // perforator: okołopępkowy z BODY.PERF leżący w wyspie płata; od pnia (za mięśniem) przyśrodkowo przez mięsień prosty do tkanki podskórnej
+    var pf = BD.PERF.map(function (q) { return [sB(-q[0], q[1]), yB(q[1])]; }).filter(function (q) { return Math.hypot(q[0] / flap.a, (q[1] - flap.c[1]) / flap.b) < 0.85; })[0];
+    var tr = (function () { for (var i = 1; i < dS.length; i++) if (dS[i][1] >= pf[1]) { var a = dS[i - 1], b = dS[i], u = (pf[1] - a[1]) / (b[1] - a[1]); return [a[0] + (b[0] - a[0]) * u, a[2] + (b[2] - a[2]) * u]; } return [dS[0][0], dS[0][2]]; })();
+    var perf = [[tr[0], pf[1], tr[1]], [tr[0] + (pf[0] - tr[0]) * 0.55, pf[1] - 0.1, 0.4], [pf[0], pf[1], 1.05], [pf[0], pf[1], 1.6]];
+    return { umb: umb, pubis: pub, asis: asis, fat: 3.2, flap: flap, rect: rect, perfS: pf, diea: L(dS), perf: L(perf), yB: yB, sB: sB };
+  })();
 
   /* ---------- guzy (s, y, promień), cięcia (łamane na skórze w (s, y)) ---------- */
   function arcPts(c, r, a0, a1, n) { var P0 = []; for (var i = 0; i <= n; i++) { var a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; P0.push([c[0] - r * Math.cos(a), c[1] + r * Math.sin(a)]); } return P0; }   // a — kąt od kierunku bocznego, przeciwnie do wskazówek zegara
@@ -418,34 +442,41 @@
     return { cat: 'breast', id: op, vshort: vshort, short: PRS[proc], title: title, sub: sub, notes: notes, objects: [], marks: [], cutTools: [{ type: 'breast', op: op }],
       anastTools: [], commonCuts: 0, mEnd: OPS[op].end, single: true, box: A.BREAST.box, singleFrames: frames };
   }
-  var PRS = { bcs: 'Leczenie oszczędzające', mast: 'Mastektomia', ibr: 'Rekonstrukcja natychmiastowa', ensm: 'E-NSM', slnb: 'Węzeł wartowniczy', tad: 'TAD', alnd: 'Limfadenektomia pachowa' };
+  var PRS = { bcs: 'Leczenie oszczędzające', mast: 'Mastektomia', ibr: 'Rekonstrukcja natychmiastowa', ensm: 'E-NSM', slnb: 'Węzeł wartowniczy', tad: 'TAD', alnd: 'Limfadenektomia pachowa', axilla: 'Operacje w pasze' };
+  // położenie wariantu na osiach karty; base — klucz piśmiennictwa wspólnego dla dawnej karty (karta z refsByVariant: pozycje base i wariantu)
+  function onAx(v, ax, base) { v.ax = ax; if (base) v.base = base; return v; }
   var PR_BCS = { cat: 'breast', id: 'bcs', short: PRS.bcs, title: 'Leczenie oszczędzające (BCS) — warianty', variants: [
     V('bcs', 'bcs-wle', 'Szeroka miejscowa resekcja', 'Szeroka miejscowa resekcja (WLE)', 'Drut lokalizacyjny, cięcie łukowate nad guzem, wycięcie z marginesem, klipsy w lożu', [V_BCS['bcs-wle']].concat(N_BCS, [COMMON]), bcsFrames('bcs-wle')),
     V('bcs', 'bcs-rb', 'Onkoplastyka I stopnia (round block)', 'Onkoplastyka I stopnia — round block', 'Dwa koncentryczne cięcia wokół otoczki, przesunięcie gruczołu, okrężny szew Benellego', [V_BCS['bcs-rb']].concat(N_BCS, [COMMON]), bcsFrames('bcs-rb')),
     V('bcs', 'bcs-wise', 'Mammoplastyka terapeutyczna (Wise)', 'Mammoplastyka terapeutyczna (onkoplastyka II stopnia) — wzór Wise’a', 'Guz w dolnym biegunie, szypuła górno-przyśrodkowa, blizna w kształcie odwróconego T', [V_BCS['bcs-wise']].concat(N_BCS, [COMMON]), bcsFrames('bcs-wise'))] };
-  var PR_MAST = { cat: 'breast', id: 'mast', short: PRS.mast, title: 'Mastektomia — warianty', variants: [
-    V('mast', 'mast-simple', 'Prosta', 'Mastektomia prosta (cięcie Stewarta)', 'Cięcie eliptyczne poprzeczne z otoczką, płaty skórne, gruczoł z powięzią, dren', [V_MAST['mast-simple']].concat(N_MAST, [COMMON]), mastFrames('mast-simple')),
-    V('mast', 'mast-ssm', 'Oszczędzająca skórę (SSM)', 'Mastektomia oszczędzająca skórę (SSM)', 'Cięcie wokół otoczki z bocznym przedłużeniem; koperta skórna do natychmiastowej rekonstrukcji', [V_MAST['mast-ssm']].concat(N_MAST, [COMMON]), mastFrames('mast-ssm')),
-    V('mast', 'mast-nsm', 'Oszczędzająca brodawkę (NSM)', 'Mastektomia oszczędzająca brodawkę (NSM)', 'Cięcie w fałdzie podpiersiowym, margines zabrodawkowy, otoczka z brodawką zachowane', [V_MAST['mast-nsm']].concat(N_MAST, [COMMON]), mastFrames('mast-nsm')),
-    V('mast', 'mast-mrm', 'Zmodyfikowana radykalna', 'Zmodyfikowana mastektomia radykalna (Madden)', 'Mastektomia z limfadenektomią pachową I–II w bloku, oba mięśnie piersiowe zachowane', [V_MAST['mast-mrm']].concat(N_MAST, [COMMON]), mastFrames('mast-mrm'))] };
+  // mastektomia: jedna oś „Rodzaj” (E-NSM przeniesiona z „Rekonstrukcji”); układ zatwierdzony przez autora 7.12.2026
+  var AX_MAST = [{ id: 'rodzaj', name: 'Rodzaj', vals: [{ id: 'prosta', name: 'Prosta', title: 'Cięcie Stewarta' }, { id: 'ssm', name: 'SSM', title: 'Oszczędzająca skórę' },
+    { id: 'nsm', name: 'NSM', title: 'Oszczędzająca brodawkę' }, { id: 'ensm', name: 'E-NSM', title: 'Endoskopowa, oszczędzająca brodawkę' }, { id: 'mrm', name: 'Zmodyfikowana radykalna', title: 'Z limfadenektomią pachową I–II' }] }];
+  var PR_MAST = { cat: 'breast', id: 'mast', short: PRS.mast, title: 'Mastektomia — rodzaje', axes: AX_MAST, refsByVariant: true, variants: [
+    onAx(V('mast', 'mast-simple', 'Prosta', 'Mastektomia prosta (cięcie Stewarta)', 'Cięcie eliptyczne poprzeczne z otoczką, płaty skórne, gruczoł z powięzią, dren', [V_MAST['mast-simple']].concat(N_MAST, [COMMON]), mastFrames('mast-simple')), { rodzaj: 'prosta' }, 'mast'),
+    onAx(V('mast', 'mast-ssm', 'Oszczędzająca skórę (SSM)', 'Mastektomia oszczędzająca skórę (SSM)', 'Cięcie wokół otoczki z bocznym przedłużeniem; koperta skórna do natychmiastowej rekonstrukcji', [V_MAST['mast-ssm']].concat(N_MAST, [COMMON]), mastFrames('mast-ssm')), { rodzaj: 'ssm' }, 'mast'),
+    onAx(V('mast', 'mast-nsm', 'Oszczędzająca brodawkę (NSM)', 'Mastektomia oszczędzająca brodawkę (NSM)', 'Cięcie w fałdzie podpiersiowym, margines zabrodawkowy, otoczka z brodawką zachowane', [V_MAST['mast-nsm']].concat(N_MAST, [COMMON]), mastFrames('mast-nsm')), { rodzaj: 'nsm' }, 'mast'),
+    onAx(V('mast', 'ensm', 'Endoskopowa oszczędzająca brodawkę (E-NSM)', 'Endoskopowa mastektomia oszczędzająca brodawkę (E-NSM)', 'Cięcie w linii pachowej, port jednodostępowy, margines zabrodawkowy, implant', N_ENSM.concat([COMMON]), ENSM_FR), { rodzaj: 'ensm' }),
+    onAx(V('mast', 'mast-mrm', 'Zmodyfikowana radykalna', 'Zmodyfikowana mastektomia radykalna (Madden)', 'Mastektomia z limfadenektomią pachową I–II w bloku, oba mięśnie piersiowe zachowane', [V_MAST['mast-mrm']].concat(N_MAST, [COMMON]), mastFrames('mast-mrm')), { rodzaj: 'mrm' }, 'mast')] };
   var PR_IBR = { cat: 'breast', id: 'ibr', short: PRS.ibr, title: 'Natychmiastowa rekonstrukcja piersi (IBR) — warianty', variants: [
     V('ibr', 'ibr-pre', 'Implant przedmięśniowy', 'Rekonstrukcja implantem przedmięśniowym z macierzą', 'Po NSM: kieszeń przed mięśniem piersiowym większym, implant w macierzy (ADM) lub siatce', [V_IBR['ibr-pre']].concat(N_IBR, [COMMON]), IBR['ibr-pre']),
     V('ibr', 'ibr-sub', 'Implant podmięśniowy (dual-plane)', 'Rekonstrukcja implantem podmięśniowym (dual-plane)', 'Po NSM: mięsień piersiowy większy nad górnym biegunem, macierz nad dolnym', [V_IBR['ibr-sub']].concat(N_IBR, [COMMON]), IBR['ibr-sub']),
     V('ibr', 'ibr-te', 'Ekspander (dwuetapowa)', 'Rekonstrukcja dwuetapowa: ekspander, potem implant', 'Ekspander tkankowy, wypełnianie przez zawór, wymiana na implant docelowy', [V_IBR['ibr-te']].concat(N_IBR, [COMMON]), IBR['ibr-te']),
     V('ibr', 'ibr-ld', 'Płat LD', 'Rekonstrukcja płatem mięśnia najszerszego grzbietu (LD)', 'Płat szypułowy z wyspą skórną, tunel w pasze, wszycie z implantem', [V_IBR['ibr-ld']].concat(N_IBR, [COMMON]), IBR['ibr-ld']),
     V('ibr', 'ibr-diep', 'DIEP', 'Rekonstrukcja wolnym płatem DIEP', 'Płat z podbrzusza na perforatorze, zespolenie z naczyniami piersiowymi wewnętrznymi w III przestrzeni międzyżebrowej', [V_IBR['ibr-diep']].concat(N_IBR, [COMMON]), IBR['ibr-diep'])] };
-  function single(proc, op, title, sub, notes, frames) { var v = V(proc, op, '', title, sub, notes, frames); v.id = proc; delete v.vshort; return { cat: 'breast', id: proc, short: PRS[proc], title: title, variants: [v] }; }
-  var PR_ENSM = single('ensm', 'ensm', 'Endoskopowa mastektomia oszczędzająca brodawkę (E-NSM)', 'Cięcie w linii pachowej, port jednodostępowy, margines zabrodawkowy, implant', N_ENSM.concat([COMMON]), ENSM_FR);
-  var PR_SLNB = single('slnb', 'slnb', 'Biopsja węzła wartowniczego (SLNB)', 'Technet-99m i barwnik niebieski, sonda gamma, reguła 10%', N_AX.concat([COMMON]), SLN_FR);
-  var PR_TAD = single('tad', 'tad', 'Celowana limfadenektomia pachowa (TAD)', 'Po leczeniu przedoperacyjnym: węzeł z klipsem i węzły wartownicze (≥ 3), RTG preparatu', N_TAD.concat([COMMON]), TAD_FR);
-  var PR_ALND = single('alnd', 'alnd', 'Limfadenektomia pachowa (ALND) poziomów I–II', 'Granice: żyła pachowa, mięsień najszerszy grzbietu, mięsień zębaty przedni; ≥ 10 węzłów', N_ALND.concat([COMMON]), ALND_FR);
-  // jednowariantowe: op w narzędziu = id zabiegu
-  [PR_ENSM, PR_SLNB, PR_TAD, PR_ALND].forEach(function (P0) { P0.variants[0].cutTools = [{ type: 'breast', op: P0.id }]; });
+  // operacje w pasze: jedna karta, oś „Zakres” (dawne karty slnb, tad, alnd — id wariantów bez zmian)
+  var AX_AXL = [{ id: 'zakres', name: 'Zakres', vals: [{ id: 'slnb', name: 'Węzeł wartowniczy', title: 'Biopsja węzła wartowniczego (SLNB)' },
+    { id: 'tad', name: 'TAD', title: 'Celowana limfadenektomia pachowa po leczeniu przedoperacyjnym' }, { id: 'alnd', name: 'Limfadenektomia', title: 'Limfadenektomia pachowa poziomów I–II (ALND)' }] }];
+  var PR_AXL = { cat: 'breast', id: 'axilla', short: PRS.axilla, title: 'Operacje w pasze — zakres', axes: AX_AXL, refsByVariant: true, variants: [
+    onAx(V('slnb', 'slnb', 'Węzeł wartowniczy', 'Biopsja węzła wartowniczego (SLNB)', 'Technet-99m i barwnik niebieski, sonda gamma, reguła 10%', N_AX.concat([COMMON]), SLN_FR), { zakres: 'slnb' }),
+    onAx(V('tad', 'tad', 'TAD', 'Celowana limfadenektomia pachowa (TAD)', 'Po leczeniu przedoperacyjnym: węzeł z klipsem i węzły wartownicze (≥ 3), RTG preparatu', N_TAD.concat([COMMON]), TAD_FR), { zakres: 'tad' }),
+    onAx(V('alnd', 'alnd', 'Limfadenektomia pachowa', 'Limfadenektomia pachowa (ALND) poziomów I–II', 'Granice: żyła pachowa, mięsień najszerszy grzbietu, mięsień zębaty przedni; ≥ 10 węzłów', N_ALND.concat([COMMON]), ALND_FR), { zakres: 'alnd' })] };
+  [PR_MAST, PR_AXL].forEach(A.checkAxes);
 
-  // kategoria „Pierś” po „Endokrynologii” (przed „Transplantologią” i badaniami); podgrupy: Pierś, Rekonstrukcja, Pacha
+  // kategoria „Pierś” po „Endokrynologii” (przed „Transplantologią” i badaniami); 4 karty w podgrupach: Pierś, Rekonstrukcja, Pacha
   var at = A.PROCS.length; A.PROCS.forEach(function (p, i) { if ((p.cat === 'tx' || p.cat === 'trials') && at === A.PROCS.length) at = i; });
-  A.PROCS.splice(at, 0, PR_BCS, PR_MAST, PR_IBR, PR_ENSM, PR_SLNB, PR_TAD, PR_ALND);
+  A.PROCS.splice(at, 0, PR_BCS, PR_MAST, PR_IBR, PR_AXL);
   var ci = A.CATS.length; A.CATS.forEach(function (c, i) { if ((c.id === 'tx' || c.id === 'trials') && ci === A.CATS.length) ci = i; });
   A.CATS.splice(ci, 0, { id: 'breast', name: 'Pierś' });
-  A.SUBS.breast = [{ name: 'Pierś', ids: ['bcs', 'mast'] }, { name: 'Rekonstrukcja', ids: ['ibr', 'ensm'] }, { name: 'Pacha', ids: ['slnb', 'tad', 'alnd'] }];
+  A.SUBS.breast = [{ name: 'Pierś', ids: ['bcs', 'mast'] }, { name: 'Rekonstrukcja', ids: ['ibr'] }, { name: 'Pacha', ids: ['axilla'] }];
 })(typeof window !== 'undefined' ? window : globalThis);
