@@ -45,10 +45,13 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   const O2=A.ACCESS.tg.open2; ok(O2.cuts.length===1&&O2.cuts[0].pts.some(p=>p[0]<-6)&&O2.cuts[0].pts.some(p=>p[0]>6)&&Math.max(...O2.cuts[0].pts.map(p=>p[1]))<B.LM.xiph[1]-2,'gastrektomia: cięcie podżebrowe nie obustronne lub sięga wyrostka');
   ok(A.ACCESS.tg.open.cuts[0].pts.every(p=>Math.abs(p[0])<0.8)&&A.ACCESS.dg.open.cuts[0].pts[0][1]>7,'laparotomia pośrodkowa górna: zły przebieg');
   // warianty: dostęp we wszystkich wariantach resekcji dystalnej; PEG bez dostępu, Stamm z własnym
-  P('dg').variants.forEach(v=>ok(v.access==='dg',v.id+': brak slajdu „Dostęp”')); ok(P('tg').variants.every(v=>v.access==='tg')&&P('gebp').variants.every(v=>v.access==='gebp'),'gastrektomia / gastroenterostomia bez dostępu');
+  // karta „Gastrektomia” (dawne dg i tg): dostęp dawnej karty wariantu — dystalna dg, całkowita tg
+  P('dg').variants.forEach(v=>ok(v.access===(v.id==='tg'?'tg':'dg'),v.id+': brak slajdu „Dostęp” albo dostęp innego zakresu ('+v.access+')')); ok(!P('tg')&&P('gebp').variants.every(v=>v.access==='gebp'),'gastrektomia całkowita jako osobna karta albo gastroenterostomia bez dostępu');
+  ok(JSON.stringify(A.ALIAS.tg)==='["dg","tg"]','ANAT.ALIAS: dawna karta tg nie prowadzi do karty „Gastrektomia” ('+JSON.stringify(A.ALIAS.tg)+')');
   const gs=P('gstom').variants; ok(!gs.find(v=>v.id==='gstom-peg').access&&gs.find(v=>v.id==='gstom-stamm').access==='gstom-stamm','gastrostomia: PEG z dostępem albo Stamm bez');
   // okno wyboru: gastrektomia — 4 przyciski w kolejności, klawisz 2 = drugi dostęp otwarty
-  w.__sgTest.open(idx('tg'),0,0); await sleep(250);
+  const TGI=P('dg').variants.findIndex(v=>v.id==='tg');
+  w.__sgTest.open(idx('dg'),TGI,0); await sleep(250);
   ok(w.__sgTest.frames()[0].k==='access'&&!$('acc').hidden,'gastrektomia: brak slajdu „Dostęp” lub okna');
   const visB=()=>[...w.document.querySelectorAll('#acc .accopt')].filter(b=>!b.hidden).sort((a,b)=>+w.getComputedStyle(a).order- +w.getComputedStyle(b).order);
   ok(visB().map(b=>b.dataset.acc).join()==='open,open2,lap,rob','gastrektomia: przyciski '+visB().map(b=>b.dataset.acc).join());
@@ -68,6 +71,21 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   key(w,'2'); await sleep(200); w.__sgTest.at(-0.02); const L2=w.__sgTest.model().access.sets.lap;
   ok(L2.g.visible&&L2.ports.filter(p=>p.g.visible).length===6&&L2.ext.g.visible,'resekcja dystalna: laparoskopia (5 trokarów + retraktor, cięcie Pfannenstiela)');
   ok(A.PROCS[w.__sgTest.state().an].variants[w.__sgTest.state().vi].id===P('dg').variants[2].id,'resekcja dystalna: wybór dostępu zmienił wariant rekonstrukcji');
+  // karta „Gastrektomia”: zmiana zakresu w osi przełącza zestaw dostępów (całkowita — 4 przyciski, dystalna — 3), odtworzenie Roux-en-Y zostaje
+  // (__sgTest.open nie odświeża paska wariantów — wybór przez kategorię i przyciski osi; nowy zestaw przycisków dostępu po przebudowie modelu, ok. 0,5 s)
+  w.localStorage.removeItem('surgitome-dostep'); [...$('cats').children].find(b=>b.textContent==='Żołądek').click(); await sleep(300);
+  const vid=()=>A.PROCS[w.__sgTest.state().an].variants[w.__sgTest.state().vi].id, axB=(a,x)=>$('variants').querySelector('.vbtn[data-ax="'+a+'"][data-val="'+x+'"]');
+  ok(A.PROCS[w.__sgTest.state().an].id==='dg'&&$('variants').classList.contains('axes'),'Gastrektomia: brak osi wariantów');
+  axB('odtw','b1').click(); await sleep(900); w.__sgTest.open(idx('dg'),0,0); await sleep(250);
+  ok(vid()==='b1'&&axB('zakres','dyst').getAttribute('aria-pressed')==='true'&&axB('odtw','b1').getAttribute('aria-pressed')==='true','Gastrektomia: Billroth I — '+vid());
+  axB('zakres','calk').click(); await sleep(900);
+  ok(vid()==='tg'&&['b1','b2','b2br'].every(x=>axB('odtw',x).disabled)&&!axB('odtw','ry').disabled&&axB('odtw','ry').getAttribute('aria-pressed')==='true','Gastrektomia: całkowita — '+vid()+', odtworzenia inne niż Roux-en-Y nie wyszarzone');
+  ok(w.__sgTest.state().frame===0&&!$('acc').hidden&&visB().map(b=>b.dataset.acc).join()==='open,open2,lap,rob','Gastrektomia: całkowita — przyciski dostępu '+visB().map(b=>b.dataset.acc).join());
+  axB('zakres','dyst').click(); await sleep(900);
+  ok(vid()==='dgry'&&!$('acc').hidden&&visB().map(b=>b.dataset.acc).join()==='open,lap,rob','Gastrektomia: dystalna po całkowitej — '+vid()+', przyciski '+visB().map(b=>b.dataset.acc).join());
+  // wyszukiwarka: dawne nazwy kart i nazwy odtworzeń otwierają kartę „Gastrektomia” na właściwym wariancie
+  const srch=async q=>{ const e=$('q'); e.value=q; e.dispatchEvent(new w.Event('input')); const f=w.document.querySelector('#qres .qitem b'); const l=f?f.textContent:''; e.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter'})); await sleep(450); return l; };
+  for (const [q,v] of [['gastrektomia całkowita','tg'],['resekcja dystalna','b1'],['Billroth II Braun','b2br'],['dystalna Roux','dgry']]) { const l=await srch(q); ok(A.PROCS[w.__sgTest.state().an].id==='dg'&&vid()===v,'wyszukanie „'+q+'”: '+A.PROCS[w.__sgTest.state().an].id+'/'+vid()+' ('+l+')'); }
   // gastroenterostomia: bez robota
   w.__sgTest.open(idx('gebp'),0,0); await sleep(250); ok(visB().map(b=>b.dataset.acc).join()==='open,lap','gastroenterostomia: przyciski '+visB().map(b=>b.dataset.acc).join());
   key(w,'3'); await sleep(100); ok(!$('acc').hidden,'gastroenterostomia: klawisz 3 wybiera nieoferowany dostęp');
@@ -79,7 +97,7 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   // klawisze w zabiegu jelitowym bez zmian (1 otwarty, 2 laparoskopia, 3 robot)
   w.__sgTest.open(idx('lh'),0,0); await sleep(250); ok(visB().map(b=>b.querySelector('kbd').textContent+b.dataset.acc).join()==='1open,2lap,3rob','hemikolektomia lewa: klawisze '+visB().map(b=>b.querySelector('kbd').textContent+b.dataset.acc).join());
   // EN
-  w=boot('en'); await sleep(300); w.__sgTest.open(w.ANAT.PROCS.findIndex(p=>p.id==='tg'),0,0); await sleep(250);
+  w=boot('en'); await sleep(300); w.__sgTest.open(w.ANAT.PROCS.findIndex(p=>p.id==='dg'),TGI,0); await sleep(250);
   const enB=[...w.document.querySelectorAll('#acc .accopt')].filter(b=>!b.hidden).map(b=>b.querySelector('b').textContent+' / '+b.querySelector('small').textContent);
   console.log('EN:',enB.join(' | '),'|',w.document.getElementById('capText').textContent);
   ok(enB.includes('Open / bilateral subcostal incision (rooftop)')&&enB.includes('Laparoscopic / 5 trocars, extraction through a Pfannenstiel incision'),'EN: przyciski dostępu');
