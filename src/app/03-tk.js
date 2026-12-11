@@ -2,7 +2,8 @@
      Tu: przygotowanie zabiegu (próbki narządów modelu przeniesione do układu powłok, otwory stomii, narządy modelu zastępujące narządy tła), rysowanie siatki
      etykiet (gęstość w skali szarości, okno brzuszne; „Kolory” — barwy narządów modelu; szum jak w TK), podpisy, płaszczyzna przekroju w widoku 3D, przewijanie:
      suwak, przeciągnięcie myszą (lewy przycisk) lub palcem — w dół = niżej, ku stopom (jak w stacji radiologicznej), kółko myszy w dół = niżej,
-     strzałki ↑/↓ (10-tryb-mobilny.js), „Przejazd”. Herniologia (M.ctCustom) rysuje własny przekrój ściany brzucha (12-przepukliny.js). */
+     strzałki ↑/↓ (10-tryb-mobilny.js), „Przejazd”. Herniologia (M.ctCustom, 12-przepukliny.js): ten sam przekrój, przednia ściana brzucha z modelu powłok
+     (ctDrawWall: uwypuklenie skóry, mięśnie proste odsunięte o ubytek, worek z pętlami jelita), na nim pomiar RDR i objętości. */
   var ct = { on: false, y: 4, sweep: false, contrast: true, colors: false, labels: true, P: null, xf: null, cache: {}, nCache: 0, yMin: -15, yMax: 15 };
   var ctPlane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#40c4ff', transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
   ctPlane.rotation.x = -Math.PI / 2; ctPlane.renderOrder = 8;
@@ -38,7 +39,7 @@
   function ctPrepare() {
     ct.cache = {}; ct.nCache = 0; ct.P = null; ct.xf = ctXF();
     var sz, cc;
-    if (M.ctCustom) { // herniologia: własny rysunek przekroju (12-przepukliny.js), zakres poziomów z modelu powłok
+    if (M.ctCustom) { // herniologia: zakres poziomów z modelu powłok; przekrój przygotowuje ctDrawWall przy pierwszym rysowaniu (ściana z 12-przepukliny.js)
       ct.yMax = M.ctCustom.yMax; ct.yMin = M.ctCustom.yMin; ct.y = Math.max(ct.yMin, Math.min(ct.yMax, ct.y));
       sz = M.box.getSize(new V3()); cc = M.box.getCenter(new V3());
       ctPlaneG.scale.set(1, 1, 1); ctPlane.scale.set(sz.x + 2, sz.z + 2, 1); ctEdge.scale.set(sz.x + 2, sz.z + 2, 1); ctPlaneG.position.set(cc.x, ct.y, cc.z);
@@ -127,8 +128,16 @@
       $('ctLvlTxt').textContent = tr('Przekrój ') + n0 + ' / ' + N0 + tr(' — poziom ≈ ') + tr(A_.CT.vert(y)); $('ctLevel').value = String(-y); ctPlaneG.position.y = y; return;
     }
     if (!ct.P) return;
-    var sl = ctSlice(y), Bx = ct.P.box, bw = Bx.x1 - Bx.x0, bh = Bx.z1 - Bx.z0;
-    var s = Math.min(cw / (bw + 0.6), ch / (bh + 0.6)), ox = (cw - bw * s) / 2, oy = (ch - bh * s) / 2;
+    ctPaint(g, cw, ch, dpr, y, 0);
+    var N = Math.round((ct.yMax - ct.yMin) / 0.5) + 1, n = Math.round((ct.yMax - y) / 0.5) + 1;
+    $('ctLvlTxt').textContent = tr('Przekrój ') + n + ' / ' + N + tr(' — poziom ≈ ') + tr(A_.CT.vert(ctBodyY(y)));
+    $('ctLevel').value = String(-y);
+    ctPlaneG.position.y = y;
+  }
+  // przekrój na kanwie: obraz siatki etykiet i podpisy; padB — pas u dołu kanwy na opis (herniologia); wynik: (x, z) układu powłok → piksele kanwy
+  function ctPaint(g, cw, ch, dpr, y, padB) {
+    var sl = ctSlice(y), Bx = ct.P.box, bw = Bx.x1 - Bx.x0, bh = Bx.z1 - Bx.z0, chA = Math.max(ch * 0.4, ch - (padB || 0));
+    var s = Math.min(cw / (bw + 0.6), chA / (bh + 0.6)), ox = (cw - bw * s) / 2, oy = (chA - bh * s) / 2;
     function P(x, z) { return [ox + (x - Bx.x0) * s, oy + (Bx.z1 - z) * s]; }
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, cw, ch);
     ctImage(sl);
@@ -147,12 +156,17 @@
         g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(p[0] - 3 * dpr, p[1] - 8 * dpr, tw + 6 * dpr, bh); g.fillStyle = t.col; g.fillText(t.text, p[0], p[1]);
       });
       g.fillStyle = '#9aa'; g.font = Math.round(13 * dpr) + 'px "Atkinson Hyperlegible", system-ui, sans-serif';
-      g.fillText(tr('P'), 8 * dpr, ch / 2); g.fillText('L', cw - 16 * dpr, ch / 2);
+      g.fillText(tr('P'), 8 * dpr, chA / 2); g.fillText('L', cw - 16 * dpr, chA / 2);
     }
-    var N = Math.round((ct.yMax - ct.yMin) / 0.5) + 1, n = Math.round((ct.yMax - y) / 0.5) + 1;
-    $('ctLvlTxt').textContent = tr('Przekrój ') + n + ' / ' + N + tr(' — poziom ≈ ') + tr(A_.CT.vert(ctBodyY(y)));
-    $('ctLevel').value = String(-y);
-    ctPlaneG.position.y = y;
+    return P;
+  }
+  // herniologia: przekrój wspólnego narzędzia z przednią ścianą z modelu powłok — wall: { skin(y), layers(y) } (12-przepukliny.js: hwCTWall); wynik jak ctPaint
+  function ctDrawWall(g, cw, ch, dpr, y, wall, padB) {
+    if (!ct.P || ct.P.wall !== wall) {
+      ct.cache = {}; ct.nCache = 0;
+      var t0 = performance.now(); ct.P = A_.CT.prepare({ objs: [], holes: [], has: {}, wall: wall, y0: ctBodyY(ct.yMin), y1: ctBodyY(ct.yMax), cat: M.an.cat }); ct.P.ms = performance.now() - t0;
+    }
+    return ctPaint(g, cw, ch, dpr, y, padB);
   }
   function ctResize() {
     var r = $('ctWrap').getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);

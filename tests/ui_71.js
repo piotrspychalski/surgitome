@@ -1,10 +1,11 @@
 // SURGITOME — (c) 2026 Piotr Spychalski, MD, PhD, Medical University of Gdańsk · piotr.spychalski@gumed.edu.pl · ORCID 0000-0001-7111-4660 · MIT License
 // TK — wspólne narzędzie przekrojów (src/core/17-tk.js, ANAT.CT; rysowanie src/app/03-tk.js; docs/TECHNICAL.md „TK — wspólne narzędzie przekrojów”).
-// Dla każdego zabiegu z kadrem TK (poza przepuklinami: własny schemat M.ctCustom) na poziomach co 2 j. od góry do dołu zakresu:
+// Dla każdego zabiegu z kadrem TK (także przepukliny: M.ctCustom — ściana z modelu powłok, 12-przepukliny.js) na poziomach co 2,5 j. od góry do dołu zakresu:
 //  · narządy modelu i narządy tła leżą w jamie ciała — wewnątrz mięśni ściany (poza stomią i drenem/rurką, które przechodzą przez powłoki),
 //  · krążki narządów modelu wypełnione jego kodem (pokrycie ≥ 98% na poziomie, ≥ 99,5% w zabiegu) — tło nie wchodzi w narządy modelu,
 //  · ściana ciągła: warstwa mięśni wokół całego obwodu, skóra na zewnątrz,
-//  · zakres przewijania kończy się na kroczu (nie schodzi pod ciało).
+//  · zakres przewijania kończy się na kroczu (nie schodzi pod ciało),
+//  · przepukliny: przekrój ze wspólnego narzędzia, na poziomie środka ubytku worek z pętlami jelita (kontrast), powięź, uwypuklenie skóry.
 // Do tego przewijanie przeciągnięciem: myszą (pointer) i palcem (touch) — ruch w dół obniża poziom, w górę podnosi.
 const {JSDOM}=require('jsdom'); const fs=require('fs'), path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'../dist/surgitome.html'),'utf8').replace(/<script src[^>]*><\/script>/g,'');
@@ -22,13 +23,19 @@ function boot(pre){ const dom=new JSDOM(html,{runScripts:'outside-only',pretendT
 (async()=>{
   const w=boot(); await sleep(300); const A=w.ANAT, X=w.__sgTest, CT=A.CT, K=CT.K, LEG=CT.LEG;
   const isBg=new Uint8Array(256); LEG.forEach((L,c)=>{ if(L.kind==='bg') isBg[c]=1; });
-  let nProc=0, nSl=0, tMax=0; const cov=[];
+  let nProc=0, nHw=0, nSl=0, tMax=0; const cov=[];
   A.PROCS.forEach((P,pi)=>{ if(P.split) return; P.variants.forEach((V,vi)=>{
     const id=P.id+'/'+V.id; let FR;
     try{ X.open(pi,vi,0); FR=X.frames(); }catch(e){ fails.push(id+': otwarcie '+e.message); return; }
     const fi=FR.findIndex(f=>f.kind==='ct'); if(fi<0) return;
-    X.open(pi,vi,fi); const ct=X.ct(); if(X.model().ctCustom) return;   // przepukliny: własny schemat (ui_51)
-    const Pp=ct.P; if(!Pp){ fails.push(id+': brak przygotowanego TK'); return; } nProc++;
+    X.open(pi,vi,fi); const ct=X.ct(), cc=X.model().ctCustom;
+    if(cc){ const L=w.document.getElementById('ctLevel'); L.value=String(-cc.y0); L.dispatchEvent(new w.Event('input')); }   // przepukliny: przekrój przygotowany przy rysowaniu
+    const Pp=ct.P; if(!Pp){ fails.push(id+': brak przygotowanego TK'); return; }
+    if(cc){ nHw++; ok(!!Pp.wall,id+': TK przepukliny bez ściany z modelu powłok');
+      const sl=CT.slice(Pp,cc.y0), n={}; sl.lab.forEach(c=>{ const e=sl.codes[c]; if(e) n[e.id]=(n[e.id]||0)+1; });
+      ok(n.hsac>200&&n.hbw>50&&n.hlum>50&&n.fasc>50,id+': na poziomie ubytku brak worka, pętli lub powięzi '+JSON.stringify({hsac:n.hsac,hbw:n.hbw,hlum:n.hlum,fasc:n.fasc}));
+      const k=CT.NA/4, B0=w.ANAT.BODY.z(0,cc.y0); ok(sl.trunk.zc+sl.trunk.r0[k]>B0+0.3,id+': skóra bez uwypuklenia przepukliny '+(sl.trunk.zc+sl.trunk.r0[k]).toFixed(2)+' vs '+B0.toFixed(2)); }
+    else nProc++;
     const xf=ct.xf||{s:1,d:[0,0,0]}; ok((ct.yMin-xf.d[1])/xf.s>=-20.7,id+': zakres TK schodzi pod ciało '+((ct.yMin-xf.d[1])/xf.s).toFixed(1));
     let cIn=0,cAll=0;
     for(let y=Pp.y1; y>=Pp.y0; y-=2.5){
@@ -70,6 +77,7 @@ function boot(pre){ const dom=new JSDOM(html,{runScripts:'outside-only',pretendT
   ok(/poziom ≈ (C|Th|L|S)\d/.test(w.document.getElementById('ctLvlTxt').textContent),'podpis poziomu kręgu: '+w.document.getElementById('ctLvlTxt').textContent);
 
   cov.sort((a,b)=>a-b);
-  console.log('zabiegów z TK:',nProc,'| przekrojów:',nSl,'| najdłuższy przekrój:',tMax,'ms | najmniejsze pokrycie narządów modelu:',cov.length?cov[0].toFixed(4):'-','| błędy JS:',errs.length?errs.slice(0,3):'brak');
+  ok(nHw>=3,'za mało przepuklin z TK: '+nHw);
+  console.log('zabiegów z TK:',nProc,'+ przepukliny:',nHw,'| przekrojów:',nSl,'| najdłuższy przekrój:',tMax,'ms | najmniejsze pokrycie narządów modelu:',cov.length?cov[0].toFixed(4):'-','| błędy JS:',errs.length?errs.slice(0,3):'brak');
   console.log('errors',JSON.stringify(fails.concat(errs).slice(0,40))); process.exit(0);
 })().catch(e=>{ console.log('errors',JSON.stringify(fails.concat(errs,[String(e&&e.stack||e)]))); process.exit(1); });

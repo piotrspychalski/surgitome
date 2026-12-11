@@ -40,6 +40,8 @@
   def('lung', 'płuco', -870, 'bg'); def('heart', 'serce', 110, 'bg'); def('aorta', 'Ao', 190, 'bg'); def('ivc', 'IVC', 150, 'bg'); def('art', '', 190, 'bg'); def('vein', '', 150, 'bg');
   def('liver', 'wątroba', 95, 'bg'); def('gb', 'pęcherzyk żółciowy', 8, 'bg'); def('spleen', 'śledziona', 105, 'bg'); def('kidney', 'nerka', 175, 'bg'); def('sinus', '', -30, 'bg');
   def('adrenal', 'nadnercze', 60, 'bg'); def('thyr', 'tarczyca', 120, 'bg'); def('panc', 'trzustka', 105, 'bg'); def('bladder', 'pęcherz moczowy', 8, 'bg'); def('azy', '', 150, 'bg');
+  // herniologia (przednia ściana brzucha z modelu powłok — 12-przepukliny.js): powięź (pochewka, kresa biała), worek przepuklinowy, pętle jelita w worku
+  def('fasc', '', 72, 'wall'); def('hsac', 'worek przepuklinowy', -85, 'wall'); def('hbw', '', 95, 'wall'); def('hlum', '', 420, 'lumen'); LEG[K.hlum].content = 'contrast';
   var MODEL0 = 64;
   function isFree(c) { return c === K.fat; }
 
@@ -102,7 +104,7 @@
   // o: { objs: [{ id, name, organ, hu, content ('air' | 'contrast' | 'fluid' | 'organ'), col, arr: [[x, y, z, r], …] }], holes: [{ x, y, rx, ry }],
   //      has: { spleen, panc, heart, aorta, gb, … } (obiekty modelu zastępujące narządy tła), y0, y1 (zakres poziomów w układzie powłok), bowel, cat }
   function prepare(o) {
-    var P = { o: o, objs: [], codes: LEG.slice(), y0: o.y0, y1: o.y1, cache: {}, has: o.has || {} };
+    var P = { o: o, objs: [], codes: LEG.slice(), y0: o.y0, y1: o.y1, cache: {}, has: o.has || {}, wall: o.wall || null };
     o.objs.forEach(function (ob, i) {
       if (i >= 90) return;
       var n = ob.arr.length, F = new Float32Array(n * 4);
@@ -325,6 +327,18 @@
       var al = M_.abs(((t - M_.PI / 2) + 3 * M_.PI) % TAU - M_.PI), L = layers(al, y);
       fat[k] = L.fat; mus[k] = L.mus;
     }
+    // herniologia: przód skóry z uwypukleniem przepukliny (wall.skin — punkty od prawej do lewej strony) — obrys sięga do niego
+    if (P.wall) {
+      var pa = P.wall.skin(y).map(function (p) { var a = M_.atan2(p[1] - zc, p[0]); return [a < 0 ? a + TAU : a, hyp(p[0], p[1] - zc)]; });
+      for (var ip = 1; ip < pa.length; ip++) {
+        var u0 = pa[ip - 1], u1 = pa[ip], lo = M_.min(u0[0], u1[0]), hi = M_.max(u0[0], u1[0]);
+        if (hi - lo > M_.PI || hi - lo < 1e-9) continue;
+        for (var kk = M_.ceil(lo / TAU * NA); kk <= M_.floor(hi / TAU * NA); kk++) {
+          var rr = u0[1] + (u1[1] - u0[1]) * (TAU * kk / NA - u0[0]) / (u1[0] - u0[0]), q3 = ((kk % NA) + NA) % NA;
+          if (rr > r0[q3]) r0[q3] = rr;
+        }
+      }
+    }
     // narządy modelu (bez stomii) muszą się zmieścić w jamie: najpierw cieńsza tkanka podskórna (do 0,25), potem uwypuklenie skóry
     var by = {}, cut = new Float32Array(NA), cutM = new Float32Array(NA), bul = new Float32Array(NA), D = discs(P, y);
     D.forEach(function (d) {
@@ -414,6 +428,23 @@
     return n;
   }
 
+  // wielokąt [[x, z], …] wypełniany wierszami siatki (reguła parzystości); allow(c) — na jakich etykietach wolno malować
+  function polyFill(G, code, pts, allow) {
+    var lab = G.lab, w = G.w, h = G.h, x0 = G.x0, z1 = G.z1, n = pts.length, zmin = 1e9, zmax = -1e9, xs = [];
+    if (n < 3) return;
+    for (var i = 0; i < n; i++) { zmin = mn(zmin, pts[i][1]); zmax = mx(zmax, pts[i][1]); }
+    var j0 = mx(0, floor((z1 - zmax) / CELL)), j1 = mn(h - 1, M_.ceil((z1 - zmin) / CELL));
+    for (var j = j0; j <= j1; j++) {
+      var z = z1 - (j + 0.5) * CELL; xs.length = 0;
+      for (var a = 0, b = n - 1; a < n; b = a++) { var za = pts[a][1], zb = pts[b][1]; if ((za > z) !== (zb > z)) xs.push(pts[a][0] + (z - za) / (zb - za) * (pts[b][0] - pts[a][0])); }
+      xs.sort(function (u, v) { return u - v; });
+      for (var k = 0; k + 1 < xs.length; k += 2) {
+        var i0 = mx(0, M_.ceil((xs[k] - x0) / CELL - 0.5)), i1 = mn(w - 1, floor((xs[k + 1] - x0) / CELL - 0.5));
+        for (var ii = i0; ii <= i1; ii++) { var q = j * w + ii; if (allow(lab[q])) lab[q] = code; }
+      }
+    }
+  }
+
   /* ---------- przekrój: siatka etykiet ---------- */
   function slice(P, y) {
     var Bx = P.box, w = M_.ceil((Bx.x1 - Bx.x0) / CELL), h = M_.ceil((Bx.z1 - Bx.z0) / CELL), N = w * h;
@@ -425,6 +456,11 @@
     // malowanie kształtu: inside(x, z) → odległość ze znakiem (ujemna = wnętrze); gap — pas tłuszczu rezerwowany wokół; allow(c) — na jakich etykietach wolno malować
     var G = { lab: lab, res: res, own: own, w: w, h: h, x0: Bx.x0, z1: Bx.z1 };
     function paint(code, bb, sdf, gap, allow, prio, owner) { return paintG(G, code, bb, sdf, gap, allow, prio, owner); }
+    // 1b) herniologia: przednia ściana z modelu powłok — warstwy { code, pts, over } malowane kolejno (skóra zostaje), zanim kości i narządy tła zajmą jamę
+    if (P.wall) P.wall.layers(y).forEach(function (L) {
+      var ok = L.over ? L.over.map(function (nm) { return K[nm]; }) : null;
+      polyFill(G, K[L.code], L.pts, function (c) { return ok ? ok.indexOf(c) >= 0 : c !== K.air && c !== K.skin; });
+    });
     // suma krążków [x, z, r]: każdy malowany osobno (szybciej niż minimum odległości po całej liście w każdej komórce)
     function paintL(code, L, gap, allow, prio) { var n = 0; L.forEach(function (q) { var cx = q[0], cz = q[1], r = q[2]; n += paint(code, [cx - r, cx + r, cz - r, cz + r], function (x, z) { return hyp(x - cx, z - cz) - r; }, gap, allow, prio); }); return n; }
     function bbOf(L) { var b = [1e9, -1e9, 1e9, -1e9]; L.forEach(function (q) { b[0] = M_.min(b[0], q[0] - q[2]); b[1] = M_.max(b[1], q[0] + q[2]); b[2] = M_.min(b[2], q[1] - q[2]); b[3] = M_.max(b[3], q[1] + q[2]); }); return b; }
