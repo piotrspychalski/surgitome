@@ -427,7 +427,7 @@
       jejObj()
     ],
     marks: [
-      { kind: 'line', name: 'Linia cięcia', postName: 'Linia zszywek', color: COL.cut, colors: [[1.5, COL.cut], [2, COL.staple]], opacity: [[0.05, 0], [0.55, 1]], pts: staple }
+      { kind: 'line', name: 'Linia cięcia', postName: 'Linia zszywek', color: COL.cut, colors: [[1.5, COL.cut], [2, COL.staple]], opacity: [[0.05, 0], [0.55, 1]], pts: staple, fireFromEnd: true }
     ],
     papilla: { obj: 'duo', near: PAP.near, dir: PAP.dir },
     routePost: [{ obj: 'eso' }, { obj: 'sleeve', note: 'Wąski rękaw — uwaga na wcięcie kątowe' }, { obj: 'duo', to: 'papilla', note: 'Opuszka i część zstępująca — brodawka w typowej orientacji' }]
