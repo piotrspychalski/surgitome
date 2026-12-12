@@ -97,7 +97,8 @@
       papilla: { obj: 'duoSpec', near: PAP.near, dir: PAP.dir },
       routePost: { prefix: pre, branches: [
         { label: 'Pętla doprowadzająca', sub: 'do zespolenia żółciowo-jelitowego (HJ)', steps: [{ obj: 'bpl', from: 1, to: HJ_AT, note: 'Pętla doprowadzająca w górę — do HJ' }], target: CHD_END, endText: 'Zespolenie żółciowo-jelitowe (HJ) w polu widzenia' },
-        { label: 'Pętla odprowadzająca', sub: 'dalej treść pokarmowa', steps: [{ obj: 'eff', to: pppd ? [1.0, -5.4, 2.6] : [1.2, -6.4, 2.6], note: 'Pętla odprowadzająca' }] }
+        { label: 'Pętla odprowadzająca', sub: 'dalej treść pokarmowa', steps: [{ obj: 'eff', to: pppd ? [1.0, -5.4, 2.6] : [1.2, -6.4, 2.6], note: 'Pętla odprowadzająca' }],
+          endText: pppd ? 'Pętla odprowadzająca za DJ — koniec modelu' : 'Pętla odprowadzająca za GJ — koniec modelu' }
       ] }
     };
   }
@@ -151,7 +152,7 @@
       routePost: { prefix: [{ obj: 'eso' }, { obj: 'stom', from: GEJ_IN, note: 'Żołądek' }, { obj: 'duo', note: 'Dwunastnica — brodawka pozostaje, kikut przewodu nad nią zamknięty' },
         { obj: 'bp', note: 'Jelito czcze do zespolenia jelitowo-jelitowego' }], branches: [
         { label: 'Pętla Roux', sub: 'wstecznie do HJ', steps: [{ obj: 'roux', from: 1, to: [-2.95, 5.0, -0.6], note: 'Pętla Roux wstecznie — do zespolenia żółciowo-jelitowego' }], target: CHD_END, endText: 'Zespolenie żółciowo-jelitowe (HJ) w polu widzenia' },
-        { label: 'Kanał wspólny', sub: 'dalej w dół', steps: [{ obj: 'cc', note: 'Kanał wspólny' }] }
+        { label: 'Kanał wspólny', sub: 'dalej w dół', steps: [{ obj: 'cc', note: 'Kanał wspólny' }], endText: 'Kanał wspólny — dalej poza zakresem modelu' }
       ] }
     };
   })();
@@ -246,7 +247,7 @@
       marks: marks, papilla: { obj: 'duo', near: PAP.near, dir: PAP.dir },
       routePost: { prefix: [{ obj: 'eso' }, { obj: 'stom', from: GEJ_IN, note: 'Żołądek' }, { obj: 'duo', note: 'Dwunastnica — brodawka bez zmian' }, { obj: 'bp', note: 'Jelito czcze do zespolenia jelitowo-jelitowego' }], branches: [
         { label: 'Pętla Roux', sub: 'wstecznie wzdłuż trzustki', steps: [{ obj: 'roux', from: 1, to: 0.04, note: 'Pętla Roux wstecznie — wzdłuż zespolenia z otwartym przewodem trzustkowym' }], target: ROUXP[0], endText: 'Ślepy koniec pętli przy ogonie trzustki' },
-        { label: 'Kanał wspólny', sub: 'dalej w dół', steps: [{ obj: 'cc', note: 'Kanał wspólny' }] }
+        { label: 'Kanał wspólny', sub: 'dalej w dół', steps: [{ obj: 'cc', note: 'Kanał wspólny' }], endText: 'Kanał wspólny — dalej poza zakresem modelu' }
       ] }
     };
     return an;
