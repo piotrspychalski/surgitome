@@ -42,7 +42,7 @@ Skrypt skleja pliki z `src/core/` i `src/app/` w kolejności nazw i wstawia je w
 
 **src/app — aplikacja**
 - `01` słownik PL→EN i pomocnicze · `02` motyw i renderer · `03` TK — rysowanie i obsługa (suwak, przejazd, przeciąganie myszą i palcem, podpisy); przekroje liczy wspólne narzędzie `src/core/17-tk.js` (rozdział „TK — wspólne narzędzie przekrojów”) · `04` tekstury, stan, obiekty
-- `05` narzędzia · `06` anatomia, kadry, oś czasu · `07` kamera i endoskop (ochrona kontekstu `ctxPreset`: kadr zbliżony odsuwany w stronę widoku całości, aż w kadrze ≥ 60% długości narządów i ≥ 50% dużych narządów; ekran pionowy 72% / 60%) · `08` nawigacja i UI: zabiegi kategorii w jednym wierszu (przewijanie w poziomie, strzałki ‹ ›, „Wszystkie (n) ▾” — pełna lista w nakładce), podgrupy zabiegów `ANAT.SUBS` (jelito grube: Kolektomie, Odbytnica, Stomie, Wyrostek; `subsOf`, `curSub`) — `#subs` na początku wiersza zabiegów (`.navline`), więc górny pasek ma dwa wiersze także przy wielu kategoriach; kategorie `#cats` przewijane w poziomie z wygaszonym brzegiem (`canL`/`canR` w `tabsFit`), wybrana kategoria przewijana do widoku, klawisze cyfr wybierają zabieg z bieżącej grupy (`visProcs()`); warianty w dolnym pasku `#ctxRow` (karta z osiami — wiersze przycisków, „Osie wariantów” niżej), obok „Wznów” i „Zmień dostęp” (`updateDock` w `10` pokazuje ten wiersz, gdy zabieg ma warianty; na telefonie warianty są w menu)
+- `05` narzędzia · `06` anatomia, kadry, oś czasu · `07` kamera i endoskop — GEM, rozdział „GEM” (ochrona kontekstu `ctxPreset`: kadr zbliżony odsuwany w stronę widoku całości, aż w kadrze ≥ 60% długości narządów i ≥ 50% dużych narządów; ekran pionowy 72% / 60%) · `08` nawigacja i UI: zabiegi kategorii w jednym wierszu (przewijanie w poziomie, strzałki ‹ ›, „Wszystkie (n) ▾” — pełna lista w nakładce), podgrupy zabiegów `ANAT.SUBS` (jelito grube: Kolektomie, Odbytnica, Stomie, Wyrostek; `subsOf`, `curSub`) — `#subs` na początku wiersza zabiegów (`.navline`), więc górny pasek ma dwa wiersze także przy wielu kategoriach; kategorie `#cats` przewijane w poziomie z wygaszonym brzegiem (`canL`/`canR` w `tabsFit`), wybrana kategoria przewijana do widoku, klawisze cyfr wybierają zabieg z bieżącej grupy (`visProcs()`); warianty w dolnym pasku `#ctxRow` (karta z osiami — wiersze przycisków, „Osie wariantów” niżej), obok „Wznów” i „Zmień dostęp” (`updateDock` w `10` pokazuje ten wiersz, gdy zabieg ma warianty; na telefonie warianty są w menu)
 - `09` wyszukiwarka zabiegów (badania — tylko po nazwie) · `10` tryb telefonu (przełączniki krezki i grup węzłów, lista grup `#nodeList`, nagłówki podgrup w menu zabiegów) · `11` rozmiar, etykiety, pętla renderowania: etykiety rozsuwane w pionie (`declutter`), strona dymka i przesunięcie przy brzegu ekranu i pod przyciskami `.fbtn` (`fitSide`), pigułki kodów grup węzłów z linią odniesienia bez nakładania (`placeNodes`)
 - `12-badania-split` krezka (`makeMeso`, `TOOL_EXT.meso`): arkusze, naczynia, podwiązania, węzły, część usuwana odjeżdża z preparatem; opcje `sag` (zwis arkuszy), `morph` (krezka i naczynia przechodzą do położenia po zespoleniu: `sh.post`, `v.post`, `v.segsPost`, `n.post`), `v.segs` (wiele cienkich naczyń w jednej siatce), `v.r` (promień), rodzaje naczyń `a`/`v`/`m`/`r` (proste)/`o` (aorta), `cutTint` (barwa klina); podpisy grup węzłów `nodeGroupLabels`
 - `12` badania: widok podzielony — dwa ramiona w jednej scenie, przy każdym przebiegu podmiana modelu `M`, kamery, obszaru widoku i warstwy etykiet (`withArm`); wspólny postęp kadru p ∈ [0, 1], ramię liczy m = p × mEnd; synchronizacja kamer; słownik `DICT_TRIALS`
@@ -105,6 +105,25 @@ Jedno narzędzie dla wszystkich anatomii z kadrem TK: `src/core/17-tk.js` (`ANAT
   (`polyFill`), zanim kości i narządy tła zajmą jamę. Na obrazie suwmiarki RDR i tabelka objętości (`hwDrawCT`; `ctPaint` zostawia na nią pas u dołu).
 - **Test:** `tests/ui_71.js` — każdy zabieg z TK co 2,5 j. (także przepukliny): narządy w jamie ciała, krążki narządów modelu wypełnione (≥ 98% na poziomie),
   ściana ciągła, zakres do krocza; przepukliny — worek z pętlami, powięź i uwypuklenie skóry na poziomie ubytku; przeciąganie myszą i palcem. Narzędzia podglądu (siatki przekrojów, zrzuty) w prywatnym repozytorium narzędzi.
+
+## GEM — General Endoscopy Model (widok endoskopu; nazwa od 12.12.2026, decyzja autora)
+Jeden model endoskopii wirtualnej dla wszystkich zabiegów z kadrem „Endoskopia”. Dane trasy podaje zabieg, resztę robi GEM.
+- **Trasa:** `routePost` w danych zabiegu — lista kroków `{ obj, from, to, note }` albo `{ prefix, branches }` (rozwidlenie: wspólny początek
+  i drogi do wyboru, `label`/`sub` na przyciskach). `routeFromSteps` (06) skleja krzywą (CatmullRom, centripetal) i ramki kamery; `buildRoutes`
+  trzyma zestaw dróg. Na rozwidleniu kamera staje i otwiera się okno wyboru (`showChoice`, klawisze 1/2); przycisk „Druga droga: …” (`otherBtn`)
+  ma miejsce zarezerwowane od początku trasy, na telefonie w osobnym wierszu pod suwakiem. Napis końcowy `endText` po dojechaniu do końca.
+- **Końce tras:** ostatni krok bez `to` na wolnym końcu rury (bez styku z inną rurą, nie otwarty — `contEnd`) = jelito biegnie dalej poza model:
+  kamera staje 1,6 j. przed końcem (`R.cont`), a rura w widoku endoskopu jest przedłużona wzdłuż stycznej (`extendTail`, do 9 j., krócej przed inną
+  rurą) i gaśnie do ciemności (kolory wierzchołków, `fadeTail`). Ślepe końce to zwykle stożki (promień prawie do zera): kamera nie wjeżdża tam,
+  gdzie światło ma mniej niż 70% zwykłej szerokości (`backFromTaper`), a wzór śluzówki i wypukłości gasną do średniego koloru tekstury na kopułach
+  i w stożku ślepego końca (atrybut `detail`, `domeDetail` + `endoShader` przez `onBeforeCompile`) — gładki szczyt zamiast promienistej „gwiazdy”.
+- **Geometria:** `buildEndoGroup` (07) → `A.endoGeometries` (01): każda rura przez `buildTube` (kopuły na końcach, u tekstury wzdłuż łuku),
+  potem `unionCut` — suma świateł: ściana leżąca w świetle innej rury znika; pole = odległość od osi drugiej rury minus jej promień, trójkąty przecięte
+  granicą są przycinane dokładnie po niej (nowe wierzchołki na krawędziach), więc brzeg zespolenia jest gładki i szczelny.
+- **Obraz:** `passEndo` (11) — latarka przy kamerze, słabe światło otoczenia, mgła w kolorze tła; kule na stykach odcinków (`capJunctions`) tylko
+  w widoku z zewnątrz i na mini-mapie (`passOrbit`), w endoskopie ukryte (`showCaps`), żeby nie zasłaniały wylotów i stomii.
+- **Testy:** `tests/endo_trasy.js` (każda trasa: dziury w ścianie, przejścia przez ścianę), `tests/ui_72.js` (kule, pasek i okno wyboru, końce tras,
+  stożki i kopuły, gładkie cięcie na sztucznym styku T). Przegląd zrzutami wszystkich tras (komputer i telefon) w prywatnym repozytorium narzędzi.
 
 ## Wydobycie przed zespoleniem EEA (od 8.12.2026)
 Decyzja autora: w zespoleniach staplerem okrężnym po resekcji lewostronnej koniec okrężnicy przecina się koagulacją poza brzuchem (nie staplerem),
