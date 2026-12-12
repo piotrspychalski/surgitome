@@ -4,11 +4,13 @@
   // mankiet z dna żołądka wokół dolnego przełyku: kąt 0° = przód; łuk od a0 do a1 (stopnie)
   /* ---------- Gastroenterostomia omijająca (żołądkowo-jelitowa bok-do-boku) ---------- */
   var GEBP = (function () {
-    var tG = 0.6, p = C.STOM.getPointAt(tG), TT = C.STOM.getTangentAt(tG), d = new THREE.Vector3(0, -0.55, 0.85); d.sub(TT.clone().multiplyScalar(d.dot(TT))).normalize();
+    // zespolenie na krzywiźnie większej (ku dołowi, bokowi i do przodu); pętle w jamie brzusznej — wewnątrz mięśni ściany (obrys tułowia z TK,
+    // ok. 0,2 j. zapasu; decyzja autora 11.12.2026): doprowadzająca od więzadła Treitza w górę przy bocznej ścianie, odprowadzająca przyśrodkowo w dół
+    var tG = 0.6, p = C.STOM.getPointAt(tG), TT = C.STOM.getTangentAt(tG), d = new THREE.Vector3(0.5, -0.5, 0.7); d.sub(TT.clone().multiplyScalar(d.dot(TT))).normalize();
     var rS = STOMACH_R(tG), G = p.clone().addScaledVector(d, rS + 0.5), a = TT.clone();
     var q = function (k, kd) { return G.clone().addScaledVector(a, k).addScaledVector(d, kd || 0).toArray(); };
-    var AFFG = [[3.1, -4.0, -1.6], [4.8, -4.4, -1.0], [6.2, -5.6, 0.8], [7.2, -3.4, 2.8], [7.8, -0.4, 3.4], [7.3, 2.0, 3.8], [6.0, 1.7, 3.8], q(-1.2, 0.15), q(0)];
-    var EFFG = [q(0), q(1.2, 0.1), q(2.4, 0.9), [-0.6, -5.0, 3.4], [0.2, -7.8, 2.8], [2.4, -9.6, 2.2], [4.8, -10.8, 1.4]];
+    var AFFG = [[3.1, -4.0, -1.6], [4.8, -4.4, -1.0], [6.3, -4.5, 0.3], [7.1, -2.7, 1.1], [7.2, -0.8, 1.4], [7.0, 0.3, 1.9], q(-1.2), q(0)];
+    var EFFG = [q(0), q(1.2, 0.1), q(2.4), [-0.6, -5.0, 3.0], [0.2, -7.8, 2.8], [2.4, -9.6, 2.2], [4.8, -10.8, 1.4]];
     var sp = jejSplit([AFFG, EFFG]), LZ = [q(-1.3, -0.95), q(0, -1.0), q(1.3, -0.95)];
     var an = {
       ctOverride: { stom: 'contrast' },   // żołądek opróżnia się przez zespolenie — kontrast w żołądku i pętli odprowadzającej
@@ -42,7 +44,9 @@
       routePost: [{ obj: 'eso' }, { obj: 'stom', from: GEJ_IN, to: nearestT(C.STOM, G.toArray()), note: 'Żołądek — zespolenie na krzywiźnie większej' },
         { obj: 'aff', from: 1, to: 0, note: 'Pętla doprowadzająca wstecznie do więzadła Treitza' }, { obj: 'duo', from: 1, to: 'papilla', note: 'Dwunastnica od strony dystalnej — brodawka' }]
     };
-    return branchify(an, 2, AFFB, EFFB('eff'));
+    branchify(an, 2, AFFB, EFFB('eff'));
+    an.routePost.branches[1].endText = 'Pętla odprowadzająca — dalej poza zakresem modelu';   // drogi „dalej w dół” z napisem końcowym (decyzja autora 11.12.2026)
+    return an;
   })();
 
   /* drogi „dalej w dół” w Scopinaro, BPD-DS i SADI-S (autor 11.12.2026): napis końcowy z nazwą odcinka; w SADI-S druga droga

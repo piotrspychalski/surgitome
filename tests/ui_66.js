@@ -40,8 +40,8 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   // karty z base, sprawdzane w testach kategorii: dg „Gastrektomia” (ui_47 — dawne karty dg / tg, ui_59 — dostęp), mast (pierś, base = mast) — ui_58,
   // whip „Pankreatoduodenektomia” i hj „Zespolenie żółciowo-jelitowe” (dawne karty whip / pppd, hj / cdd) — ui_62,
   // ds „Dywersja żółciowo-trzustkowa” (BPD-DS i SADI-S z base = ds, Scopinaro bez) — ui_63
-  const BASE_KAT=['dg','mast','whip','hj','ds'];
-  const VDEF_KAT=['lv-rh'];   // karty z vdef sprawdzane w teście kategorii: wątroba — „Resekcja wątroby” otwiera prawą hemihepatektomię (ui_38)
+  const BASE_KAT=['dg','mast','whip','hj','ds','tar'];   // tar „Rozdzielenie komponentów” (Ramirez: base acs) — ui_51
+  const VDEF_KAT=['lv-rh','tar'];   // tar — otwiera TAR (ui_51)   // karty z vdef sprawdzane w teście kategorii: wątroba — „Resekcja wątroby” otwiera prawą hemihepatektomię (ui_38)
   ok(!A.PROCS.some(p=>p.vdef&&p.id!=='ira'&&!VDEF_KAT.includes(p.id))&&!A.PROCS.some(p=>!BASE_KAT.includes(p.id)&&p.variants.some(v=>v.base&&v.id!=='stc')),'karta z vdef albo wariant z base poza danymi testu — dopisz do tego testu albo do testu kategorii');
 
   // --- p.vdef: kliknięcie karty i wyszukanie karty otwierają wariant domyślny; karta bez vdef — pierwszy wariant
