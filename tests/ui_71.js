@@ -1,5 +1,5 @@
 // SURGITOME — (c) 2026 Piotr Spychalski, MD, PhD, Medical University of Gdańsk · piotr.spychalski@gumed.edu.pl · ORCID 0000-0001-7111-4660 · MIT License
-// TK — wspólne narzędzie przekrojów (src/core/17-tk.js, ANAT.CT; rysowanie src/app/03-tk.js; docs/TECHNICAL.md „TK — wspólne narzędzie przekrojów”).
+// GCM (General CT Model, ogólny model TK) — wspólne narzędzie przekrojów (src/core/17-tk.js, ANAT.CT; rysowanie src/app/03-tk.js; docs/TECHNICAL.md „GCM — ogólny model TK”).
 // Dla każdego zabiegu z kadrem TK (także przepukliny: M.ctCustom — ściana z modelu powłok, 12-przepukliny.js) na poziomach co 2,5 j. od góry do dołu zakresu:
 //  · narządy modelu i narządy tła leżą w jamie ciała — wewnątrz mięśni ściany (poza stomią i drenem/rurką, które przechodzą przez powłoki),
 //  · krążki narządów modelu wypełnione jego kodem (pokrycie ≥ 98% na poziomie, ≥ 99,5% w zabiegu) — tło nie wchodzi w narządy modelu,
