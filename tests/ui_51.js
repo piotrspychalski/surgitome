@@ -19,12 +19,12 @@ function boot(lang){ const dom=new JSDOM(html,{runScripts:'outside-only',pretend
 (async()=>{
   let w=boot(); await sleep(300); const $=id=>w.document.getElementById(id), A=w.ANAT;
   const cats=A.CATS.map(c=>c.id); ok(cats.indexOf('hernia')>cats.indexOf('colon') && cats.indexOf('hernia')<cats.indexOf('trials'),'kategoria hernia nie stoi po jelicie grubym i przed badaniami: '+cats);   // dalej mogą być inne kategorie (np. Transplantologia)
-  const H=A.PROCS.filter(p=>p.cat==='hernia').map(p=>p.id); ok(H.join(',')==='lich,umb,tar','zabiegi herniologii: '+H);   // karty z osiami: lich (Lichtenstein/TAPP/TEP), tar (Ramirez/TAR)
+  const H=A.PROCS.filter(p=>p.cat==='hernia').map(p=>p.id); ok(H.join(',')==='lich,umb,tar','zabiegi herniologii: '+H);   // karty z osiami: lich (skośna/prosta × Lichtenstein/Shouldice/TAPP/TEP), tar (Ramirez/TAR)
   const SEP=A.PROCS.find(p=>p.id==='tar'), GR=A.PROCS.find(p=>p.id==='lich');
   ok(SEP.short==='Rozdzielenie komponentów'&&SEP.variants.map(v=>v.id).join()==='acs-orig,acs-mesh,tar'&&SEP.vdef==='tar'&&SEP.refsByVariant,'Rozdzielenie komponentów: '+SEP.variants.map(v=>v.id));
   ok(SEP.axes.map(a=>a.id+':'+a.vals.map(q=>q.id).join('/')).join(' ')==='rodzaj:przed/tyl siatka:bez/onlay/sublay'&&SEP.variants.map(v=>v.ax.rodzaj+'+'+v.ax.siatka).join()==='przed+bez,przed+onlay,tyl+sublay','Rozdzielenie komponentów: osie');
   ok(SEP.variants.map(v=>v.base||'').join()==='acs,acs,','Rozdzielenie komponentów: dawna karta wariantów Ramireza');
-  ok(GR.short==='Przepuklina pachwinowa'&&GR.variants.map(v=>v.id+':'+v.ax.tech).join()==='lich:lich,tapp:tapp,tep:tep'&&GR.refsByVariant,'Przepuklina pachwinowa: '+GR.variants.map(v=>v.id));
+  ok(GR.short==='Przepuklina pachwinowa'&&GR.variants.map(v=>v.id+':'+v.ax.typ+'/'+v.ax.tech).join()==='lich:skos/lich,shou:skos/shou,tapp:skos/tapp,tep:skos/tep,lich-pr:pros/lich,shou-pr:pros/shou,tapp-pr:pros/tapp,tep-pr:pros/tep'&&GR.refsByVariant,'Przepuklina pachwinowa: '+GR.variants.map(v=>v.id));
   ok(JSON.stringify([A.ALIAS.tapp,A.ALIAS.tep,A.ALIAS.acs])==='[["lich","tapp"],["lich","tep"],["tar","acs-orig"]]','ANAT.ALIAS herniologii: '+JSON.stringify(A.ALIAS));
   ok(A.WALL.rdr().ratio<1 && A.WALL.rdr().ratio>0.8,'RDR modelu TAR/Ramirez: '+A.WALL.rdr().ratio);
   const S=w.__sgTest.state();

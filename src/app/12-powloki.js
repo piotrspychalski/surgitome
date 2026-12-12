@@ -51,7 +51,8 @@
      i otoczenie widoków herniologii (uwaga autora 2026-12-08: „punktem wyjścia powinien zawsze być ten model powłok — ewentualnie rozbudowany”).
      o.clip(x, y, część) — miejsca pominięte (okno w ścianie, bryła zabiegu); część: 'skin', 'rect' (mięśnie proste i smugi), 'ves' (naczynia), 'lm' (punkty
      orientacyjne, pępek); o.off(x, y) — przesunięcie skóry w głąb (ujemne — uwypuklenie przepukliny); o.disp(y) — boczne odsunięcie mięśni prostych
-     z naczyniami (ubytek w linii białej); o.op — mnożnik przezroczystości; o.k — uniesienie powłok odmą (BODY.at, k: 0 — bez odmy; widok laparoskopowy pachwiny: 3); o.res — gęstość siatki skóry (gładszy brzeg okna); o.behind — skóra cofnięta
+     z naczyniami (ubytek w linii białej); o.skinA(x, y) — mnożnik krycia skóry (0 — skórę w tym miejscu rysuje zabieg: rana z płynnym przejściem, bez schodków);
+     o.op — mnożnik przezroczystości; o.k — uniesienie powłok odmą (BODY.at, k: 0 — bez odmy; widok laparoskopowy pachwiny: 3); o.res — gęstość siatki skóry (gładszy brzeg okna); o.behind — skóra cofnięta
      w buforze głębi (na styku wygrywa bryła zabiegu). refresh(off, disp) — nowe uwypuklenie i odsunięcie; fade(f) — przygaszenie (część usunięta przekrojem). */
   function wallTorso(o) {
     o = o || {}; var B = A.BODY, LM = B.LM, grp = new THREE.Group(), clip = o.clip || function () { return false; }, off = o.off || function () { return 0; }, disp = o.disp || function () { return 0; };
@@ -71,7 +72,7 @@
     if (o.behind) { skinM.polygonOffset = true; skinM.polygonOffsetFactor = 2; skinM.polygonOffsetUnits = 4; }
     var RES = o.res || 1;
     surf(Math.round(72 * RES), Math.round(52 * RES), function (v, u) { var y = B.Y0 + (B.Y1 - B.Y0) * v; return [(-1 + 2 * u) * B.W(y) * 0.985, y]; }, function (x, y) { return off(x, y); },
-      function (v, u) { var y = B.Y0 + (B.Y1 - B.Y0) * v, uu = -1 + 2 * u; return sm((1 - Math.abs(uu)) / 0.14) * sm((y - B.Y0) / 1.6) * sm((B.Y1 - y) / 1.6); }, skinM, 'skin');
+      function (v, u) { var y = B.Y0 + (B.Y1 - B.Y0) * v, uu = -1 + 2 * u; return sm((1 - Math.abs(uu)) / 0.14) * sm((y - B.Y0) / 1.6) * sm((B.Y1 - y) / 1.6) * (o.skinA ? o.skinA(uu * B.W(y) * 0.985, y) : 1); }, skinM, 'skin');
     // mięśnie proste: środek grubości ze wspólnego modelu warstw; przy ubytku w linii białej odsunięte bocznie (disp)
     var musM = mat(wallCol('rect'), 0.24);
     [1, -1].forEach(function (sd) { surf(Math.round(48 * RES), Math.round(8 * RES), function (v, u, z) { var y = B.RY[0] + (B.RY[1] - B.RY[0]) * v; return [sd * (B.RECT_MED + (B.rectLat(y) - B.RECT_MED) * u + (z ? 0 : disp(y))), y]; }, function (x, y) { return B.depth(['rect', 0.5], x, y); }, null, musM, 'rect'); });
@@ -100,7 +101,7 @@
     }
     build();
     track({ dispose: function () { dyn.forEach(function (x) { x.geometry.dispose(); }); } });   // przewody przebudowywane — sprzątane z modelem
-    return { grp: grp, mats: mats,
+    return { grp: grp, mats: mats, skin: grp.children[0],
       refresh: function (f, dp) { off = f || off; if (dp) disp = dp; surfs.forEach(function (S) { S.fill(); }); build(); },
       setClip: function (fn) { clip = fn; surfs.forEach(function (S) { S.reidx(); }); build(); },
       fade: function (f) { mats.forEach(function (m) { m.opacity = m.userData.op * f; }); } };

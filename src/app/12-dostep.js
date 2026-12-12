@@ -168,7 +168,7 @@
     }
     var tool = { d: { type: 'dostep' }, grp: grp, overlay: false, labels: labels, sets: SETS,
       update: function (m) {
-        var on = m < -0.001 && !SPLIT.on; grp.visible = on;
+        var on = m < -0.001 && m > -1.005 && !SPLIT.on; grp.visible = on;   // m < −1 — kadry przed dostępem (sv.pre)
         if (!on) { labels.forEach(function (L) { L.alpha = 0; }); return; }
         var kind = ACC.kind, set = kind && SETS[kind] && $('acc').hidden ? SETS[kind] : null, D = set ? set.d : null;
         var vis = sm((m + 1) / 0.12); // powłoki pojawiają się na początku kadru
@@ -300,6 +300,9 @@
     accShow(false);
     // hemikolektomia prawa: dostęp wybiera wariant zespolenia (otwarty → FEEA, laparoskopia i robot → izoperystaltyczne, wewnątrzbrzuszne)
     var v = curVar(), to = ACC_VAR[v.id] && ACC_VAR[v.id][kind], P = curProc();
+    // pytanie o technikę po wyborze dostępu (v.techQ[kind], przepuklina pachwinowa: otwarty — Lichtenstein / Shouldice, laparoskopowy — TAPP / TEP):
+    // wybór przełącza wariant na slajdzie „Dostęp” i dopiero wtedy rusza animacja dostępu; Esc — z powrotem do okna „Dostęp?”
+    if (v.techQ && v.techQ[kind]) { var TQ = v.techQ; nxtShow(true, { title: TQ.title, text: TQ[kind].text, opts: TQ[kind].opts, go: 'access', pre: function () { ACC.skip = true; }, cancel: function () { accShow(true); } }); return; }
     if (to) { var k = P.variants.map(function (x) { return x.id; }).indexOf(to); if (k >= 0) { ACC.skip = true; switchVariant(k, 'first'); return; } }
     var fr = FR[S.frame]; S.m = fr.m0; S.playing = true; applyM(); updateDock();
   }
