@@ -15,30 +15,36 @@ function boot(lang){ const dom=new JSDOM(html,{runScripts:'outside-only',pretend
   w.matchMedia=()=>({matches:false,addEventListener(){}});
   w.HTMLCanvasElement.prototype.getContext=function(){return new Proxy({},{get(_,k){ if(k==='createImageData') return (a,b)=>({data:new Uint8ClampedArray(a*b*4)}); if(k==='measureText') return ()=>({width:10}); return ()=>null; }, set(){return true}})};
   w.THREE=T; w.eval(orbit); w.addEventListener('error',e=>errs.push(e.message||String(e.error))); w.eval(sc[0]); w.eval(sc[1]); return w; }
-const IDS=['lich','tapp','tep'];
+const IDS=['lich','tapp','tep'];   // warianty karty „Przepuklina pachwinowa” (id karty lich)
+const loc=(A,id)=>{ const an=A.PROCS.findIndex(p=>p.variants.some(v=>v.id===id)); return [an, an<0?0:A.PROCS[an].variants.findIndex(v=>v.id===id)]; };   // karta i wariant (karty z osiami: lich — Lichtenstein/TAPP/TEP, tar — Ramirez/TAR)
 (async()=>{
   let w=boot(); await sleep(300); const A=w.ANAT, S=w.__sgTest.state(), G=A.GROIN;
   // pierścień głęboki bocznie od naczyń nabrzusznych dolnych (na wysokości pierścienia s naczyń mniejsze)
   const iev=G.IEV.find(p=>p[1]>=G.RING[1]-0.1); ok(iev && iev[0]<G.RING[0],'pierścień głęboki nie leży bocznie od naczyń nabrzusznych dolnych');
-  for(const id of IDS){ const an=A.PROCS.findIndex(p=>p.id===id); ok(an>=0,'brak zabiegu '+id); if(an<0) continue; ok(A.PROCS[an].cat==='hernia',id+': kategoria');
-    w.__sgTest.open(an,0,0); const F=w.__sgTest.frames(), M=w.__sgTest.model(); ok(M.groin,'brak modelu pachwiny: '+id);
-    for(let fi=0;fi<F.length;fi++){ w.__sgTest.open(an,0,fi); S.playing=false; w.__sgTest.at(F[fi].m1); await sleep(4);
+  for(const id of IDS){ const [an,vi]=loc(A,id); ok(an>=0&&vi>=0,'brak zabiegu '+id); if(an<0) continue; ok(A.PROCS[an].cat==='hernia'&&A.PROCS[an].id==='lich',id+': kategoria / karta');
+    w.__sgTest.open(an,vi,0); const F=w.__sgTest.frames(), M=w.__sgTest.model(); ok(M.groin,'brak modelu pachwiny: '+id);
+    // kadr 1 — slajd „Dostęp”: wspólny model powłok (12-dostep), scena pachwiny ukryta, oświetlenie zwykłe
+    // ten sam model w zabiegu: Lichtenstein — tułów wokół bryły, rozcięgno półprzezroczyste; TAPP/TEP — tułów od środka (uniesiony odmą) poza polem pachwiny
+    { const TT=M.groin.test; if(id==='lich') ok(TT.ant.torso&&TT.ant.torso.grp.children.length>8&&TT.ant.eoU.mesh.material.opacity<1,id+': tułów lub rozcięgno nie w stylu modelu powłok');
+      else ok(TT.lap.torso&&TT.lap.torso.grp.children.length>8&&TT.lap.torso.grp.parent===M.groin.grp,id+': brak tułowia od środka w widoku laparoskopowym'); }
+    ok(F[0].k==='access'&&!!w.__sgTest.model().access,id+': brak slajdu „Dostęp”'); S.playing=false; w.__sgTest.at(-0.5); ok(!M.groin.grp.visible&&!w.__sgTest.model().light,id+': Dostęp — scena pachwiny lub światło laparoskopowe');
+    for(let fi=0;fi<F.length;fi++){ if(F[fi].k==='access') continue; w.__sgTest.open(an,vi,fi); S.playing=false; w.__sgTest.at(F[fi].m1); await sleep(4);
       ok(M.groin.labels.some(L=>L.alpha>0&&L.anchor),id+' kadr '+fi+': brak etykiet'); }
     const st=M.groin.test.state, iM=F.findIndex(f=>f.k==='mesh');
     ok(st(F[iM].m0-0.01).meshIn===0 && st(F[iM].m0-0.01).mesh===0,id+': siatka przed kadrem „Siatka”'); ok(Math.max(st(F[iM].m1).meshIn,st(F[iM].m1).mesh)>0.99,id+': brak siatki po kadrze „Siatka”');
     ok(st(0).sac===1 && st(F[iM].m0).sac<0.01,id+': worek nie odprowadzony przed siatką');
     if(id==='lich'){ ok(st(2).open>0.99 && st(4).open>0.99 && st(5).open<0.01,'Lichtenstein: rana nie otwarta w kadrach 3–5 lub nie zamknięta'); ok(M.groin.grp.rotation.x===0,'Lichtenstein: model obrócony'); }
     else { ok(Math.abs(M.groin.grp.rotation.x+Math.PI/2)<1e-6,id+': widok od tyłu bez obrotu modelu');
-      w.__sgTest.open(an,0,0); S.playing=false; w.__sgTest.at(0); ok(M.groin.test.lap.hole.visible,id+': wrota przepukliny niewidoczne na początku');
-      w.__sgTest.open(an,0,iM); S.playing=false; w.__sgTest.at(F[iM].m1); ok(!M.groin.test.lap.hole.visible,id+': wrota widoczne po odprowadzeniu worka');
-      const iS=F.findIndex(f=>f.k==='flap'||f.k==='lat'); w.__sgTest.open(an,0,iS); S.playing=false; w.__sgTest.at(F[iS].m1); ok(M.groin.test.lap.doom.mesh.visible,id+': brak trójkątów zagłady i bólu w kadrze przestrzeni');
+      w.__sgTest.open(an,vi,0); S.playing=false; w.__sgTest.at(0); ok(M.groin.test.lap.hole.visible,id+': wrota przepukliny niewidoczne na początku');
+      w.__sgTest.open(an,vi,iM); S.playing=false; w.__sgTest.at(F[iM].m1); ok(!M.groin.test.lap.hole.visible,id+': wrota widoczne po odprowadzeniu worka');
+      const iS=F.findIndex(f=>f.k==='flap'||f.k==='lat'); w.__sgTest.open(an,vi,iS); S.playing=false; w.__sgTest.at(F[iS].m1); ok(M.groin.test.lap.doom.mesh.visible,id+': brak trójkątów zagłady i bólu w kadrze przestrzeni');
       if(id==='tapp'){ ok(st(F[iM].m0).tacks===0 && st(F[iM].m1).tacks>0.99,'TAPP: pinezki poza mocowaniem'); ok(st(5).pSut>0.99 && st(4).pSut===0,'TAPP: szew otrzewnej nie na końcu'); }
       else ok(st(5).des>0.99,'TEP: brak desuflacji'); }
   }
   // EN
   w=boot('en'); await sleep(300); const A2=w.ANAT, S2=w.__sgTest.state(), PL=/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/, bad=[];
-  for(const id of IDS){ const an=A2.PROCS.findIndex(p=>p.id===id); w.__sgTest.open(an,0,0); const F=w.__sgTest.frames();
-    for(let fi=0;fi<F.length;fi++){ w.__sgTest.open(an,0,fi); S2.playing=false; w.__sgTest.at(F[fi].m1); await sleep(3);
+  for(const id of IDS){ const [an,vi]=loc(A2,id); w.__sgTest.open(an,vi,0); const F=w.__sgTest.frames();
+    for(let fi=0;fi<F.length;fi++){ w.__sgTest.open(an,vi,fi); S2.playing=false; w.__sgTest.at(F[fi].m1); await sleep(3);   // także slajd „Dostęp”
       ['capTitle','capText'].forEach(k=>{ const t=w.document.getElementById(k).textContent; if(PL.test(t)) bad.push(id+' '+fi+':'+t.slice(0,50)); });
       [...w.document.querySelectorAll('#labels .lbl b, #labels .lbl small')].forEach(e=>{ if(PL.test(e.textContent)) bad.push(id+' '+fi+':'+e.textContent); }); } }
   ok(!bad.length,'EN: polskie teksty: '+bad.slice(0,4).join(' | '));
