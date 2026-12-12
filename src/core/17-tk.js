@@ -1,6 +1,6 @@
 /* =====================================================================
-   TK — WSPÓLNE NARZĘDZIE PRZEKROJÓW POPRZECZNYCH (schemat) dla wszystkich zabiegów z kadrem „TK” (ANAT.CT; rysowanie i obsługa: src/app/03-tk.js,
-   opis: docs/TECHNICAL.md „TK — wspólne narzędzie przekrojów”).
+   GCM (General CT Model) — OGÓLNY MODEL TK: WSPÓLNE NARZĘDZIE PRZEKROJÓW POPRZECZNYCH (schemat) dla wszystkich zabiegów z kadrem „TK” (ANAT.CT; rysowanie i obsługa: src/app/03-tk.js,
+   opis: docs/TECHNICAL.md „GCM — ogólny model TK”).
    Jeden układ — układ powłok ANAT.BODY: x+ lewa strona chorego, y+ dogłowowo, z+ do przodu, 1 j. ≈ 1,45 cm. Modele w innym układzie są przenoszone
    (jelito cienkie: ACCESS.sb.xf; wątroba i przestrzeń zaotrzewnowa: skala 1,45 jak na slajdzie „Dostęp” wątroby i nadnerczy).
    Przekrój na poziomie y to siatka etykiet (komórka CELL j.): każda komórka należy do jednej struktury, więc nic nie wychodzi poza powłoki i nic na siebie

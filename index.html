@@ -865,7 +865,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   }
 
 
-  /* ---------- geometria widoku endoskopowego: przedłużenie końców + suma świateł ---------- */
+  /* ---------- GEM — geometria widoku endoskopowego: przedłużenie końców + suma świateł ---------- */
   // usuwa ściany każdej rury leżące w świetle innej rury -> otwarte, szczelne zespolenia.
   // Pole odległości od innych rur liczone w wierzchołkach; trójkąt przecięty granicą jest przycinany dokładnie po niej
   // (nowe wierzchołki na krawędziach), więc brzeg otworu jest gładki — dawniej wypadały całe trójkąty i zostawały „zęby”.
@@ -8449,8 +8449,8 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   A.SUBS.breast = [{ name: 'Pierś', ids: ['bcs', 'mast'] }, { name: 'Rekonstrukcja', ids: ['ibr'] }, { name: 'Pacha', ids: ['axilla'] }];
 })(typeof window !== 'undefined' ? window : globalThis);
 /* =====================================================================
-   TK — WSPÓLNE NARZĘDZIE PRZEKROJÓW POPRZECZNYCH (schemat) dla wszystkich zabiegów z kadrem „TK” (ANAT.CT; rysowanie i obsługa: src/app/03-tk.js,
-   opis: docs/TECHNICAL.md „TK — wspólne narzędzie przekrojów”).
+   GCM (General CT Model) — OGÓLNY MODEL TK: WSPÓLNE NARZĘDZIE PRZEKROJÓW POPRZECZNYCH (schemat) dla wszystkich zabiegów z kadrem „TK” (ANAT.CT; rysowanie i obsługa: src/app/03-tk.js,
+   opis: docs/TECHNICAL.md „GCM — ogólny model TK”).
    Jeden układ — układ powłok ANAT.BODY: x+ lewa strona chorego, y+ dogłowowo, z+ do przodu, 1 j. ≈ 1,45 cm. Modele w innym układzie są przenoszone
    (jelito cienkie: ACCESS.sb.xf; wątroba i przestrzeń zaotrzewnowa: skala 1,45 jak na slajdzie „Dostęp” wątroby i nadnerczy).
    Przekrój na poziomie y to siatka etykiet (komórka CELL j.): każda komórka należy do jednej struktury, więc nic nie wychodzi poza powłoki i nic na siebie
@@ -9276,7 +9276,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   var tHemi = new THREE.HemisphereLight(0xffffff, 0x3a4450, 0.95), tKey = new THREE.DirectionalLight(0xffffff, 0.9); tKey.position.set(14, 24, 30);
   toolScene.add(tHemi, tKey);
 
-  /* ---------- TK — przekroje poprzeczne: wspólne narzędzie ANAT.CT (src/core/17-tk.js; opis: docs/TECHNICAL.md „TK — wspólne narzędzie przekrojów”) ----------
+  /* ---------- TK — przekroje poprzeczne: GCM (General CT Model, ogólny model TK) — wspólne narzędzie ANAT.CT (src/core/17-tk.js; opis: docs/TECHNICAL.md „GCM — ogólny model TK”) ----------
      Tu: przygotowanie zabiegu (próbki narządów modelu przeniesione do układu powłok, otwory stomii, narządy modelu zastępujące narządy tła), rysowanie siatki
      etykiet (gęstość w skali szarości, okno brzuszne; „Kolory” — barwy narządów modelu; szum jak w TK), podpisy, płaszczyzna przekroju w widoku 3D, przewijanie:
      suwak, przeciągnięcie myszą (lewy przycisk) lub palcem — w dół = niżej, ku stopom (jak w stacji radiologicznej), kółko myszy w dół = niżej,
@@ -9944,6 +9944,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     if (!keep) renderPanel(an);
   }
 
+  // GEM — trasy endoskopu (routePost → routeFromSteps → buildRoutes):
   // trasa kończy się bez wskazanego punktu na wolnym końcu rury (bez styku z inną rurą, nie otwarty): jelito biegnie dalej poza model
   // („dalej w dół”, np. kanał wspólny, pętla odprowadzająca) — kamera staje przed końcem, a w widoku endoskopu światło przechodzi w ciemność
   var CONT_STOP = 1.6;
@@ -10156,7 +10157,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   controls.addEventListener('start', function () { controls.autoRotate = false; viewport.classList.add('dragging'); });
   controls.addEventListener('end', function () { viewport.classList.remove('dragging'); });
 
-  /* ---------- endoskop ---------- */
+  /* ---------- endoskop — GEM (General Endoscopy Model; opis: docs/TECHNICAL.md, rozdział „GEM”) ---------- */
   var tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), hudKey = null, scrubbing = false;
   function updateEndoCam(dt, snap) {
     var R = endo.route, u = clamp01(endo.s / R.total);
@@ -10998,6 +10999,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   if (mobMQ.addEventListener) mobMQ.addEventListener('change', onMQ);
 
   /* ---------- render ---------- */
+  // GEM: passEndo — widok z endoskopu (latarka, mgła, bez kul na stykach); passOrbit — widok z zewnątrz i mini-mapa
   function showCaps(o, v) { if (o.caps) for (var i = 0; i < o.caps.length; i++) o.caps[i].m.visible = v; }
   function passEndo() {
     hemi.intensity = keyL.intensity = rimL.intensity = 0; endoAmb.intensity = 0.28; headlight.intensity = 1.9;
