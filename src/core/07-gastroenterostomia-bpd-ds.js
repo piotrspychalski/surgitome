@@ -45,6 +45,15 @@
     return branchify(an, 2, AFFB, EFFB('eff'));
   })();
 
+  /* drogi „dalej w dół” w Scopinaro, BPD-DS i SADI-S (autor 11.12.2026): napis końcowy z nazwą odcinka; w SADI-S druga droga
+     to kanał wspólny — ta sama nazwa w oknie wyboru i na pasku u góry (postName odcinka eff). Gastroenterostomia: zob. Żołądek. */
+  var CC_END = 'Kanał wspólny — dalej poza zakresem modelu';
+  function ccEnd(rp, sadi) {
+    var b = rp.branches[1];
+    if (sadi) { b.label = 'Kanał wspólny'; b.steps = b.steps.map(function (s) { return Object.assign({}, s, { note: 'Kanał wspólny — dalej w dół' }); }); }
+    b.endText = CC_END; return rp;
+  }
+
   /* ---------- BPD sposobem Scopinaro ---------- */
   var SCOP = (function () {
     var o = Object.assign({}, DGRY, {
@@ -78,7 +87,7 @@
       var y = {}; for (var k in x) y[k] = k === 'note' && RN[x[k]] ? RN[x[k]] : k === 'prefix' || k === 'branches' || k === 'steps' ? renNotes(x[k]) : x[k];
       return y;
     }
-    o.routePost = renNotes(DGRY.routePost);
+    o.routePost = ccEnd(renNotes(DGRY.routePost));
     return o;
   })();
 
@@ -150,7 +159,8 @@
         : [{ obj: 'eso' }, { obj: 'sleeve', note: 'Rękaw żołądkowy' }, { obj: 'bulb', note: 'Odźwiernik i opuszka — zespolenie DI' }, { obj: 'roux', from: [-3.1, 0.9, 3.9], note: 'Pętla alimentacyjna' },
           { obj: 'bp', from: 1, to: 0, note: 'Przy zespoleniu krętniczo-krętniczym wstecznie pętlą biliopankreatyczną' }, { obj: 'duo', from: 1, to: 'papilla', note: 'Kikut dwunastnicy od strony dystalnej — brodawka' }]
     };
-    return branchify(an, sadi ? 3 : 4, sadi ? AFFB : BIL, sadi ? EFFB('eff') : CCB('cc'));
+    branchify(an, sadi ? 3 : 4, sadi ? AFFB : BIL, sadi ? EFFB('eff') : CCB('cc')); ccEnd(an.routePost, sadi);
+    return an;
   }
   var SADIS = dsAnat(true), BPDDS = dsAnat(false);
 
