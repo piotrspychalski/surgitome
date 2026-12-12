@@ -158,7 +158,9 @@
 
 
   /* ---------- Pankreatektomia dystalna ze splenektomią ---------- */
-  var SPLEEN = [[6.9, 0.6, -3.4], [7.9, 2.2, -3.0], [8.3, 3.9, -2.2]], SPLEEN_R = profile([[0, 0.3], [0.2, 1.3], [0.6, 1.5], [1, 0.3]]);
+  // śledziona wspólna dla górnego piętra (też gastrektomie, pankreatoduodenektomie, esofagektomie — 07w addSpleen; poprawia sesja Żołądek):
+  // grubość ok. 3,5 cm, powierzchnia przeponowa przy wewnętrznym brzegu mięśni ściany (obrys tułowia z TK, decyzja autora 11.12.2026: narządy w jamie ciała)
+  var SPLEEN = [[6.07, 0.6, -3.06], [7.07, 2.2, -2.66], [7.47, 3.9, -1.86]], SPLEEN_R = profile([[0, 0.24], [0.2, 1.04], [0.6, 1.2], [1, 0.24]]);
   var DP = (function () {
     var tDP = nearestT(C_PANC, [1.4, -2.4, -2.15]), OFF = [[1.15, [0, 0, 0]], [1.9, [6, 1, 5]]];
     var head = sub(C_PANC, PANC_R, 0, tDP, 24);

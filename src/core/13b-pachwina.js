@@ -126,8 +126,36 @@
       COMMON],
     cutTools: [{ type: 'groin', op: 'tep' }], mEnd: 5, singleFrames: TEP_FR });
 
+  /* slajd „Dostęp” (12-dostep, ANAT.ACCESS) — wspólny model powłok jako punkt wyjścia (uwaga autora 2026-12-08); rozbudowa: skin(x, y) — uwypuklenie
+     przepukliny nad pierścieniem pachwinowym powierzchownym (prawa pachwina). Jeden dostęp na wariant. */
+  var HC = xy(0.24, 0.55), CAMG = { t: [-10.2, -9.4, 0.8], tp: [-2.4, -10.4, 0.8], az: 0, el: 12, k: 0.85, kp: 1, box: A.WALL.BODYBOX };   // dolna część tułowia — prawa pachwina
+  function groinBulge(x, y) { var d2 = (Math.pow(x - HC[0], 2) + Math.pow(y - HC[1], 2)) / 1.69; return d2 < 1 ? -0.5 * Math.pow(1 - d2, 1.6) : 0; }
+  var INCP = [0.06, 0.24, 0.42, 0.6].map(function (s) { return xy(s, GROIN.INC.t); });
+  A.ACCESS.lich = { target: xy(0.35, 0.8).concat([0.5]), cam: CAMG, skin: groinBulge,
+    open: { title: 'Dostęp otwarty: cięcie w pachwinie', short: 'cięcie nad więzadłem pachwinowym', side: -1, ports: [],
+      text: 'Cięcie skóry 5–6 cm, ok. 2 cm nad więzadłem pachwinowym i równolegle do niego, od guzka łonowego bocznie. Pod nim tkanka podskórna i rozcięgno mięśnia skośnego zewnętrznego; uwypuklenie przepukliny nad pierścieniem pachwinowym powierzchownym.',
+      cuts: [{ pts: INCP, name: 'Cięcie w pachwinie', sub: '5–6 cm, ok. 2 cm nad więzadłem pachwinowym', t: [-0.86, -0.46], open: [-0.42, -0.12], w: 0.5 }] } };
+  A.ACCESS.tapp = { target: xy(0.45, 0.6).concat([-1.2]), cam: CAMG, skin: groinBulge,
+    lap: { title: 'Dostęp laparoskopowy: TAPP', short: '3 trokary: pępek i oba boki na wysokości pępka', side: 0,
+      text: 'Optyka 10–12 mm w pępku (technika otwarta, potem odma), dwa trokary 5 mm na wysokości pępka po obu stronach, bocznie od mięśni prostych. Wejście do jamy otrzewnej — pachwina oglądana od wewnątrz, otrzewna nacinana nad wrotami.',
+      first: 0, insuf: [-0.76, -0.62], ports: [{ at: [0, -6.1], mm: 12, name: '10–12 mm — optyka (kamera)', sub: 'w pępku' },
+        { at: [-6.6, -6.0], mm: 5, name: '5 mm — narzędzie', sub: 'prawy bok, na wysokości pępka' }, { at: [6.6, -6.0], mm: 5, name: '5 mm — narzędzie', sub: 'lewy bok, na wysokości pępka' }] } };
+  A.ACCESS.tep = { target: xy(0.4, 0.9).concat([0.2]), cam: CAMG, skin: groinBulge,
+    lap: { title: 'Dostęp laparoskopowy: TEP', short: 'pod pępkiem i 2 trokary w linii pośrodkowej, bez odmy otrzewnowej', side: -1,
+      text: 'Cięcie pod pępkiem, nacięcie pochewki przedniej prawego mięśnia prostego, mięsień odsunięty bocznie; trokar z balonem wprowadzony za mięsień prosty, na pochewkę tylną (technika otwarta). Dwa trokary 5 mm w linii pośrodkowej między pępkiem a spojeniem. Bez odmy otrzewnowej — CO₂ tylko w przestrzeni przedotrzewnowej, powłoki się nie unoszą.',
+      first: 0, ports: [{ at: [-0.9, -6.6], mm: 12, name: '10–12 mm — optyka z balonem', sub: 'pod pępkiem, za prawy mięsień prosty' },
+        { at: [0, -9.9], mm: 5, name: '5 mm — narzędzie', sub: 'linia pośrodkowa' }, { at: [0, -12.6], mm: 5, name: '5 mm — narzędzie', sub: 'linia pośrodkowa, nad spojeniem' }] } };
+  LICH.access = 'lich'; TAPP.access = 'tapp'; TEP.access = 'tep';
+
+  /* jedna karta „Przepuklina pachwinowa” zamiast dawnych lich, tapp, tep (osie wariantów, docs/TECHNICAL.md; układ zatwierdzony przez autora 7.12.2026):
+     oś „Technika”; id karty — dawne „lich”, id wariantów bez zmian (ścieżki statystyk zabieg/lich/<wariant>); piśmiennictwo wariantu (BIB.P[id wariantu]) */
+  var AX_GROIN = [{ id: 'tech', name: 'Technika', vals: [{ id: 'lich', name: 'Lichtenstein', title: 'Dostęp otwarty, siatka na tylnej ścianie kanału pachwinowego' },
+    { id: 'tapp', name: 'TAPP', title: 'Laparoskopia przezbrzuszna, siatka przedotrzewnowa' }, { id: 'tep', name: 'TEP', title: 'Laparoskopia całkowicie pozaotrzewnowa, siatka przedotrzewnowa' }] }];
+  [[LICH, 'Lichtenstein'], [TAPP, 'TAPP'], [TEP, 'TEP']].forEach(function (x) { x[0].vshort = x[1]; x[0].ax = { tech: x[0].id }; });
+  var GROIN_P = { cat: 'hernia', id: 'lich', short: 'Przepuklina pachwinowa', title: 'Przepuklina pachwinowa — Lichtenstein, TAPP, TEP', variants: [LICH, TAPP, TEP], axes: AX_GROIN, refsByVariant: true };
+  A.checkAxes(GROIN_P);
+  Object.assign(A.ALIAS, { tapp: ['lich', 'tapp'], tep: ['lich', 'tep'] });   // ulubione zapisane pod dawnym id karty
   // pozycja: na początku kategorii „Herniologia” (najczęstsze zabiegi)
   var at = A.PROCS.length; A.PROCS.forEach(function (p, i) { if (p.cat === 'hernia' && at === A.PROCS.length) at = i; });
-  A.PROCS.splice(at, 0, { cat: 'hernia', id: 'lich', short: LICH.short, title: LICH.title, variants: [LICH] },
-    { cat: 'hernia', id: 'tapp', short: TAPP.short, title: TAPP.title, variants: [TAPP] }, { cat: 'hernia', id: 'tep', short: TEP.short, title: TEP.title, variants: [TEP] });
+  A.PROCS.splice(at, 0, GROIN_P);
 })(typeof window !== 'undefined' ? window : globalThis);

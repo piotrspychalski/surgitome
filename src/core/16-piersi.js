@@ -472,6 +472,14 @@
     onAx(V('tad', 'tad', 'TAD', 'Celowana limfadenektomia pachowa (TAD)', 'Po leczeniu przedoperacyjnym: węzeł z klipsem i węzły wartownicze (≥ 3), RTG preparatu', N_TAD.concat([COMMON]), TAD_FR), { zakres: 'tad' }),
     onAx(V('alnd', 'alnd', 'Limfadenektomia pachowa', 'Limfadenektomia pachowa (ALND) poziomów I–II', 'Granice: żyła pachowa, mięsień najszerszy grzbietu, mięsień zębaty przedni; ≥ 10 węzłów', N_ALND.concat([COMMON]), ALND_FR), { zakres: 'alnd' })] };
   [PR_MAST, PR_AXL].forEach(A.checkAxes);
+  /* okno „Operacja węzłowa?” na kadrze „Po operacji” resekcji piersi (decyzja autora 2026-12-11): przejście na kartę „Operacje w pasze” do wybranego
+     wariantu, od kadru „Dostęp”; „Bez operacji węzłowej” zamyka okno. Nie w zmodyfikowanej mastektomii radykalnej (pacha usunięta w bloku).
+     v.next: { at — klucz kadru, to — id karty, title, text, btn — przycisk ponownego otwarcia, opts — [{ v — id wariantu, name, sub }], none } (src/app/12-kolejna-operacja.js) */
+  var NEXT_AX = { at: 'post', to: 'axilla', title: 'Operacja węzłowa?', text: 'Wybierz operację w pasze — przejdziesz do karty „Operacje w pasze”.', btn: 'Operacja węzłowa',
+    opts: [{ v: 'slnb', name: 'Węzeł wartowniczy', sub: 'Biopsja węzła wartowniczego (SLNB)' }, { v: 'tad', name: 'TAD', sub: 'Celowana limfadenektomia pachowa po leczeniu przedoperacyjnym' },
+      { v: 'alnd', name: 'Limfadenektomia', sub: 'Limfadenektomia pachowa poziomów I–II (ALND)' }],
+    none: { name: 'Bez operacji węzłowej', sub: 'zostań na tym kadrze' } };
+  PR_BCS.variants.concat(PR_MAST.variants).forEach(function (v) { if (v.id !== 'mast-mrm') v.next = NEXT_AX; });
 
   // kategoria „Pierś” po „Endokrynologii” (przed „Transplantologią” i badaniami); 4 karty w podgrupach: Pierś, Rekonstrukcja, Pacha
   var at = A.PROCS.length; A.PROCS.forEach(function (p, i) { if ((p.cat === 'tx' || p.cat === 'trials') && at === A.PROCS.length) at = i; });
