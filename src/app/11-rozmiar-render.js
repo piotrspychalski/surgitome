@@ -37,6 +37,7 @@
   if (mobMQ.addEventListener) mobMQ.addEventListener('change', onMQ);
 
   /* ---------- render ---------- */
+  // GEM: passEndo — widok z endoskopu (latarka, mgła, bez kul na stykach); passOrbit — widok z zewnątrz i mini-mapa
   function showCaps(o, v) { if (o.caps) for (var i = 0; i < o.caps.length; i++) o.caps[i].m.visible = v; }
   function passEndo() {
     hemi.intensity = keyL.intensity = rimL.intensity = 0; endoAmb.intensity = 0.28; headlight.intensity = 1.9;

@@ -92,7 +92,7 @@
   controls.addEventListener('start', function () { controls.autoRotate = false; viewport.classList.add('dragging'); });
   controls.addEventListener('end', function () { viewport.classList.remove('dragging'); });
 
-  /* ---------- endoskop ---------- */
+  /* ---------- endoskop — GEM (General Endoscopy Model; opis: docs/TECHNICAL.md, rozdział „GEM”) ---------- */
   var tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), hudKey = null, scrubbing = false;
   function updateEndoCam(dt, snap) {
     var R = endo.route, u = clamp01(endo.s / R.total);
