@@ -21,76 +21,22 @@
     if (X && !X.open && !X.rob) return 'Jeden dostęp — kliknij „Laparoskopowy”, aby zobaczyć trokary.';
     return X && !X.rob ? 'Wybierz dostęp: otwarty albo laparoskopowy.' : 'Wybierz dostęp: otwarty, laparoskopowy albo robotyczny.';
   }
-  /* wspólny model powłok (slajd „Dostęp” i zabiegi ze stomią — znacznik 'body'): siatka (y, u) na powierzchni skóry ANAT.BODY z zanikaniem przy brzegach
-     (kolory RGBA); holes — otwory [{ c: [x, y], rx, ry }]: wierzchołki wewnątrz przesunięte na brzeg otworu, trójkąty całkowicie w środku pominięte */
-  function holeSnap(x, y, holes) {
-    for (var h = 0; h < (holes || []).length; h++) { var H = holes[h], dx = (x - H.c[0]) / H.rx, dy = (y - H.c[1]) / H.ry, d = Math.sqrt(dx * dx + dy * dy); if (d < 1) return { x: H.c[0] + dx / Math.max(d, 1e-4) * H.rx, y: H.c[1] + dy / Math.max(d, 1e-4) * H.ry, inside: true }; }
-    return { x: x, y: y, inside: false };
-  }
-  function gridGeo(NY, NX, fXY, off, k, holes, alphaFn) {
-    var B = A.BODY, pos = [], col = [], idx = [], ins = [], base = new THREE.Color(ACC_SKIN);
-    for (var i = 0; i <= NY; i++) for (var j = 0; j <= NX; j++) {
-      var q = fXY(i / NY, j / NX), h = holeSnap(q[0], q[1], holes), p = B.at(h.x, h.y, typeof off === 'function' ? off(h.x, h.y) : off, k);
-      pos.push(p.x, p.y, p.z); ins.push(h.inside); if (alphaFn) col.push(base.r, base.g, base.b, alphaFn(i / NY, j / NX));
-    }
-    for (var i2 = 0; i2 < NY; i2++) for (var j2 = 0; j2 < NX; j2++) {
-      var a0 = i2 * (NX + 1) + j2, b0 = a0 + NX + 1;
-      if (!(ins[a0] && ins[b0] && ins[a0 + 1])) idx.push(a0, b0, a0 + 1);
-      if (!(ins[b0] && ins[b0 + 1] && ins[a0 + 1])) idx.push(b0, b0 + 1, a0 + 1);
-    }
-    var g = new THREE.BufferGeometry(); g.setIndex(idx); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    if (alphaFn) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
-    g.computeVertexNormals(); return g;
-  }
-  // off(x, y) — przesunięcie skóry (herniologia: uwypuklenie przepukliny, ujemne — na zewnątrz)
-  function bodySkinGeo(k, holes, off) {
-    var B = A.BODY;
-    return gridGeo(72, 52, function (v, u) { var y = B.Y0 + (B.Y1 - B.Y0) * v; return [(-1 + 2 * u) * B.W(y) * 0.985, y]; }, off || 0, k, holes,
-      function (v, u) { var y = B.Y0 + (B.Y1 - B.Y0) * v, uu = -1 + 2 * u; return sm((1 - Math.abs(uu)) / 0.14) * sm((y - B.Y0) / 1.6) * sm((B.Y1 - y) / 1.6); });
-  }
-  // mięsień prosty: środek jego grubości ze wspólnego modelu warstw (BODY.depth)
-  // rd(y) — boczne odsunięcie mięśnia (herniologia: ubytek w linii białej)
-  function bodyRectusGeo(sd, k, holes, rd) {
-    var B = A.BODY;
-    return gridGeo(48, 8, function (v, u) { var y = B.RY[0] + (B.RY[1] - B.RY[0]) * v; return [sd * (B.RECT_MED + (B.rectLat(y) - B.RECT_MED) * u + (rd ? rd(y) : 0)), y]; }, function (x, y) { return B.depth(['rect', 0.5], x, y); }, k, holes, null);
-  }
+  // powłoki: wspólny model GAM (12-powloki: gamWall; znacznik powłok przy stomii — bodySkinGeo, bodyRectusGeo)
   function accessAttach(key) {
-    var B = A.BODY, X = A.ACCESS[key], TGT = new V3().fromArray(X.target), grp = new THREE.Group(), morphs = [], labels = [], XF = X.xf || { s: 1, d: [0, 0, 0] };
+    var B = A.BODY, X = A.ACCESS[key], TGT = new V3().fromArray(X.target), grp = new THREE.Group(), labels = [], XF = B.xfOf(X);
     grp.scale.setScalar(XF.s); grp.position.fromArray(XF.d);
     function W(v) { return v.multiplyScalar(XF.s).add(new V3().fromArray(XF.d)); }   // kotwica etykiety: z układu powłok do układu modelu
     // rozbudowa modelu (herniologia): X.skin(x, y) — uwypuklenie skóry nad przepukliną (dotyczy punktów na skórze: przesunięcie ≤ 0,3 — cięcia, trokary,
     // punkty orientacyjne, pępek, podpisy), X.rect(y) — boczne odsunięcie mięśni prostych z ich smugami i naczyniami nabrzusznymi
     var SK = X.skin || function () { return 0; }, RD = X.rect || function () { return 0; };
     function skinP(x, y, off, k) { off = off || 0; return B.at(x, y, off + (off <= 0.3 ? SK(x, y) : 0), k); }
-    function morphGeo(build, sheet) { var g0 = track(build(0)), g1 = build(1); morphs.push({ g: g0, a: Float32Array.from(g0.attributes.position.array), b: Float32Array.from(g1.attributes.position.array), sheet: sheet }); g1.dispose(); return g0; }
     function tubeOn(pts2, off, r, k) { return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts2.map(function (p) { return skinP(p[0], p[1], off, k); }), false, 'centripetal'), Math.max(12, pts2.length * 10), r, 6, false); }
     function mat(col, op, extra) { var m = track(new THREE.MeshStandardMaterial(Object.assign({ color: col, roughness: 0.7, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide }, extra || {}))); m.userData.op = op; return m; }
-    // skóra: siatka (y, u) z zanikaniem przy brzegach (kolory RGBA)
-    var skinG = morphGeo(function (k) { return bodySkinGeo(k, null, X.skin); }, true);
-    var skinM = mat('#ffffff', 0.74, { vertexColors: true, roughness: 0.85 });
-    grp.add(new THREE.Mesh(skinG, skinM));
-    // mięśnie proste: pasma pod skórą od spojenia do łuku żebrowego; smugi ścięgniste
-    // mięśnie proste: wyróżniony ten, przez który się wchodzi — laparoskopia i robot: lewy (kontralateralny, trokary), dostęp otwarty: prawy (przecinany)
-    // wspólny model ściany (ANAT.BODY) na poziomie szczegółu 0: pozostałe warstwy, nerwy i drobne naczynia ukryte (12-powloki: wallVesselsLod)
-    var musBy = { '1': mat(wallCol('rect'), 0.24), '-1': mat(wallCol('rect'), 0.24) }, tendM = mat('#e7c9b8', 0.6), dTend = B.depth(['rect', 0, 0.03], 2, 0);
+    /* powłoki: GAM (12-powloki: gamWall) — skóra, mięśnie proste ze smugami, naczynia nabrzuszne (poziom szczegółu 0), punkty orientacyjne, pępek;
+       odma zmienna (morph: setK 0–1). Wyróżniony mięsień prosty, przez który się wchodzi — laparoskopia i robot: lewy (kontralateralny, trokary),
+       dostęp otwarty: prawy (przecinany): GW.rectM */
+    var GW = gamWall({ morph: true, off: X.skin, disp: X.rect }), musBy = GW.rectM, LM = B.LM; grp.add(GW.grp);
     function sideOf() { var D = ACC.kind && X[ACC.kind]; return D ? (D.side || 0) : 0; }
-    [1, -1].forEach(function (sd) {
-      var musM = musBy[String(sd)];
-      grp.add(new THREE.Mesh(morphGeo(function (k) { return bodyRectusGeo(sd, k, null, X.rect); }, true), musM));
-      B.TEND.forEach(function (ty) { grp.add(new THREE.Mesh(morphGeo(function (k) { return tubeOn([[sd * (B.RECT_MED + 0.1 + RD(ty)), ty], [sd * (B.rectLat(ty) - 0.1 + RD(ty + 0.15)), ty + 0.15]], dTend, 0.05, k); }), tendM)); });
-      // naczynia nabrzuszne dolne i górne (tętnica i żyła obok) — za mięśniem prostym, głębokość ze wspólnego modelu
-      ['a', 'v'].forEach(function (kind) {
-        wallVesselsLod(0).forEach(function (v) {
-          grp.add(new THREE.Mesh(morphGeo(function (k) { return wallTubeGeo(wallVesselPts(v, sd, kind, function (x, y, d) { return skinP(x + sd * RD(y), y, d, k); }), v.r, 40); }), mat(wallCol(kind === 'a' ? 'art' : 'vein'), v.id === 'epiSup' ? 0.6 : 0.85)));
-        });
-      });
-    });
-    // punkty orientacyjne na skórze
-    var lmM = mat(wallCol('lm'), 0.85), LM = B.LM;
-    ['costalL', 'costalR', 'crestL', 'crestR', 'ingL', 'ingR'].forEach(function (id) { grp.add(new THREE.Mesh(morphGeo(function (k) { return tubeOn(LM[id], -0.03, 0.05, k); }), lmM)); });
-    var dot = track(new THREE.SphereGeometry(0.16, 12, 9)), dots = [];
-    ['xiph', 'asisL', 'asisR', 'pubis'].forEach(function (id) { var s = new THREE.Mesh(dot, lmM); grp.add(s); dots.push({ s: s, p: LM[id] }); });
-    var umbM = mat('#8a5f50', 0.9), umb = new THREE.Mesh(track(new THREE.TorusGeometry(0.32, 0.07, 6, 20)), umbM); grp.add(umb);
     function lab(name, sub, col, kind, fn) { var L = { el: mkLabel(name, sub, col, kind), fn: fn, alpha: 0 }; labels.push(L); return L; }
     var LL = [lab('Pępek', '', '#8a5f50', 'ghost', function (k) { return skinP(LM.umb[0], LM.umb[1], -0.1, k); }),
       lab('Łuk żebrowy', '', '#7d6152', 'ghost', function (k) { return skinP(LM.costalR[4][0], LM.costalR[4][1], -0.1, k); }),
@@ -159,13 +105,7 @@
         g.add(eg); set.ext = { g: eg, L: lab(D.ext.name, D.ext.sub, A.COL.cut, 'cut', function () { return ec.getPointAt(0.5).clone().add(new V3(0, -0.4, 0.3)); }) };
       }
     });
-    var lastK = -1;
-    function setK(k) {
-      if (Math.abs(k - lastK) < 1e-4) return; lastK = k;
-      morphs.forEach(function (q) { var P = q.g.attributes.position.array; for (var i = 0; i < P.length; i++) P[i] = q.a[i] + (q.b[i] - q.a[i]) * k; q.g.attributes.position.needsUpdate = true; if (q.sheet) q.g.computeVertexNormals(); q.g.computeBoundingSphere(); });
-      dots.forEach(function (d) { d.s.position.copy(skinP(d.p[0], d.p[1], -0.04, k)); });
-      umb.position.copy(skinP(0, -5.5, -0.02, k)); umb.quaternion.setFromUnitVectors(new V3(0, 0, 1), B.nrm(0, -5.5, k));
-    }
+    function setK(k) { GW.setK(k); }
     var tool = { d: { type: 'dostep' }, grp: grp, overlay: false, labels: labels, sets: SETS,
       update: function (m) {
         var on = m < -0.001 && m > -1.005 && !SPLIT.on; grp.visible = on;   // m < −1 — kadry przed dostępem (sv.pre)
