@@ -2,7 +2,7 @@
 // Wspólne elementy kart scalonych (docs/TECHNICAL.md „Osie wariantów”): p.vdef — wariant otwierany kliknięciem karty i wyszukaniem karty, „Dalej” z poprzedniej
 // karty od pierwszego wariantu; v.base — piśmiennictwo dawnej karty (karta z refsByVariant, okienko wariantu i pełna lista); wariant przebudowany dla guza
 // zachowuje base i ax; wyszukiwarka — słowa spoza nazwy karty muszą wszystkie trafić w nazwę wariantu, pełny tytuł wariantu przed trafieniem tylko w opisie.
-// Żadna karta na main nie używa jeszcze vdef ani base — test dopisuje je między rdzeniem a aplikacją (Kolektomia: vdef = ipaa, stc.base = apr).
+// Test dopisuje vdef i base między rdzeniem a aplikacją (Kolektomia: vdef = ipaa, stc.base = apr); karty kategorii z vdef / base — w ich testach (lista niżej).
 const {JSDOM}=require('jsdom'); const fs=require('fs'), path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'../dist/surgitome.html'),'utf8').replace(/<script src[^>]*><\/script>/g,'');
 const T=Object.assign({},require('three'));
@@ -38,8 +38,9 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   { const v=P('rh').variants.find(v=>v.id==='rh-ext'); v.base='rh'; const a=v.adapt(0.36); delete v.base;
     ok(!!a&&a.base==='rh'&&JSON.stringify(a.ax)===JSON.stringify(v.ax),'adapt: base/ax '+(a&&a.base)+' '+JSON.stringify(a&&a.ax)); }
   // karty z base, sprawdzane w testach kategorii: dg „Gastrektomia” (ui_47 — dawne karty dg / tg, ui_59 — dostęp), mast (pierś, base = mast) — ui_58,
-  // whip „Pankreatoduodenektomia” i hj „Zespolenie żółciowo-jelitowe” (dawne karty whip / pppd, hj / cdd) — ui_62
-  const BASE_KAT=['dg','mast','whip','hj','tar'];   // tar „Rozdzielenie komponentów” (Ramirez: base acs) — ui_51
+  // whip „Pankreatoduodenektomia” i hj „Zespolenie żółciowo-jelitowe” (dawne karty whip / pppd, hj / cdd) — ui_62,
+  // ds „Dywersja żółciowo-trzustkowa” (BPD-DS i SADI-S z base = ds, Scopinaro bez) — ui_63
+  const BASE_KAT=['dg','mast','whip','hj','ds','tar'];   // tar „Rozdzielenie komponentów” (Ramirez: base acs) — ui_51
   const VDEF_KAT=['lv-rh','tar'];   // tar — otwiera TAR (ui_51)   // karty z vdef sprawdzane w teście kategorii: wątroba — „Resekcja wątroby” otwiera prawą hemihepatektomię (ui_38)
   ok(!A.PROCS.some(p=>p.vdef&&p.id!=='ira'&&!VDEF_KAT.includes(p.id))&&!A.PROCS.some(p=>!BASE_KAT.includes(p.id)&&p.variants.some(v=>v.base&&v.id!=='stc')),'karta z vdef albo wariant z base poza danymi testu — dopisz do tego testu albo do testu kategorii');
 

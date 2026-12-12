@@ -40,6 +40,8 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   ok(BY.variants.map(v=>v.id+'='+v.ax.zesp).join()==='rygb=ry,oagb=oagb'&&BY.refsByVariant,'bypass: warianty '+BY.variants.map(v=>v.id));
   ok(DY.axes.map(a=>a.id+':'+a.vals.map(q=>q.id).join('/')).join(' ')==='rodzaj:scop/bpdds/sadis'&&DY.axes[0].name==='Rodzaj','dywersja: oś '+JSON.stringify(DY.axes));
   ok(DY.variants.map(v=>v.id+'='+v.ax.rodzaj).join()==='bpd=scop,bpdds=bpdds,sadis=sadis','dywersja: warianty '+DY.variants.map(v=>v.id));
+  // v.base: wspólne piśmiennictwo przełączenia dwunastniczego (BIB.P.ds) tylko przy BPD-DS i SADI-S, Scopinaro — tylko własne (BIB.P.bpd)
+  ok(DY.refsByVariant&&DY.variants.map(v=>v.id+'='+(v.base||'-')).join()==='bpd=-,bpdds=ds,sadis=ds','dywersja: v.base '+DY.variants.map(v=>v.id+'='+v.base));
   // dostęp: każdy wariant ma slajd „Dostęp” z własnym zestawem (przełączenie dwunastnicze — wspólny ACCESS.ds)
   const ACCV={sleeve:'sleeve',rygb:'rygb',oagb:'oagb',bpd:'bpd',bpdds:'ds',sadis:'ds'};
   BAR.forEach(p=>p.variants.forEach(v=>ok(v.access===ACCV[v.id],v.id+': klucz dostępu '+v.access)));
@@ -101,19 +103,22 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   // --- „Dywersja żółciowo-trzustkowa”: oś „Rodzaj”; Scopinaro bez robota, otwarty — cięcie; BPD-DS i SADI-S — robot 6 portów
   lbl=await search(w,'Scopinaro'); await sleep(300); ok(card()==='ds'&&vid()==='bpd','wyszukanie „Scopinaro”: '+card()+'/'+vid()+' ('+lbl+')');
   ok(set()==='ol-','BPD Scopinaro: zły zestaw przycisków '+set());
+  const DS1993=/New Type of Gastrectomy/;   // marceau1993 — wspólna pozycja DS (BIB.P.ds)
+  ok(/Scopinaro N/.test(refs())&&/Parrott/.test(refs())&&!DS1993.test(refs())&&!/Sánchez-Pernaute|Hess DS/.test(refs()),'piśmiennictwo Scopinaro (tylko własne): '+refs().slice(0,240));
   key(w,'1'); await sleep(300); w.__sgTest.at(-0.02); const s2=w.__sgTest.model().access.sets.open;
   ok(s2.g.visible&&s2.cuts.length===1&&s2.cuts[0].wm.visible,'BPD: brak cięcia pośrodkowego');
   await toFrame(4); ok(groups().length===1&&groups()[0].querySelector('.vlabel').textContent==='Rodzaj'&&groups()[0].querySelectorAll('.vbtn').length===3&&pressed()==='scop','dywersja: oś „Rodzaj” '+pressed());
   await click(vbtn('rodzaj','sadis')); ok(vid()==='sadis'&&pressed()==='sadis','dywersja → SADI-S: '+vid());
-  ok(/Sánchez-Pernaute/.test(refs())&&/Parrott/.test(refs())&&!/Scopinaro N|Hess DS/.test(refs()),'piśmiennictwo SADI-S (wspólne DS + wariantu)');
+  ok(/Sánchez-Pernaute/.test(refs())&&/Parrott/.test(refs())&&DS1993.test(refs())&&!/Scopinaro N|Hess DS/.test(refs()),'piśmiennictwo SADI-S (wspólne DS + wariantu)');
   await toFrame(0); ok(set()==='olr','SADI-S: zły zestaw przycisków w kadrze „Dostęp” '+set());
   key(w,'3'); await sleep(300); w.__sgTest.at(-0.02); let s3=w.__sgTest.model().access.sets.rob;
   ok(s3.g.visible&&vis(s3)===6,'SADI-S: zły zestaw portów robota');
   lbl=await search(w,'BPD-DS'); await sleep(300); ok(card()==='ds'&&vid()==='bpdds','wyszukanie „BPD-DS”: '+card()+'/'+vid()+' ('+lbl+')');
   key(w,'3'); await sleep(300); w.__sgTest.at(-0.02); s3=w.__sgTest.model().access.sets.rob;
   console.log('BPD-DS — robot, widoczne porty:',vis(s3)); ok(s3.g.visible&&vis(s3)===6,'BPD-DS: zły zestaw portów robota');
+  ok(/Hess DS/.test(refs())&&DS1993.test(refs())&&!/Scopinaro N|Sánchez-Pernaute/.test(refs()),'piśmiennictwo BPD-DS (wspólne DS + wariantu): '+refs().slice(0,240));
   // przełączenie z wariantu z robotem na Scopinaro (bez robota) — okno wyboru bez robota, bez błędów
-  await toFrame(4); await click(vbtn('rodzaj','scop')); ok(vid()==='bpd','dywersja → Scopinaro: '+vid()); await toFrame(0); ok(set()==='ol-','Scopinaro po zmianie osi: '+set());
+  await toFrame(4); await click(vbtn('rodzaj','scop')); ok(vid()==='bpd','dywersja → Scopinaro: '+vid()); ok(!DS1993.test(refs()),'Scopinaro po zmianie osi: wspólna pozycja DS'); await toFrame(0); ok(set()==='ol-','Scopinaro po zmianie osi: '+set());
 
   // --- ulubione zapisane pod dawnym id
   w=boot({fav:['oagb','bpd','sleeve']}); await sleep(300);
