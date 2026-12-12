@@ -1,4 +1,4 @@
-  /* ---------- TK — przekroje poprzeczne: wspólne narzędzie ANAT.CT (src/core/17-tk.js; opis: docs/TECHNICAL.md „TK — wspólne narzędzie przekrojów”) ----------
+  /* ---------- TK — przekroje poprzeczne: GCT (general CT model, ogólny model TK) — wspólne narzędzie ANAT.CT (src/core/17-tk.js; opis: docs/TECHNICAL.md „GCT — ogólny model TK”) ----------
      Tu: przygotowanie zabiegu (próbki narządów modelu przeniesione do układu powłok, otwory stomii, narządy modelu zastępujące narządy tła), rysowanie siatki
      etykiet (gęstość w skali szarości, okno brzuszne; „Kolory” — barwy narządów modelu; szum jak w TK), podpisy, płaszczyzna przekroju w widoku 3D, przewijanie:
      suwak, przeciągnięcie myszą (lewy przycisk) lub palcem — w dół = niżej, ku stopom (jak w stacji radiologicznej), kółko myszy w dół = niżej,
