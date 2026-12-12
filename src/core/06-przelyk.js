@@ -151,9 +151,12 @@
     }
     // endoskopia kończy się ok. 4 cm za zespoleniem (początek rury żołądkowej / przeszczepu)
     var tAfter = function (path, from) { var cc = curveOf(path); return Math.min(0.98, nearestT(cc, from) + 4 / cc.getLength()); };
+    // napis końca trasy (decyzja autora 11.12.2026: trasa krótka, koniec za zespoleniem, wzór „<miejsce> — koniec modelu”)
+    var END_TXT = colon ? 'Początek przeszczepu okrężniczego za zespoleniem — koniec modelu'
+      : kind === 'aki' ? 'Początek wąskiej rury żołądkowej za zespoleniem — koniec modelu' : 'Początek rury żołądkowej za zespoleniem — koniec modelu';
     var route = colon ? [{ obj: 'esoStump', note: 'Przełyk szyjny' }, { obj: 'graft', to: tAfter(GRAFT, GRAFT[0]), note: 'Za zespoleniem szyjnym — przeszczep okrężniczy (fałdy okrężnicy)' }]
       : S2 ? { prefix: [{ obj: 'esoStump', to: [0.02, (S2.ov[0] + S2.ov[1]) / 2, -3.1], note: 'Przełyk — zespolenie bok-do-boku z rurą żołądkową' }], branches: [
-          { label: 'Rura żołądkowa', sub: 'przez zespolenie, w bok', steps: [{ obj: 'stom', from: S2.at, to: tAfter(conP, S2.at), note: 'Przez zespolenie — początek rury żołądkowej' }] },
+          { label: 'Rura żołądkowa', sub: 'przez zespolenie, w bok', steps: [{ obj: 'stom', from: S2.at, to: tAfter(conP, S2.at), note: 'Przez zespolenie — początek rury żołądkowej' }], endText: END_TXT },
           { label: 'Kikut przełyku', sub: 'na wprost — ślepy', steps: [{ obj: 'esoStump', from: [0.02, (S2.ov[0] + S2.ov[1]) / 2, -3.1], to: 0.985, note: 'Ślepy kikut przełyku za zespoleniem' }],
             target: S2.stump[S2.stump.length - 1], endText: 'Ślepy kikut przełyku — prawidłowy obraz po zespoleniu bok-do-boku, nie uchyłek ani przetoka' }
         ] }
@@ -176,7 +179,7 @@
         endoPost: S2 ? 'Od przełyku do zespolenia: na wprost ślepy kikut przełyku, z boku wejście do rury żołądkowej — wybierz drogę.' : T.endo
       },
       objects: objs, marks: marks,
-      routePost: route
+      routePost: route, endText: S2 ? undefined : { post: END_TXT }
     };
   }
 
