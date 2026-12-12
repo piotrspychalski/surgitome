@@ -17,7 +17,7 @@ jobs:
         with: { node-version: 20 }
       - run: npm install --no-audit --no-fund
       - run: node build.js && cp dist/surgitome.html dist/index.html
-      - name: Testy szybkie (tłumaczenia, kolizje, interfejs, wyszukiwarka, ulubione, TK (wspólne narzędzie przekrojów), TK, informacja startowa, samouczek, badania, wątroba, statystyki zabiegów, cytowanie, kod QR na telefonie, krezka lewostronna, piśmiennictwo, jelito cienkie z krezką, grupy węzłów, górne piętro, kontekst kadrów, APR i przejście z wyboru zakresu, slajd „Dostęp”, widok endoskopu)
+      - name: Testy szybkie (tłumaczenia, kolizje, interfejs, wyszukiwarka, ulubione, TK (GCT — ogólny model TK), informacja startowa, samouczek, badania, wątroba, statystyki zabiegów, cytowanie, kod QR na telefonie, krezka lewostronna, piśmiennictwo, jelito cienkie z krezką, grupy węzłów, górne piętro, kontekst kadrów, APR i przejście z wyboru zakresu, slajd „Dostęp”, widok endoskopu)
         run: |
           node tests/i18n.js
           node tests/kolizje_animacji.js | tail -1 | grep -q ': 0' 
