@@ -3,7 +3,7 @@
 // ANAT.GAM = ANAT.BODY (jeden model danych), rysowanie tylko w 12-powloki.js (gamWall); każdy zabieg ze slajdem „Dostęp” pokazuje GAM (skóra, mięśnie
 // proste, naczynia, punkty orientacyjne — siatki ze znacznikiem userData.gam); żaden zabieg nie rysuje własnych powłok (siatka w barwie skóry bez
 // znacznika GAM) — poza listą przejściową (zabiegi jeszcze nieprzeniesione, z numerem etapu; lista ma się skracać: wpis bez własnych powłok = błąd).
-// Herniologia rozbudowuje GAM (warstwy z ANAT.GAM.layer): dodatkowe siatki skóry dozwolone, ale GAM musi być widoczny do końca zabiegu.
+// Herniologia i przeszczepienie nerki rozbudowują GAM (warstwy z ANAT.GAM.layer, okno w tułowiu): dodatkowe siatki skóry dozwolone, ale GAM musi być widoczny do końca zabiegu.
 const {JSDOM}=require('jsdom'); const fs=require('fs'), path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'../dist/surgitome.html'),'utf8').replace(/<script src[^>]*><\/script>/g,'');
 const T=Object.assign({},require('three'));
@@ -18,9 +18,9 @@ function boot(lang){ const dom=new JSDOM(html,{runScripts:'outside-only',pretend
   w.HTMLCanvasElement.prototype.getContext=function(){return new Proxy({},{get(_,k){ if(k==='createImageData') return (a,b)=>({data:new Uint8ClampedArray(a*b*4)}); if(k==='measureText') return ()=>({width:10}); return ()=>null; }, set(){return true;}});};
   w.THREE=T; w.eval(orbit); w.addEventListener('error',e=>errs.push(e.message||String(e.error))); w.eval(sc[0]); w.eval(sc[1]); return w; }
 // lista przejściowa: zabieg → etap przeniesienia na GAM (kolejność autora 12.12.2026)
-const PRZEJSCIOWE={ esoph:'etap 2 — przełyk (tułów TORSO)', ktx:'etap 3 — przeszczepienie nerki', thyr:'etap 4 — szyja', ptx:'etap 4 — szyja',
+const PRZEJSCIOWE={ esoph:'etap 2 — przełyk (tułów TORSO)', thyr:'etap 4 — szyja', ptx:'etap 4 — szyja',
   bcs:'etap 5 — pierś', mast:'etap 5 — pierś', ibr:'etap 5 — pierś', axilla:'etap 5 — pierś', apr:'etap 6 — ułożenie (krocze)', ira:'etap 6 — ułożenie (krocze)' };
-const ROZBUDOWA={ hernia:1 };   // kategorie rozbudowujące GAM
+const ROZBUDOWA={ hernia:1, ktx:1 };   // kategorie (herniologia) i zabiegi (przeszczepienie nerki: okno Gibsona w tułowiu GAM) rozbudowujące GAM
 const SKINS=['e2b59c','dc9f80'];
 (async()=>{
   const w=boot(); await sleep(300); const A=w.ANAT, G=A.GAM, S=w.__sgTest.state(), M=()=>w.__sgTest.model();
@@ -53,7 +53,7 @@ const SKINS=['e2b59c','dc9f80'];
   // werdykt dla zabiegów: własne powłoki tylko na liście przejściowej; lista bez nieaktualnych wpisów; rozbudowa GAM — GAM widoczny do końca
   Object.keys(res).forEach(id=>{ const R=res[id];
     if(PRZEJSCIOWE[id]) ok(R.own>0,id+': na liście przejściowej, a nie rysuje już własnych powłok — usuń wpis ('+PRZEJSCIOWE[id]+')');
-    else if(ROZBUDOWA[R.cat]) ok(R.late>0,id+': rozbudowa GAM, ale powłok GAM brak w ostatnim kadrze 3D');
+    else if(ROZBUDOWA[R.cat]||ROZBUDOWA[id]) ok(R.late>0,id+': rozbudowa GAM, ale powłok GAM brak w ostatnim kadrze 3D');
     else ok(R.own===0,id+': własne powłoki zamiast GAM (siatki w barwie skóry bez znacznika GAM: '+R.own+')'); });
   ok(Object.keys(PRZEJSCIOWE).every(id=>res[id]),'lista przejściowa: nieznany zabieg');
   const naGAM=Object.keys(res).filter(id=>res[id].gam>0&&!PRZEJSCIOWE[id]).length;

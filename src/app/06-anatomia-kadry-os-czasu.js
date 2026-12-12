@@ -52,6 +52,7 @@
     if (!keep) renderPanel(an);
   }
 
+  // GEM — trasy endoskopu (routePost → routeFromSteps → buildRoutes):
   // trasa kończy się bez wskazanego punktu na wolnym końcu rury (bez styku z inną rurą, nie otwarty): jelito biegnie dalej poza model
   // („dalej w dół”, np. kanał wspólny, pętla odprowadzająca) — kamera staje przed końcem, a w widoku endoskopu światło przechodzi w ciemność
   var CONT_STOP = 1.6;

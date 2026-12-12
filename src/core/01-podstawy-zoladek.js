@@ -82,7 +82,7 @@
   }
 
 
-  /* ---------- geometria widoku endoskopowego: przedłużenie końców + suma świateł ---------- */
+  /* ---------- GEM — geometria widoku endoskopowego: przedłużenie końców + suma świateł ---------- */
   // usuwa ściany każdej rury leżące w świetle innej rury -> otwarte, szczelne zespolenia.
   // Pole odległości od innych rur liczone w wierzchołkach; trójkąt przecięty granicą jest przycinany dokładnie po niej
   // (nowe wierzchołki na krawędziach), więc brzeg otworu jest gładki — dawniej wypadały całe trójkąty i zostawały „zęby”.
