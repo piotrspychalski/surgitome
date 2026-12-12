@@ -8443,8 +8443,8 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   A.SUBS.breast = [{ name: 'Pierś', ids: ['bcs', 'mast'] }, { name: 'Rekonstrukcja', ids: ['ibr'] }, { name: 'Pacha', ids: ['axilla'] }];
 })(typeof window !== 'undefined' ? window : globalThis);
 /* =====================================================================
-   GCT (general CT model) — OGÓLNY MODEL TK: WSPÓLNE NARZĘDZIE PRZEKROJÓW POPRZECZNYCH (schemat) dla wszystkich zabiegów z kadrem „TK” (ANAT.CT; rysowanie i obsługa: src/app/03-tk.js,
-   opis: docs/TECHNICAL.md „GCT — ogólny model TK”).
+   GCM (General CT Model) — OGÓLNY MODEL TK: WSPÓLNE NARZĘDZIE PRZEKROJÓW POPRZECZNYCH (schemat) dla wszystkich zabiegów z kadrem „TK” (ANAT.CT; rysowanie i obsługa: src/app/03-tk.js,
+   opis: docs/TECHNICAL.md „GCM — ogólny model TK”).
    Jeden układ — układ powłok ANAT.BODY: x+ lewa strona chorego, y+ dogłowowo, z+ do przodu, 1 j. ≈ 1,45 cm. Modele w innym układzie są przenoszone
    (jelito cienkie: ACCESS.sb.xf; wątroba i przestrzeń zaotrzewnowa: skala 1,45 jak na slajdzie „Dostęp” wątroby i nadnerczy).
    Przekrój na poziomie y to siatka etykiet (komórka CELL j.): każda komórka należy do jednej struktury, więc nic nie wychodzi poza powłoki i nic na siebie
@@ -9270,7 +9270,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   var tHemi = new THREE.HemisphereLight(0xffffff, 0x3a4450, 0.95), tKey = new THREE.DirectionalLight(0xffffff, 0.9); tKey.position.set(14, 24, 30);
   toolScene.add(tHemi, tKey);
 
-  /* ---------- TK — przekroje poprzeczne: GCT (general CT model, ogólny model TK) — wspólne narzędzie ANAT.CT (src/core/17-tk.js; opis: docs/TECHNICAL.md „GCT — ogólny model TK”) ----------
+  /* ---------- TK — przekroje poprzeczne: GCM (General CT Model, ogólny model TK) — wspólne narzędzie ANAT.CT (src/core/17-tk.js; opis: docs/TECHNICAL.md „GCM — ogólny model TK”) ----------
      Tu: przygotowanie zabiegu (próbki narządów modelu przeniesione do układu powłok, otwory stomii, narządy modelu zastępujące narządy tła), rysowanie siatki
      etykiet (gęstość w skali szarości, okno brzuszne; „Kolory” — barwy narządów modelu; szum jak w TK), podpisy, płaszczyzna przekroju w widoku 3D, przewijanie:
      suwak, przeciągnięcie myszą (lewy przycisk) lub palcem — w dół = niżej, ku stopom (jak w stacji radiologicznej), kółko myszy w dół = niżej,
