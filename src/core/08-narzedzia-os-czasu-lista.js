@@ -63,7 +63,7 @@
       t.push(giaAt(an.gebp.at, va(an.gebp.j), va(an.gebp.s), 3.2, 0.7, { side: true, reveal: [LZ] }));
     } else if (an.e2eRing) {
       t.push({ type: 'vloc', ring: an.e2eRing, stitches: 16, reveal: [markIdx(an, 'Szew ręczny koniec-do-końca')] });
-    } else if (id === 'ipaa') { // zbiornik J: trzy odpalenia staplera liniowego, każde odsłania swój odcinek linii zszywek
+    } else if (id === 'ipaa' && !an.extract) { // zbiornik J (z wydobyciem — odpalenia poza brzuchem, an.extract.gia): trzy odpalenia staplera liniowego, każde odsłania swój odcinek linii zszywek
       an.pouchGia.forEach(function (G, i) { var mi = -1; an.marks.forEach(function (mk, j) { if (mk.pouchLine === i) mi = j; }); t.push(giaAt(G.at, va(G.j), va(G.s), G.len, 0.7, { side: true, reveal: [mi] })); });
     }
     if (an.eea) {
@@ -77,7 +77,7 @@
     'lh-iso': 'Branże staplera w poprzecznicy i esicy — wspólne światło; otwór po staplerze zamknięty szwem ciągłym (typu V-Loc).',
     'lh-anti': 'Branże staplera w obu końcach — wspólne światło; końce zamknięte poprzecznie drugim staplerem liniowym.',
     'gebp': 'Branże staplera liniowego w żołądku i pętli jelita — wspólne światło; otwór po staplerze zamknięty szwem.',
-    'ipaa': 'Stapler liniowy przez otwór w zagięciu pętli — trzy odpalenia — łączy oba ramiona (co najmniej 18 cm) we wspólny zbiornik; kowadełko w dnie zbiornika, stapler okrężny przez odbyt.',
+    'ipaa': 'Kowadełko w szczycie zbiornika (od strony brzucha) połączone z kolcem staplera okrężnego wprowadzonego przez odbyt; kolec przebija środek linii zszywek kanału odbytu.',
     'sb-iso': 'Branże staplera liniowego w obu ramionach — po odpaleniu wspólne światło. Otwór po staplerze zamknięty szwem ciągłym nicią z zadziorami (typu V-Loc).',
     'sb-anti': 'Branże staplera w obu końcach — po odpaleniu wspólne światło; wspólny otwór końców zamknięty poprzecznie drugim staplerem liniowym.',
     'sb-e2e': 'Szew ciągły nicią z zadziorami (typu V-Loc) na całym obwodzie.',
@@ -145,12 +145,21 @@
     an.marks.forEach(function (m) { if (m.anast) m.opacity = [[aStart, 0], [aStart + 0.18, 1]]; });
     if (ana.length && an.eea) {
       var e = ana[0].w, tr = [[e[0], 1], [e[0] + 0.05, 0.3], [e[1] - 0.06, 0.3], [e[1], 1]];
-      an.objects.forEach(function (o) { if (o.id === 'rect' || o.id === 'prox') o.opacity = tr; });
-      // wydobycie: okrężnica półprzezroczysta przy wprowadzaniu kowadełka do światła i wiązaniu szwu kapciuchowego
-      // i dalej, póki kowadełko jest w jej końcu (odłożenie, zespolenie) — kowadełko widoczne w świetle
-      if (an.extract) an.objects.forEach(function (o) { if (o.id === 'prox') o.opacity = [[2.72, 1], [2.76, 0.45], [e[0], 0.45]].concat(tr.slice(1)); });
+      var see = (an.extract && an.extract.see) || ['prox'], X = an.eea.extract;
+      an.objects.forEach(function (o) { if (o.id === 'rect' || see.indexOf(o.id) >= 0) o.opacity = tr; });
+      // wydobycie: okrężnica (zbiornik J: obie pętle) półprzezroczysta od wprowadzania kowadełka do światła i dalej, póki kowadełko jest
+      // w jej końcu (odłożenie, zespolenie) — kowadełko widoczne w świetle
+      if (an.extract && X) { var xs = X.w[0] + (X.d ? X.d[0] : 0.15) - 0.03;
+        an.objects.forEach(function (o) { if (see.indexOf(o.id) >= 0) o.opacity = [[xs, 1], [xs + 0.04, 0.45], [e[0], 0.45]].concat(tr.slice(1)); }); }
     }
     an.extractTools = an.extract ? an.extract.tools : [];
+    // zbiornik J budowany poza brzuchem: odpalenia staplera liniowego w oknach z danych (an.extract.gia), każde odsłania swój odcinek linii zszywek,
+    // linie znikają przy odkładaniu zbiornika (w miednicy pojawiają się linie zbiornika ułożonego)
+    if (an.extract && an.extract.gia) an.extractTools = an.extractTools.concat(an.extract.gia.map(function (G, i) {
+      var mi = -1; an.marks.forEach(function (mk, j) { if (mk.exPouchLine === i) mi = j; });
+      var tl = giaAt(G.at, va(G.j), va(G.s), G.len, 0.7, { side: true, reveal: [mi] }); tl.w = G.w; tl.fireT = G.w[0] + 0.6 * (G.w[1] - G.w[0]);
+      if (mi >= 0) { an.marks[mi].opacity = [[tl.fireT - 0.005, 0], [tl.fireT, 1], [3.06, 1], [3.12, 0]]; an.marks[mi].anast = false; }
+      return tl; }));
     an.cutTools = cuts.concat(lates); an.commonCuts = cuts.length; an.anastTools = ana; an.anastText = ANAST_TEXT[an.id] || null;
     // TK: zawartość światła i opisy
     an.ctMap = {}; an.ctNames = {};

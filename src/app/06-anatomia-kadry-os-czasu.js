@@ -124,8 +124,8 @@
       cap: 'Stapler liniowy (typu Endo GIA) zaciska tkankę, zakłada po obu stronach linii cięcia rzędy zszywek (Endo GIA: po 3) i przecina tkankę nożem między nimi.' });
     // an.extract (zespolenia EEA): wydobycie, przecięcie koagulacją, szew kapciuchowy i kowadełko — dłuższy kadr z opisami etapów, kamera z przodu i z dołu
     var ex = an.extract;
-    F.push(Object.assign({ k: 'remove', vi: v, kind: 'orbit', m0: 2, m1: 3, dur: ex ? 12 : 3.6, cam: cut, short: fx.remove[2], title: fx.remove[0], cap: fx.remove[1] },
-      ex ? { caps: ex.caps, cam: 'custom', camP: { t: [0.6, -12.6, 4.9], az: 38, el: 18, k: 0.68, tp: [0.0, -11.8, 5.4], kp: 1.0 } } : {}));
+    F.push(Object.assign({ k: 'remove', vi: v, kind: 'orbit', m0: 2, m1: 3, dur: ex ? ex.dur || 12 : 3.6, cam: cut, short: fx.remove[2], title: fx.remove[0], cap: fx.remove[1] },
+      ex ? { caps: ex.caps, cam: 'custom', camP: ex.cam || { t: [0.6, -12.6, 4.9], az: 38, el: 18, k: 0.68, tp: [0.0, -11.8, 5.4], kp: 1.0 } } : {}));   // ex.cam, ex.dur — własne ujęcie i czas (zbiornik J, otwór po kolostomii)
     if (an.mEnd > 3) {
       var nT = (an.anastTools || []).length, caps = [[3, ex ? ex.back : fx.recon[1]]];
       if (nT) caps.push([4, an.anastText || fx.recon[1]]);

@@ -103,14 +103,14 @@
         var o = M.byId[X.obj], st = o && o.st;
         grp.visible = !!st; this.alpha = st ? 1 : 0; if (!st) return;
         head.visible = false; shaft.visible = false; pg.visible = true; mats.forEach(function (mm) { mm.opacity = 1; }); mBody.emissive.setScalar(0);
-        var t0 = X.w[0], uS = clamp01((m - t0) / 0.15), uA = sm((m - t0 - 0.15) / 0.13), uT = sm((m - t0 - 0.28) / 0.09);
+        var t0 = X.w[0], dd = X.d || [0.15, 0.13, 0.09], uS = clamp01((m - t0) / dd[0]), uA = sm((m - t0 - dd[0]) / dd[1]), uT = sm((m - t0 - dd[0] - dd[1]) / dd[2]);   // X.d — czasy: szew, kowadełko, zawiązanie
         var P = st.curve.getPointAt(1), T = st.curve.getTangentAt(1).normalize(), R = st.r(1), L = kIn + R * 0.95 + 0.45;
         this.carryL = L; setShaft(L);
         var q = new THREE.Quaternion().setFromUnitVectors(Y, T);
         pg.quaternion.copy(q); pg.position.copy(P).addScaledVector(T, -0.3 + (R * 0.92 + 0.3) * uT);
         var rr = (R + 0.1) * (1 - uT) + 0.3 * uT; purse.scale.set(rr, 1, rr);
         purse.visible = uS > 0 && uT < 0.9; purse.geometry.setDrawRange(0, Math.round(uS * NP) * 36); knot.visible = uT > 0.6;
-        anv.visible = m > t0 + 0.12; anv.quaternion.setFromUnitVectors(Y, T.clone().negate());
+        anv.visible = m > t0 + dd[0] * 0.8; anv.quaternion.setFromUnitVectors(Y, T.clone().negate());
         anv.position.copy(P).addScaledVector(T, 3.2 * (1 - uA) - kIn * uA);
         this.anchor = null; this.anchor2 = anv.visible ? anv.position.clone().addScaledVector(T, 1.4) : null;
         labels[0].anchor = pg.position.clone().addScaledVector(new V3(1, 0.4, 0.3).normalize(), R + 0.6); labels[0].alpha = uS > 0 && uT < 1 ? 1 : 0;
