@@ -69,7 +69,18 @@
   }
   // lista zabiegów do „dalej/wstecz” po ostatnim kadrze: w zakładce Ulubione — kolejne ulubione, inaczej wszystkie
   // badania (kategoria „trials”) są ukryte: nie ma ich w pasku kategorii ani w kolejce „dalej”; dostępne z wyszukiwarki, po oznaczeniu gwiazdką — w Ulubionych
-  function navList() { if (S.cat === 'fav' || S.cat === 'trials') return catProcs(S.cat); return A.PROCS.map(function (p, i) { return p.split ? -1 : i; }).filter(function (i) { return i >= 0; }); }
+  // kolejność jak w pasku nawigacji (kategoria → podgrupa z ANAT.SUBS → karta), nie jak w tablicy ANAT.PROCS: karty dopisywane w późniejszych
+  // plikach rdzenia (pierś, przeszczepienia) stoją w niej przed jelitem cienkim, a „Kolektomia” (podgrupa Kolektomie) za odbytnicą
+  function navList() {
+    if (S.cat === 'fav' || S.cat === 'trials') return catProcs(S.cat);
+    var out = [];
+    uiCats().forEach(function (c) {
+      if (c.id === 'fav') return;
+      var G = subsOf(c.id), L = G ? G.reduce(function (a, g) { return a.concat(g.ids); }, []) : catProcs(c.id);
+      L.forEach(function (i) { if (!A.PROCS[i].split) out.push(i); });
+    });
+    return out;
+  }
   function uiCats() { return [{ id: 'fav', name: 'Ulubione' }].concat(A.CATS.filter(function (c) { return c.id !== 'trials'; })); }
   function catProcs(cat) {
     if (cat === 'fav') return favIdx();

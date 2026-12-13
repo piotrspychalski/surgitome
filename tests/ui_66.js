@@ -50,8 +50,8 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   ok(await pickItem(w,'kolektomia','Kolektomia')&&card()==='ira'&&vid()==='ipaa','wyszukanie karty „Kolektomia”: '+card()+'/'+vid());
   let lbl;
   lbl=await search(w,'kolektomia ileostomia subtotalna'); ok(vid()==='stc','wyszukanie wariantu po nazwie: '+vid()+' ('+lbl+')');
-  // „Dalej” z poprzedniej karty (amputacja brzuszno-kroczowa) — od pierwszego wariantu, nie od vdef
-  { const si=A.PROCS.indexOf(P('ira'))-1; w.__sgTest.open(si,0,0); await sleep(200); w.__sgTest.open(si,0,FRn()-1); w.__sgTest.at(99);
+  // „Dalej” z poprzedniej karty w pasku (resekcja esicy, podgrupa Kolektomie; w tablicy ANAT.PROCS przed „Kolektomią” stoi APR) — od pierwszego wariantu, nie od vdef
+  { const si=A.PROCS.indexOf(P('sig')); w.__sgTest.open(si,0,0); await sleep(200); w.__sgTest.open(si,0,FRn()-1); w.__sgTest.at(99);
     for (let k=0;k<4&&A.PROCS[S.an].id!=='ira';k++){ key(w,'ArrowRight'); await sleep(500); }
     ok(card()==='ira'&&vid()==='ira','„Dalej” z karty przed Kolektomią: '+card()+'/'+vid()+' (oczekiwane ira/ira)'); }
 
@@ -70,6 +70,45 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   // --- wyszukiwarka: pełny tytuł wariantu przed trafieniem tylko w opisie; słowa spoza nazwy karty — wszystkie w nazwie wariantu
   lbl=await search(w,'kikutowa próbna nazwa'); ok(card()==='rh'&&vid()==='rh-ext','tytuł wariantu przed opisem innej karty: '+card()+'/'+vid()+' ('+lbl+')');
   lbl=await search(w,'typowa testowyzwrot'); ok(card()==='witzel','„typowa testowyzwrot”: tylko „typowa” w nazwie wariantu rh-iso, a wynik '+card()+'/'+vid()+' ('+lbl+')');
+
+  // --- „Dalej” po ostatnim kadrze i „Wstecz” przed pierwszym przechodzą wszystkie karty w kolejności paska nawigacji (kategoria → podgrupa → karta),
+  // nie tablicy ANAT.PROCS (karty piersi i przeszczepień dopisane w późniejszych plikach rdzenia stoją w niej przed jelitem cienkim, „Kolektomia” za odbytnicą).
+  // Klawisz zaraz po otwarciu kadru, bez czekania: przejście z wygaszeniem kończy się po 320 ms, a karta i wariant zmieniają się od razu (switchAn).
+  { const shut=()=>{ $('nxt').hidden=true; $('acc').hidden=true; };   // okna „Dostęp?” i „kolejna operacja” przechwytują strzałki — tu zamknięte
+    const settle=async()=>{ await sleep(400); for (let t=0;t<40&&$('fade').classList.contains('on');t++) await sleep(25); };
+    // kolejność paska odczytana z ekranu: każda kategoria (bez Ulubionych), w niej każda podgrupa, w niej karty
+    const bar=[], grab=()=>[...$('tabs').querySelectorAll('.tab')].forEach(t=>{ const s=t.firstChild.textContent, p=A.PROCS.find(p=>p.short===s); ok(!!p,'pasek: nieznana karta „'+s+'”'); if(p) bar.push(p.id); });
+    for (let c=0;c<$('cats').children.length;c++){ const b=$('cats').children[c]; if(b.classList.contains('catfav')) continue; b.click();
+      if ($('subs').hidden) grab(); else for (let g=0;g<$('subs').children.length;g++){ $('subs').children[g].click(); grab(); } }
+    await settle();
+    const all=A.PROCS.filter(p=>!p.split&&p.cat!=='trials').map(p=>p.id);
+    ok(bar.length===all.length&&all.every(id=>bar.includes(id)),'pasek: '+bar.length+' kart, w tablicy '+all.length+' ('+bar.join(' ')+')');
+    const wrong=[], idx=id=>A.PROCS.findIndex(p=>p.id===id);
+    for (let k=0;k<bar.length;k++){
+      const a=bar[k], ia=idx(a), nv=A.PROCS[ia].variants.length-1, b=bar[k+1];
+      if (a==='zakres') continue;   // „Wybór zakresu resekcji”: „Dalej” prowadzi do resekcji wskazanej przez położenie guza
+      // „Dalej” z ostatniego kadru ostatniego wariantu karty a → karta b od pierwszego wariantu; ostatni kadr ustawiony bez budowania modelu
+      // (S.frame, obrót do końca S.m) — samo przejście między kartami; pełne otwarcie ostatniego kadru — w bloku „Dalej z karty przed Kolektomią” wyżej
+      w.__sgTest.open(ia,nv,0); S.frame=FRn()-1; S.m=99;
+      for (let t=0;t<4&&card()===a;t++){ shut(); key(w,'ArrowRight'); }
+      if (!b) { if (card()!==a) wrong.push('Dalej z ostatniej karty paska '+a+' → '+card()); continue; }
+      if (card()!==b||(S.vi||0)!==0) { wrong.push('Dalej '+a+' → '+card()+'/'+vid()+' (powinno: '+b+', 1. wariant)'); continue; }
+      // „Wstecz” z pierwszego kadru karty b → ostatni wariant karty a
+      S.frame=0; shut(); key(w,'ArrowLeft');
+      if (card()!==a||(S.vi||0)!==nv) wrong.push('Wstecz '+b+' → '+card()+'/'+vid()+' (powinno: '+a+', ost. wariant)');
+    }
+    // „Wybór zakresu resekcji” — tylko „Wstecz” (z pierwszego kadru do poprzedniej karty paska)
+    { const k=bar.indexOf('zakres'); w.__sgTest.open(idx('zakres'),0,0); shut(); key(w,'ArrowLeft');
+      if (k>0&&card()!==bar[k-1]) wrong.push('Wstecz zakres → '+card()+' (powinno: '+bar[k-1]+')'); }
+    // pierwsza karta paska: „Wstecz” zostaje na miejscu
+    w.__sgTest.open(idx(bar[0]),0,0); shut(); key(w,'ArrowLeft'); if (card()!==bar[0]) wrong.push('Wstecz z pierwszej karty paska '+bar[0]+' → '+card());
+    await settle();
+    ok(!wrong.length,'„Dalej” / „Wstecz” poza kolejnością paska: '+wrong.join('; '));
+    // przycisk „Dalej” wyłączony na ostatnim kadrze ostatniej karty paska, „Wstecz” — na pierwszym kadrze pierwszej
+    { const il=idx(bar[bar.length-1]), nv=A.PROCS[il].variants.length-1; w.__sgTest.open(il,nv,0); w.__sgTest.open(il,nv,FRn()-1); w.__sgTest.at(99);
+      ok($('btnNext').disabled,'„Dalej” aktywny na końcu ostatniej karty paska ('+bar[bar.length-1]+')');
+      w.__sgTest.open(idx(bar[0]),0,0); ok($('btnPrev').disabled,'„Wstecz” aktywny na początku pierwszej karty paska ('+bar[0]+')'); }
+  }
 
   console.log('błędy JS:',errs.length?errs.slice(0,3):'brak');
   console.log('errors',JSON.stringify(fails.concat(errs))); process.exit(0);
