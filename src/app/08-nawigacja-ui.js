@@ -151,7 +151,7 @@
     var keep = S.frame;
     FR = framesFor(curProc(), S.vi);
     renderTabs(); renderStrip();
-    var target = frame === 'first' ? 0 : frame === 'last' ? FR.length - 1 : frame === 'firstVar' ? Math.max(0, FR.findIndex(function (f) { return f.k === 'var' || f.k === 'endo'; })) : Math.min(keep, FR.length - 1);
+    var target = frame && frame.k ? Math.max(0, FR.findIndex(function (f) { return f.k === frame.k; })) : frame === 'first' ? 0 : frame === 'last' ? FR.length - 1 : frame === 'firstVar' ? Math.max(0, FR.findIndex(function (f) { return f.k === 'var' || f.k === 'endo'; })) : Math.min(keep, FR.length - 1);
     goTo(target, { fade: true });
     gcView();
   }

@@ -120,6 +120,24 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   // przełączenie z wariantu z robotem na Scopinaro (bez robota) — okno wyboru bez robota, bez błędów
   await toFrame(4); await click(vbtn('rodzaj','scop')); ok(vid()==='bpd','dywersja → Scopinaro: '+vid()); ok(!DS1993.test(refs()),'Scopinaro po zmianie osi: wspólna pozycja DS'); await toFrame(0); ok(set()==='ol-','Scopinaro po zmianie osi: '+set());
 
+  // --- endoskopia (autor 11.12.2026): Scopinaro, BPD-DS i SADI-S — druga droga „Kanał wspólny” z napisem końcowym; w SADI-S ta sama nazwa
+  //     w oknie wyboru i na pasku u góry (dawniej okno: „Pętla odprowadzająca”). Gastroenterostomia, OAGB, RYGB — inne kategorie, tu nie sprawdzane.
+  { const find=id=>{ for(let i=0;i<A.PROCS.length;i++){ const j=A.PROCS[i].variants.findIndex(v=>v.id===id); if(j>=0) return [i,j]; } return [-1,-1]; };
+    const CCE='Kanał wspólny — dalej poza zakresem modelu', frame=()=>sleep(60);
+    for(const id of ['bpd','bpdds','sadis']){ const [i,j]=find(id), b=A.PROCS[i].variants[j].routePost.branches;
+      ok(b.length===2&&b[1].label==='Kanał wspólny'&&b[1].endText===CCE&&b[0].endText==='Brodawka Vatera w polu widzenia',id+': drogi '+b.map(x=>x.label+' / '+x.endText).join(' | '));
+      ok(b[1].steps.length===1&&b[1].steps[0].obj===(id==='sadis'?'eff':'cc')&&!('to' in b[1].steps[0]),id+': droga „dalej w dół” zmieniona: '+JSON.stringify(b[1].steps)); }
+    const [i,j]=find('sadis'); w.__sgTest.open(i,j,0); const fe=w.__sgTest.frames().findIndex(f=>f.kind==='endo'); w.__sgTest.open(i,j,fe); await frame();
+    const RS=w.__sgTest.model().routes.post, sc=$('scrub');
+    sc.dispatchEvent(new w.Event('pointerdown')); sc.value=String(Math.round(RS.list[0].prefixS/RS.list[0].total*1000)-20); sc.dispatchEvent(new w.Event('input')); sc.dispatchEvent(new w.Event('change'));
+    $('btnPlay').click(); for(let k=0;k<80&&$('choice').hidden;k++) await frame();
+    const cb=[...$('choiceBtns').querySelectorAll('.choicebtn b')].map(x=>x.textContent);
+    ok(!$('choice').hidden&&cb.join('|')==='Pętla doprowadzająca|Kanał wspólny','SADI-S: okno wyboru drogi „'+cb.join('|')+'”');
+    const bt=$('choiceBtns').querySelectorAll('.choicebtn'); if(bt[1]) bt[1].click(); await frame();
+    sc.dispatchEvent(new w.Event('pointerdown')); sc.value='998'; sc.dispatchEvent(new w.Event('input')); sc.dispatchEvent(new w.Event('change')); await frame(); await frame();
+    ok($('hudSeg').textContent==='Kanał wspólny','SADI-S: pasek u góry na końcu drugiej drogi „'+$('hudSeg').textContent+'”');
+    ok(!$('hudEnd').hidden&&$('hudEnd').textContent===CCE,'SADI-S: napis końcowy „'+$('hudEnd').textContent+'” (ukryty: '+$('hudEnd').hidden+')'); }
+
   // --- ulubione zapisane pod dawnym id
   w=boot({fav:['oagb','bpd','sleeve']}); await sleep(300);
   w.document.querySelector('#cats .catfav').click(); await sleep(450);
