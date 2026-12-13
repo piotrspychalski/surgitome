@@ -106,11 +106,18 @@
     function nrm(tt) { var T = C_COL.getTangentAt(tt); return up.clone().sub(T.clone().multiplyScalar(up.dot(T))).normalize(); }
     function along(dt, lift) { var tt = tX + dt; return C_COL.getPointAt(tt).addScaledVector(nrm(tt), lift); }
     var MID = 1.72 * 1.33 / 2.23;   // między jelitem krętym a poprzecznicą (stosunek promieni)
-    // FEEA antyperystaltyczne: jelito kręte dochodzi od dołu wzdłuż lewego boku prosto do początku odcinka równoległego, bez pętli nad nim
-    // (13.12.2026: po obniżeniu jelita w powłokach pętla była ciasna i droga endoskopu przechodziła przez jej ścianę)
+    // FEEA antyperystaltyczne: jelito kręte dochodzi od dołu wzdłuż lewego boku i zawraca łukiem (półokrąg o promieniu 1,2 ≈ promień jelita)
+    // do początku odcinka równoległego; łuk odchylony ku przodowi, z dala od okrężnicy biegnącej do zagięcia śledzionowego
+    // (13.12.2026: po obniżeniu jelita w powłokach ciasny zakręt dawał w endoskopii płaską ścianę, a droga endoskopu przechodziła przez ścianę jelita)
     var par = [0.062, 0.046, 0.03, 0.014, -0.002].map(function (d) { return along(d, 1.72); });
     var ile = anti
-      ? [[4.0, -5.2, 0.8], [5.8, -2.0, 1.4], [7.0, 2.4, 1.6]].concat(par.map(function (v) { return v.toArray(); }))
+      ? (function () {
+          var fix = [[4.0, -5.2, 0.8], [5.8, -2.0, 1.4], [7.0, 2.4, 1.6]], P0 = par[0], pT = C_COL.getTangentAt(tX + 0.062), R = 1.2;
+          var nr = up.clone().sub(pT.clone().multiplyScalar(up.dot(pT))).normalize(), w = new V3().fromArray(fix[2]).sub(P0);
+          var lat = w.sub(pT.clone().multiplyScalar(w.dot(pT))).normalize().addScaledVector(nr, 0.5).normalize(), C = P0.clone().addScaledVector(lat, R);
+          var arc = [0, 0.25, 0.5, 0.75].map(function (f) { var a = f * Math.PI; return C.clone().addScaledVector(lat, R * Math.cos(a)).addScaledVector(pT, R * Math.sin(a)).toArray(); });
+          return fix.concat(arc).concat(par.map(function (v) { return v.toArray(); }));
+        })()
       : [[4.0, -5.2, 0.8], [3.4, -2.6, 2.0], [2.4, 0.4, 2.9], [2.0, 2.4, 3.3]].concat([-0.012, 0.004, 0.02, 0.036, 0.05].map(function (d) { return along(d, 1.72).toArray(); }));
     var seam = (anti ? [0.008, 0.026, 0.044] : [0.006, 0.024, 0.042]).map(function (d) { return along(d, MID).addScaledVector(up, 0.95).toArray(); });
     var gd = anti ? 0.026 : 0.024, g0 = along(gd, MID), gT = C_COL.getTangentAt(tX + gd);
