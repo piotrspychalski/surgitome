@@ -466,36 +466,49 @@
     }
     return pts.filter(function (q, i) { return i < 2 || i % 3 === 0 || i === pts.length - 1; });
   }
-  // o: tP (przecięcie proksymalne na C_COL), base — ścieżka zachowanej części do miejsca, skąd okrężnica odchodzi do rany; tb — t końca tej części; route — punkty po drodze
+  // znaczniki i narzędzia fazy wydobycia przy końcu X (tan — kierunek na zewnątrz końca, r — promień końca); o: ring (nazwa pierścienia przecięcia),
+  // wound: false — bez cięcia Pfannenstiela i osłony rany (np. otwór po kolostomii), ringOp, koagW, holeOp, oslW — własne czasy
+  function exMarks(X, tan, r, o) {
+    var marks = [{ kind: 'ring', name: o.ring || 'Przecięcie koagulacją poza brzuchem', exRing: true, pos: X.slice(), tan: tan, r: r + (o.ringPad != null ? o.ringPad : 0.22), color: COL.cut, noStapler: true,
+      opacity: o.ringOp || [[1.3, 0], [1.35, 1], [1.55, 1], [1.56, 0]] }];
+    var tools = [{ type: 'koag', w: o.koagW || [2.38, 2.56], c: X.slice(), tan: tan, r: r + 0.05 }];
+    if (o.wound !== false) {
+      marks.unshift({ kind: 'body', name: 'Cięcie Pfannenstiela (wydobycie)', exHole: true, holes: [EX_HOLE], opacity: o.holeOp || [[1.02, 0], [1.08, 1], [2.3, 1], [2.5, 0]] });
+      var W = BODY.at(EX_W[0], EX_W[1], 0, 0), Wn = BODY.nrm(EX_W[0], EX_W[1], 0);
+      tools.push({ type: 'oslona', w: o.oslW || [2.03, 3.45], c: W.toArray(), n: Wn.toArray(), rx: EX_HOLE.rx - 0.1, ry: EX_HOLE.ry - 0.1 });
+    }
+    return { marks: marks, tools: tools };
+  }
+  // o: tP (przecięcie proksymalne na C_COL), base — ścieżka zachowanej części do miejsca, skąd jelito odchodzi do rany; tb — t końca tej części; route — punkty po drodze;
+  // rBase(u) — promień zachowanej części (u 0–1, domyślnie okrężnica do tb), rEnd — promień końca (domyślnie okrężnica w tP); spec — odcinek usuwany, który wychodzi pętlą nad brzuch
   function colonExtract(o, prox, spec) {
-    var path = exRoute(o.base.concat(o.route)), cc = curveOf(path), tj = nearestT(cc, o.base[o.base.length - 1]), rb = COL_R(o.tb), re = COL_R(o.tP);
-    prox.mid = { path: path, r: function (t) { return t <= tj ? COL_R(t / tj * o.tb) : rb + (re - rb) * sm01((t - tj) / (1 - tj)); } };
+    var path = exRoute(o.base.concat(o.route)), cc = curveOf(path), tj = nearestT(cc, o.base[o.base.length - 1]);
+    var rB = o.rBase || function (u) { return COL_R(u * o.tb); }, rb = rB(1), re = o.rEnd != null ? o.rEnd : COL_R(o.tP);
+    prox.mid = { path: path, r: function (t) { return t <= tj ? rB(t / tj) : rb + (re - rb) * sm01((t - tj) / (1 - tj)); } };
     prox.morph2 = prox.morph; prox.morph = [1.05, 1.35];
     var n = path.length, T = new THREE.Vector3().fromArray(path[n - 1]).sub(new THREE.Vector3().fromArray(path[n - 2])).normalize();
     var sl = curveOf(spec.pre.path).getLength();
     spec.post = { path: exLoop(sl), r: spec.pre.r }; spec.morph = [1.05, 1.35];
     spec.offset = [[1.56, [0, 0, 0]], [1.8, [-5, 3, 4]]]; spec.opacity = [[0.35, 1], [0.9, 0.5], [1.6, 0.5], [1.78, 0]];
-    var marks = [
-      { kind: 'body', name: 'Cięcie Pfannenstiela (wydobycie)', holes: [EX_HOLE], opacity: [[1.02, 0], [1.08, 1], [2.3, 1], [2.5, 0]] },
-      { kind: 'ring', name: 'Przecięcie koagulacją poza brzuchem', pos: EX_X.slice(), tan: T.toArray(), r: re + 0.22, color: COL.cut, noStapler: true, opacity: [[1.3, 0], [1.35, 1], [1.55, 1], [1.56, 0]] }
-    ];
-    var W = BODY.at(EX_W[0], EX_W[1], 0, 0), Wn = BODY.nrm(EX_W[0], EX_W[1], 0);
-    return { marks: marks, tools: [{ type: 'koag', w: [2.38, 2.56], c: EX_X.slice(), tan: T.toArray(), r: re + 0.05 },
-      { type: 'oslona', w: [2.03, 3.45], c: W.toArray(), n: Wn.toArray(), rx: EX_HOLE.rx - 0.1, ry: EX_HOLE.ry - 0.1 }], kIn: 0.6 };
+    var em = exMarks(EX_X, T.toArray(), re, {});
+    return { marks: em.marks, tools: em.tools, kIn: 0.6 };
   }
-  // teksty etapów: kikut (dopełniacz: „odbytnicy”, „esicy”), odcinek sprowadzany (mianownik: „Zstępnica”, „Poprzecznica”)
+  // teksty etapów: kikut (dopełniacz: „odbytnicy”, „esicy”), odcinek sprowadzany (mianownik: „Zstępnica”, „Poprzecznica”);
+  // o: end — dopełniacz wydobytego końca (domyślnie „okrężnicy”), endNom — mianownik („Okrężnica”), n — rodzaj nijaki (jelito kręte)
   var EX_JOIN = 'Kowadełko (od strony brzucha) połączone z kolcem staplera wprowadzonego przez odbyt (od strony odbytnicy); odpalenie.';
-  function exNote(stump) {
-    return 'Kikut ' + stump + ' zamknięty poprzecznie staplerem liniowym w jamie brzusznej. Koniec okrężnicy wydobyty przez cięcie Pfannenstiela i przecięty koagulacją poza brzuchem (nie staplerem); na jego brzegu szew kapciuchowy, w świetle kowadełko staplera okrężnego. Po odłożeniu okrężnicy kowadełko (od strony brzucha) łączy się ze staplerem wprowadzonym przez odbyt (od strony odbytnicy).';
+  function exNote(stump, end) {
+    var e = end || 'okrężnicy';
+    return 'Kikut ' + stump + ' zamknięty poprzecznie staplerem liniowym w jamie brzusznej. Koniec ' + e + ' wydobyty przez cięcie Pfannenstiela i przecięty koagulacją poza brzuchem (nie staplerem); na jego brzegu szew kapciuchowy, w świetle kowadełko staplera okrężnego. Po odłożeniu ' + e + ' kowadełko (od strony brzucha) łączy się ze staplerem wprowadzonym przez odbyt (od strony odbytnicy).';
   }
-  function exText(stump, colon) {
-    var c0 = 'Kikut ' + stump + ' zamknięty staplerem liniowym w jamie brzusznej; koniec okrężnicy z preparatem wydobyty na zewnątrz brzucha przez cięcie Pfannenstiela (z osłoną rany).';
+  function exText(stump, colon, o) {
+    o = o || {}; var e = o.end || 'okrężnicy', E = o.endNom || 'Okrężnica', f = o.n ? ['przecięte', 'odłożone', 'sprowadzone'] : ['przecięta', 'odłożona', 'sprowadzona'];
+    var c0 = 'Kikut ' + stump + ' zamknięty staplerem liniowym w jamie brzusznej; koniec ' + e + ' z preparatem wydobyty na zewnątrz brzucha przez cięcie Pfannenstiela (z osłoną rany).';
     return {
       remove: ['Wydobycie, przecięcie i kowadełko', c0, 'Kowadełko'],
-      caps: [[2, c0], [2.37, 'Okrężnica przecięta poza brzuchem koagulacją (nie staplerem); preparat usunięty, koniec okrężnicy otwarty.'],
-        [2.58, 'Na brzegu otwartego końca okrężnicy szew kapciuchowy.'],
-        [2.74, 'Kowadełko staplera okrężnego wprowadzone do światła okrężnicy; szew kapciuchowy zawiązany na jego trzpieniu.']],
-      back: colon + ' z kowadełkiem odłożona do jamy brzusznej (rana zamknięta, odma odtworzona) i sprowadzona do kikuta ' + stump + '.'
+      caps: [[2, c0], [2.37, E + ' ' + f[0] + ' poza brzuchem koagulacją (nie staplerem); preparat usunięty, koniec ' + e + ' otwarty.'],
+        [2.58, 'Na brzegu otwartego końca ' + e + ' szew kapciuchowy.'],
+        [2.74, 'Kowadełko staplera okrężnego wprowadzone do światła ' + e + '; szew kapciuchowy zawiązany na jego trzpieniu.']],
+      back: colon + ' z kowadełkiem ' + f[1] + ' do jamy brzusznej (rana zamknięta, odma odtworzona) i ' + f[2] + ' do kikuta ' + stump + '.'
     };
   }
   // odejście do rany: lewa połowa z zstępnicą (resekcja esicy i odbytnicy) — od połowy zstępnicy (tPJ)
@@ -505,16 +518,17 @@
   function colonEEA(o) {
     // o: id, short, title, sub, notes, frames, cutP (t), tD, R, H, kind, base, tail, rBase, rEnd, rc, specs, extraObjs, route, cutNames
     var J = eeaJoin({ tD: o.tD, R: o.R, H: o.H, kind: o.kind, rc: o.rc, base: o.base, tail: o.tail, rBase: o.rBase, rEnd: o.rEnd, rBaseEnd: o.rBaseEnd });
-    var prox = o.proxObj(J), ex = o.extract ? colonExtract({ tP: o.cutP, base: o.extract.base, tb: o.extract.tb, route: o.extract.route }, prox, o.specs[0]) : null;
+    var prox = o.proxObj(J), ex = o.extract ? colonExtract({ tP: o.cutP, base: o.extract.base, tb: o.extract.tb, route: o.extract.route, rBase: o.extract.rBase, rEnd: o.extract.rEnd }, prox, o.specs[o.extract.spec || 0]) : null;
+    var EXC = { noStapler: true, opacity: [[0.05, 0], [0.55, 1], [1.04, 1], [1.05, 0]] };   // przecięcie proksymalne w brzuchu tylko zaznaczone — przecina się poza brzuchem
     var marks = [
-      o.cutPMark || ringOn(C_COL, COL_R, o.cutP, ex ? { name: o.cutNames[0], color: COL.cut, noStapler: true, opacity: [[0.05, 0], [0.55, 1], [1.04, 1], [1.05, 0]] } : { name: o.cutNames[0], color: COL.cut, opacity: CUT_OP_JEJ }),
+      o.cutPMark ? Object.assign({}, o.cutPMark, ex ? EXC : {}) : ringOn(C_COL, COL_R, o.cutP, Object.assign({ name: o.cutNames[0], color: COL.cut }, ex ? EXC : { opacity: CUT_OP_JEJ })),
       ringOn(C_COL, COL_R, o.tD, { name: o.cutNames[1], stumpCut: true, color: COL.cut, opacity: [[0.05, 0], [0.55, 1], [1.2, 1], [1.4, 0]] })
     ].concat(J.marks).concat(ex ? ex.marks : []);
     var route;
     route = [{ obj: 'rect', from: 1, to: J.stumpTo, note: o.routeNotes[0] }, { obj: 'prox', from: 1, to: o.routeTo || 0.93, note: o.routeNotes[1] }];
     var eea = J.eea; if (ex) { eea = Object.assign({}, J.eea, { extract: { w: [2.6, 4.0], obj: 'prox', kIn: ex.kIn } }); }
     return {
-      eea: eea, extract: ex ? { tools: ex.tools, caps: o.extract.caps, back: o.extract.back } : null, cat: 'colon', id: o.id, short: o.short, title: o.title, sub: o.sub, notes: o.notes,
+      eea: eea, extract: ex ? { tools: ex.tools, caps: o.extract.caps, back: o.extract.back, cam: o.extract.cam, dur: o.extract.dur } : null, cat: 'colon', id: o.id, short: o.short, title: o.title, sub: o.sub, notes: o.notes,
       focus: o.focus, text: COL_TEXT, frames: o.frames,
       endoTitles: ['Kolonoskopia: anatomia prawidłowa', o.endoTitle || 'Endoskopia po operacji'],
       objects: (o.keepObjs || []).concat([prox]).concat(o.specs).concat([
@@ -534,7 +548,7 @@
     side: ['Koniec okrężnicy do przedniej ściany odbytnicy', 'Kolec przebija przednią ścianę kikuta poniżej linii zszywek; zespolenie koniec (okrężnicy) do boku (odbytnicy), tzw. odwrócone zespolenie Bakera — bez krzyżowania linii zszywek; powyżej ślepy szczyt kikuta.',
       'Zespolenie na przedniej ścianie odbytnicy, nad nim ślepo zakończony szczyt kikuta z linią zszywek.']
   };
-  var EXT_AR = exText('odbytnicy', 'Zstępnica'), EXT_SIG = EXT_AR, EXT_LH = exText('esicy', 'Poprzecznica');
+  var EXT_AR = exText('odbytnicy', 'Zstępnica'), EXT_SIG = EXT_AR, EXT_LH = exText('esicy', 'Poprzecznica'), EXT_IRA = exText('odbytnicy', 'Jelito kręte', { end: 'jelita krętego', endNom: 'Jelito kręte', n: true });
   // tDo — przecięcie odbytnicy dopasowane do guza (adaptAR); bez niego domyślne dla wariantu
   function arVariant(kind, tDo) {
     var T = AR_TXT[kind], side = kind === 'side', ular = kind === 'ular', tD = tDo || (side ? tLs : ular ? tU : tL);
@@ -730,30 +744,34 @@
   }
   /* ---------- Kolektomia całkowita z zespoleniem krętniczo-odbytniczym (IRA) ---------- */
   var IRA = (function () {
-    var tI2 = nearestT(C_TI, [-3.2, -7.5, 1.2]), tiBase = sub(C_TI, flat(0.9), 0, tI2, 20);
+    var tI2 = nearestT(C_TI, [-3.2, -7.5, 1.2]), tiBase = sub(C_TI, flat(0.9), 0, tI2, 20), tIx = nearestT(C_TI, [1.2, -6.2, 1.4]);
+    // wydobycie (decyzja autora 2026-12-08, jak w resekcji esicy): okrężnica z końcowym odcinkiem jelita krętego wyprowadzona przez cięcie Pfannenstiela,
+    // jelito kręte przecięte koagulacją poza brzuchem; okrężnica (preparat) usuwana przez ranę, odcinek jelita krętego za przecięciem — pętlą nad brzuchem
+    var SPX = { opacity: [[0.35, 1], [0.9, 0.5], [1.05, 0.5], [1.35, 0]], offset: [[1.05, [0, 0, 0]], [1.35, [0.5, -4, 8]]] };
     return colonEEA({
       id: 'ira', short: 'Kolektomia całkowita (IRA)', title: 'Kolektomia całkowita z zespoleniem krętniczo-odbytniczym',
       sub: 'IRA (ileorectal anastomosis) — jelito kręte do górnej odbytnicy staplerem okrężnym',
       notes: ['Usunięta cała okrężnica od kątnicy do połączenia esiczo-odbytniczego; odbytnica zachowana.',
         'Wskazania m.in.: polipowatość z oszczędzeniem odbytnicy, zaparcie z inercją okrężnicy, zespół Lyncha, zapalenie okrężnicy z oszczędzoną odbytnicą.',
-        'Zachowana odbytnica wymaga endoskopowego nadzoru (ryzyko nowotworzenia w polipowatości).'],
+        'Zachowana odbytnica wymaga endoskopowego nadzoru (ryzyko nowotworzenia w polipowatości).', exNote('odbytnicy', 'jelita krętego')],
       frames: {
         resect: ['Zakres resekcji', 'Cała okrężnica z kątnicą i końcowym odcinkiem jelita krętego; przecięcie na wysokości połączenia esiczo-odbytniczego.', 'Zakres resekcji'],
-        remove: ['Usunięcie okrężnicy', 'Okrężnica usunięta; kikut odbytnicy zamknięty poprzecznie staplerem liniowym.', 'Usunięcie'],
-        recon: ['Zespolenie krętniczo-odbytnicze', 'Jelito kręte z kowadełkiem sprowadzone do miednicy; stapler okrężny przez odbyt, kolec przebija środek linii zszywek kikuta.', 'Zespolenie'],
+        remove: EXT_IRA.remove,
+        recon: ['Zespolenie krętniczo-odbytnicze', 'Stapler okrężny przez odbyt; kolec przebija środek linii zszywek kikuta odbytnicy. ' + EX_JOIN, 'Zespolenie'],
         post: 'Jelito kręte połączone bezpośrednio z odbytnicą; brak okrężnicy.',
         endoPost: 'Od odbytu przez odbytnicę do pierścienia zszywek, dalej jelito kręte (fałdy okrężne, bez haustr).'
       },
       focus: { t: [0, -10, 1], k: 0.62 }, kind: 'center', tD: tSig, R: COL_R(tSig), H: 0.6, rc: 0.82,
       cutPMark: ringOn(C_TI, flat(0.9), tI2, { name: 'Przecięcie jelita krętego', color: COL.cut, opacity: CUT_OP_JEJ }),
+      extract: { base: sub(C_TI, flat(0.9), 0, tIx, 10).path, rBase: flat(0.9), rEnd: 0.9, route: [[0.6, -8.8, 2.4], [1.0, -11.2, 3.4]], spec: 1, caps: EXT_IRA.caps, back: EXT_IRA.back },
       cutNames: ['', 'Przecięcie na wysokości połączenia esiczo-odbytniczego'],
       base: [[4.0, -5.2, 0.8], [2.6, -6.4, 1.4], [1.2, -8.0, 1.7]], tail: [[0.8, -10.0, 1.5]], rBase: flat(0.9), rBaseEnd: 0.9, rEnd: 0.82,
       keepObjs: [],
       proxObj: function (J) { return { id: 'prox', name: 'Jelito kręte', pre: tiBase, post: { path: J.proxPath, r: J.proxR }, morph: [2, 2.7], color: COLC.ti, mucosa: 'circular', tint: MUC.bowel,
         labels: [L('Jelito kręte', 0.3, ALL)] }; },
-      specs: [colSpec('specC', 0, tSig, 'Okrężnica (preparat)', [[1.15, [0, 0, 0]], [1.9, [0, 3, 7]]]),
+      specs: [Object.assign(colSpec('specC', 0, tSig, 'Okrężnica (preparat)'), SPX),
         { id: 'tiCut', name: 'Jelito kręte (usuwane)', pre: sub(C_TI, flat(0.9), tI2, 1, 8), colors: [[0, COLC.ti], [0.7, COL.spec]], opacity: SPEC_OP, offset: [[1.15, [0, 0, 0]], [1.9, [0, 3, 7]]], mucosa: 'circular', tint: MUC.bowel },
-        appObj({ colors: [[0, COLC.app], [0.7, COL.spec]], opacity: SPEC_OP, offset: [[1.15, [0, 0, 0]], [1.9, [0, 3, 7]]] })],
+        appObj(Object.assign({ colors: [[0, COLC.app], [0.7, COL.spec]] }, SPX))],
       routeNotes: ['Odbytnica — pierścień zszywek z linią kikuta po obu stronach', 'Za zespoleniem — jelito kręte'], routeTo: 0.8
     });
   })();
@@ -781,29 +799,57 @@
     var tJ = 0.5, POUCH_R = profile([[0, 0.9], [0.2, 1.0], [0.3, 1.15], [1, 1.15]]), JL_R = profile([[0, 1.15], [0.94, 1.15], [1, 0.08]]);
     // linia zszywek w przegrodzie zbiornika: trzy odpalenia staplera liniowego od dna ku górze
     var LZS = [[0.9, 4.1], [4.1, 7.3], [7.3, 10.5]].map(function (r) { return [qa(0, r[0]), qa(0, (r[0] + r[1]) / 2), qa(0, r[1])]; });
+    /* zbiornik budowany poza brzuchem (decyzja autora 2026-12-08): jelito kręte wydobyte przez cięcie Pfannenstiela i złożone w J na powłokach podbrzusza
+       (szczyt J dogłowowo); otwór w szczycie koagulacją, przez niego trzy odpalenia staplera liniowego, szew kapciuchowy i kowadełko; zbiornik odłożony
+       do miednicy (morph2), kowadełko (od strony brzucha) łączy się ze staplerem wprowadzonym przez odbyt. Czasy po przygotowaniu: wydobycie 2,05–2,3,
+       otwór 2,32–2,41, stapler 2,42–2,66, szew 2,66–2,78, kowadełko 2,78–2,9, zawiązanie 2,9–2,98, odłożenie 3,06–3,9 */
+    var Y0 = -12.4, qo = function (ks, ku) { var x = 0.3 + ks, y = Y0 + (PL - Math.min(ku, PL)) - Math.max(0, ku - PL); return [x, y, BODY.z(x, y) + 1.4]; };
+    var AFFO = [[4.0, -5.2, 0.8], [3.0, -6.6, 2.2], [2.0, -10.2, 2.0], [1.0, -13.2, BODY.z(1.0, -13.2) - 0.8], [0.9, -13.5, BODY.z(0.9, -13.5) + 0.6],
+      qo(0.9, PL + 0.6), qo(0.8, PL - 1.2), qo(0.8, 8.0), qo(0.8, 5.2), qo(0.8, 2.2), qo(0.5, 0.5), qo(0.1, 0.0)];
+    var JLO = [qo(-0.1, 0.05), qo(-0.55, 0.55), qo(-0.8, 2.2), qo(-0.8, 5.2), qo(-0.8, 8.0), qo(-0.8, PL)];
+    var cAO = curveOf(AFFO), tTop = nearestT(cAO, qo(0.9, PL + 0.6)), rAffO = function (t) { return t <= tTop * 0.8 ? 0.9 : 0.9 + 0.25 * sm01((t - tTop * 0.8) / (tTop * 0.2 + 0.04)); };
+    var XA = cAO.getPointAt(1), TA = cAO.getTangentAt(1).normalize();
+    var LZO = [[0.9, 4.1], [4.1, 7.3], [7.3, 10.5]].map(function (r) { return [qo(0, r[0]), qo(0, (r[0] + r[1]) / 2), qo(0, r[1])]; });
+    var GIAO = LZO.map(function (lz, i) { var a = new THREE.Vector3().fromArray(lz[0]), b = new THREE.Vector3().fromArray(lz[2]);
+      return { at: lz[1], j: b.clone().sub(a).normalize().toArray(), s: [1, 0, 0], len: a.distanceTo(b) + 0.4, w: [2.42 + i * 0.08, 2.5 + i * 0.08] }; });
+    var EM = exMarks(XA.toArray(), TA.toArray(), 0.45, { ring: 'Otwór w szczycie zbiornika (koagulacja)', ringPad: 0.12, ringOp: [[1.31, 0], [1.33, 1], [1.64, 1], [1.66, 0]],
+      koagW: [2.32, 2.41], holeOp: [[1.02, 0], [1.08, 1], [2.6, 1], [2.8, 0]], oslW: [2.03, 3.7] });
+    // kowadełko: w zespoleniu startuje tam, gdzie skończyło się odkładanie (koniec pętli doprowadzającej = szczyt zbiornika, kIn w głąb światła)
+    var cAJ = curveOf(AFFJ), PE = cAJ.getPointAt(1), TE = cAJ.getTangentAt(1).normalize(), dE = new THREE.Vector3().fromArray(J.eea.dir);
+    var anvX = PE.clone().addScaledVector(TE, -0.6).addScaledVector(dE, -0.6).toArray();
+    var C0 = 'Kanał odbytu zamknięty staplerem liniowym w miednicy; preparat usunięty przez cięcie Pfannenstiela (z osłoną rany), jelito kręte wydobyte tą samą drogą i złożone w J na zewnątrz brzucha.';
+    var TX = { caps: [[2, C0], [2.31, 'W szczycie J (zagięciu pętli) otwór wykonany koagulacją.'],
+      [2.42, 'Przez otwór w szczycie stapler liniowy — trzy odpalenia łączą oba ramiona (co najmniej 18 cm) we wspólny zbiornik.'],
+      [2.66, 'Wokół otworu w szczycie zbiornika szew kapciuchowy.'], [2.78, 'Kowadełko staplera okrężnego wprowadzone do zbiornika; szew kapciuchowy zawiązany na jego trzpieniu.']],
+      back: 'Zbiornik z kowadełkiem odłożony do jamy brzusznej (rana zamknięta, odma odtworzona) i sprowadzony do miednicy, szczytem do kanału odbytu.' };
+    var SPX = { opacity: [[0.35, 1], [0.9, 0.5], [1.05, 0.5], [1.3, 0]], offset: [[1.05, [0, 0, 0]], [1.3, [0.5, -4, 8]]] };
     return {
-      eea: J.eea, cat: 'colon', id: 'ipaa', short: 'Zbiornik J (IPAA)', title: 'Proktokolektomia ze zbiornikiem J i zespoleniem krętniczo-odbytowym',
+      eea: Object.assign({}, J.eea, { anvil: anvX, extract: { w: [2.66, 4.0], obj: 'aff', kIn: 0.6, d: [0.12, 0.12, 0.08] } }),
+      extract: { tools: EM.tools, gia: GIAO, caps: TX.caps, back: TX.back, dur: 16, see: ['aff', 'jl'],
+        cam: { t: [0.5, -7.6, 6.4], az: 34, el: 30, k: 0.9, tp: [0.4, -7.4, 6.6], kp: 1.25 } },
+      cat: 'colon', id: 'ipaa', short: 'Zbiornik J (IPAA)', title: 'Proktokolektomia ze zbiornikiem J i zespoleniem krętniczo-odbytowym',
       sub: 'IPAA (ileal pouch–anal anastomosis) — zbiornik J z końcowego odcinka jelita krętego, zespolenie staplerem okrężnym z kanałem odbytu',
       notes: ['Usunięta cała okrężnica i odbytnica; zachowany kanał odbytu ze zwieraczami (przy staplowaniu krótki mankiet strefy przejściowej).',
         'Zbiornik J: dwa ramiona końcowego odcinka jelita krętego (po co najmniej 18 cm) zespolone bok-do-boku staplerem liniowym — zwykle trzy odpalenia; szczyt J to ślepy koniec jelita.',
+        'Zbiornik budowany poza brzuchem: jelito kręte wydobyte przez cięcie Pfannenstiela, otwór w zagięciu pętli koagulacją, przez niego stapler liniowy; wokół otworu szew kapciuchowy i kowadełko staplera okrężnego. Po odłożeniu zbiornika do miednicy kowadełko (od strony brzucha) łączy się ze staplerem wprowadzonym przez odbyt.',
         'Najczęściej z ochronną ileostomią pętlową. Wskazania: wrzodziejące zapalenie jelita grubego, rodzinna polipowatość gruczolakowata.',
         'W endoskopii zbiornika (pouchoskopii): zespolenie, wspólne światło zbiornika, wlot pętli doprowadzającej i ślepy szczyt J; ocena zapalenia zbiornika, mankietu i jelita krętego nad zbiornikiem.'],
       focus: { t: [0.8, -8.2, 1.4], k: 0.88 }, text: COL_TEXT,
       frames: {
         resect: ['Zakres resekcji', 'Cała okrężnica i odbytnica; jelito kręte przecięte przy zastawce, odbytnica tuż nad kanałem odbytu.', 'Zakres resekcji'],
-        remove: ['Usunięcie jelita grubego', 'Okrężnica i odbytnica usunięte; kikut odbytnicy (mankiet) zamknięty poprzecznie staplerem liniowym na wysokości połączenia odbytniczo-odbytowego (mankiet ok. 1–2 cm nad linią zębatą).', 'Usunięcie'],
-        recon: ['Zbiornik J i zespolenie', 'Końcowy odcinek jelita krętego złożony w J (ramiona co najmniej 18 cm); ramiona zespolone staplerem liniowym (trzy odpalenia) we wspólny zbiornik, dno zbiornika (zagięcie pętli) zespolone staplerem okrężnym z kanałem odbytu.', 'Zbiornik J'],
+        remove: ['Wydobycie, zbiornik J i kowadełko', C0, 'Zbiornik J'],
+        recon: ['Zespolenie zbiornika z kanałem odbytu', 'Stapler okrężny przez odbyt; kolec przebija środek linii zszywek kanału odbytu. Kowadełko w szczycie zbiornika (od strony brzucha) połączone z kolcem staplera; odpalenie.', 'Zespolenie'],
         post: 'Zbiornik J w miednicy nad kanałem odbytu: u góry, obok siebie, wlot pętli doprowadzającej i ślepy szczyt J (w pouchoskopii obraz „oczu sowy”).',
         endoPost: 'Od odbytu przez zespolenie do zbiornika; wybór: wlot pętli doprowadzającej albo ślepy szczyt J.'
       },
       endoTitles: ['Kolonoskopia: anatomia prawidłowa', 'Endoskopia zbiornika (pouchoskopia)'],
       objects: [
-        { id: 'aff', name: 'Jelito kręte', postName: 'Pętla doprowadzająca i ramię zbiornika', pre: sub(C_TI, flat(0.9), 0, tJ * 0.985, 20), post: { path: AFFJ, r: POUCH_R }, morph: [2, 2.9],
+        { id: 'aff', name: 'Jelito kręte', postName: 'Pętla doprowadzająca i ramię zbiornika', pre: sub(C_TI, flat(0.9), 0, tJ * 0.985, 20), post: { path: AFFJ, r: POUCH_R }, morph: [1.05, 1.3], morph2: [2.06, 2.9], mid: { path: AFFO, r: rAffO },
           color: COLC.ti, mucosa: 'circular', tint: MUC.bowel, labels: [L('Jelito kręte', 0.3, ALL), L('Zbiornik J', 0.9, POST)] },
-        { id: 'jl', name: 'Końcowy odcinek jelita krętego', postName: 'Ramię zbiornika ze ślepym szczytem J', pre: sub(C_TI, flat(0.9), tJ, 0.985, 10), post: { path: JL, r: JL_R }, morph: [2, 2.9],
+        { id: 'jl', name: 'Końcowy odcinek jelita krętego', postName: 'Ramię zbiornika ze ślepym szczytem J', pre: sub(C_TI, flat(0.9), tJ, 0.985, 10), post: { path: JL, r: JL_R }, morph: [1.05, 1.3], morph2: [2.06, 2.9], mid: { path: JLO, r: JL_R },
           color: COLC.ti, mucosa: 'circular', tint: MUC.bowel, labels: [L('Szczyt J (ślepy)', 0.92, POST)] },
-        colSpec('specC', 0, tAn, 'Okrężnica i odbytnica (preparat)', [[1.15, [0, 0, 0]], [1.9, [0, 3, 8]]]),
-        appObj({ colors: [[0, COLC.app], [0.7, COL.spec]], opacity: SPEC_OP, offset: [[1.15, [0, 0, 0]], [1.9, [0, 3, 8]]] }),
+        Object.assign(colSpec('specC', 0, tAn, 'Okrężnica i odbytnica (preparat)'), SPX),
+        appObj(Object.assign({ colors: [[0, COLC.app], [0.7, COL.spec]] }, SPX)),
         colObj('rect', tAn, 1, { name: 'Kanał odbytu', postName: 'Kanał odbytu', color: COLC.rect, post: { path: D.s.path, r: D.rPost }, morph: [1.2, 1.6],
           opacity: [[2.05, 1], [2.2, 0.35], [2.85, 0.35], [3, 1]] }),
         // jelito cienkie w całości (od zgięcia dwunastniczo-czczego pętlami w jamie brzusznej do pętli doprowadzającej) — po usunięciu jelita grubego,
@@ -812,9 +858,11 @@
           labels: [L('Jelito cienkie', 0.45, [2.3, 99]), L('Zgięcie dwunastniczo-czcze', 0.02, [2.3, 99])] }
       ],
       marks: [
-        ringOn(C_TI, flat(0.9), 0.985, { name: 'Przecięcie jelita krętego przy zastawce', color: COL.cut, opacity: CUT_OP_JEJ }),
+        ringOn(C_TI, flat(0.9), 0.985, { name: 'Przecięcie jelita krętego przy zastawce', color: COL.cut, opacity: [[0.05, 0], [0.55, 1], [1.04, 1], [1.05, 0]] }),   // znika, gdy jelito wychodzi przez ranę
         ringOn(C_COL, COL_R, tAn, { name: 'Przecięcie nad kanałem odbytu', stumpCut: true, color: COL.cut, opacity: [[0.05, 0], [0.55, 1], [1.2, 1], [1.4, 0]] }),
-      ].concat(LZS.map(function (lz, i) { return { kind: 'line', name: i === 0 ? 'Linia zszywek (stapler liniowy)' : '', pouchLine: i, color: STAPLE, opacity: ANAST_OP, endo: true, dash: 0.14, pts: lz, endoPts: lz }; })).concat(J.marks),
+      ].concat(LZS.map(function (lz, i) { return { kind: 'line', name: i === 0 ? 'Linia zszywek (stapler liniowy)' : '', pouchLine: i, color: STAPLE, opacity: [[2.88, 0], [2.92, 1]], endo: true, dash: 0.14, pts: lz, endoPts: lz }; }))
+        .concat(LZO.map(function (lz, i) { return { kind: 'line', name: i === 0 ? 'Linia zszywek (stapler liniowy)' : '', exPouchLine: i, color: STAPLE, opacity: [[0, 0]], dash: 0.14, pts: lz }; }))
+        .concat(J.marks).concat(EM.marks),
       pouchGia: LZS.map(function (lz) { var a = new THREE.Vector3().fromArray(lz[0]), b = new THREE.Vector3().fromArray(lz[2]); return { at: lz[1], j: a.clone().sub(b).normalize().toArray(), s: s.toArray(), len: a.distanceTo(b) + 0.4 }; }),
       endTarget: { pre: ICV }, endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia' },
       routePost: { prefix: [{ obj: 'rect', from: 1, to: J.stumpTo, note: 'Kanał odbytu — pierścień zszywek z linią zamknięcia po obu stronach' }], branches: [
@@ -889,12 +937,25 @@
     var J = eeaJoin({ tD: tH, R: COL_R(tH), H: 0.6, kind: 'center', rc: 0.85, base: sub(C_COL, COL_R, 0, tPJ, 70).path.concat([[7.3, -6.0, 0.2], [5.6, -8.4, 1.6]]),
       tail: [[3.4, -9.8, 2.4]], rBase: function (u) { return COL_R(u * tPJ); }, rBaseEnd: 1.1, rEnd: 0.85 });
     var B0 = [[-0.03, 0], [0, 1]], HOLE = [{ c: COLO_S, rx: 1.15, ry: 1.15 }];
+    // wydobycie przez otwór po kolostomii (decyzja autora 2026-12-08): koniec zstępnicy wyprowadzony ok. 3 nad skórę, wywinięty brzeg wycięty koagulacją,
+    // szew kapciuchowy i kowadełko; zstępnica odłożona przez ten sam otwór i sprowadzona do kikuta (morph2), rana po kolostomii zamknięta
+    var V3 = THREE.Vector3, Nst = BODY.nrm(COLO_S[0], COLO_S[1], 0), Sk = new V3(COLO_S[0], COLO_S[1], COLO_Z), Pc = C_CO.getPointAt(tCut), rC = COLO_R(tCut);
+    var XO = Sk.clone().addScaledVector(Nst, 3.0), preP = sub(C_CO, COLO_R, 0, tCut, 80);
+    var midPath = preP.path.concat([Sk.clone().addScaledVector(Nst, 0.5).toArray(), Sk.clone().addScaledVector(Nst, 1.8).toArray(), XO.toArray()]), tjM = nearestT(curveOf(midPath), Pc.toArray());
+    var rimL = Pc.distanceTo(Sk), EM = exMarks(XO.toArray(), Nst.toArray(), rC, { ring: 'Wycięcie brzegu kolostomii koagulacją', wound: false });
+    var TX = {
+      c0: 'Koniec zstępnicy uwolniony z powłok i wydobyty na zewnątrz przez otwór po kolostomii.',
+      back: 'Zstępnica z kowadełkiem odłożona do jamy brzusznej przez otwór po kolostomii i sprowadzona do kikuta odbytnicy; rana po kolostomii zamknięta.' };
+    TX.caps = [[2, TX.c0], [2.37, 'Wywinięty brzeg kolostomii wycięty koagulacją; koniec zstępnicy otwarty.'], [2.58, 'Na brzegu otwartego końca zstępnicy szew kapciuchowy.'],
+      [2.74, 'Kowadełko staplera okrężnego wprowadzone do światła zstępnicy; szew kapciuchowy zawiązany na jego trzpieniu.']];
     return {
-      eea: J.eea, cat: 'colon', id: 'hrev', short: 'Odtworzenie ciągłości po Hartmannie', title: 'Odtworzenie ciągłości przewodu pokarmowego po operacji Hartmanna',
+      eea: Object.assign({}, J.eea, { extract: { w: [2.6, 4.0], obj: 'prox', kIn: 0.6 } }),
+      extract: { tools: EM.tools, caps: TX.caps, back: TX.back, cam: { t: [XO.x - 0.2, XO.y - 0.1, XO.z - 1.5], az: 85, el: 15, k: 0.7, tp: [XO.x - 0.2, XO.y - 0.1, XO.z - 1.5], kp: 1.0 } },   // z boku: koniec zstępnicy wystaje poza powłoki
+      cat: 'colon', id: 'hrev', short: 'Odtworzenie ciągłości po Hartmannie', title: 'Odtworzenie ciągłości przewodu pokarmowego po operacji Hartmanna',
       sub: 'Likwidacja kolostomii i zespolenie zstępnicy z kikutem odbytnicy staplerem okrężnym (EEA) przez odbyt',
       notes: [
         'Zwykle po 3–6 miesiącach od operacji Hartmanna, po ocenie kikuta odbytnicy (endoskopia lub badanie kontrastowe przez odbyt) i pozostałej okrężnicy (kolonoskopia przez kolostomię).',
-        'Etapy: uwolnienie kolostomii z powłok i wycięcie jej wywiniętego brzegu, kowadełko staplera okrężnego w zstępnicy (szew kapciuchowy), uwolnienie zrostów i kikuta odbytnicy (prowadnik lub rozszerzadło przez odbyt); zstępnica sprowadzona do miednicy, w razie potrzeby po mobilizacji zagięcia śledzionowego.',
+        'Etapy: uwolnienie kolostomii z powłok, wydobycie jej końca na zewnątrz i wycięcie wywiniętego brzegu koagulacją, kowadełko staplera okrężnego w zstępnicy (szew kapciuchowy), uwolnienie zrostów i kikuta odbytnicy (prowadnik lub rozszerzadło przez odbyt); zstępnica sprowadzona do miednicy, w razie potrzeby po mobilizacji zagięcia śledzionowego.',
         'Zespolenie okrężniczo-odbytnicze staplerem okrężnym przez odbyt, kolec przez linię zszywek kikuta (w modelu przez jej środek); u części chorych dodaje się ochronną ileostomię pętlową.',
         'Dostęp otwarty (laparotomia) albo laparoskopowy — wtedy w otworze po kolostomii umieszcza się port. Rana po kolostomii zamykana na końcu, skóra często szwem kapciuchowym.',
         'Wielu chorych po operacji Hartmanna nie ma odtworzonej ciągłości (wiek, choroby współistniejące, ryzyko zabiegu).'
@@ -903,8 +964,8 @@
       text: { normalShort: 'Stan wyjściowy', normal: ['Stan po operacji Hartmanna', 'Kolostomia końcowa w lewym dolnym kwadrancie (przez lewy mięsień prosty), zamknięty kikut odbytnicy w miednicy; esica usunięta.'], top: COL_TEXT.top },
       frames: {
         resect: ['Uwolnienie kolostomii', 'Okrężne cięcie wokół kolostomii; zstępnica uwolniona z powłok, jej wywinięty brzeg przeznaczony do wycięcia; kikut odbytnicy odnaleziony w miednicy (rozszerzadło przez odbyt).', 'Uwolnienie stomii'],
-        remove: ['Kowadełko w zstępnicy', 'Brzeg kolostomii wycięty; do końca zstępnicy wprowadzone kowadełko staplera okrężnego i zawiązany szew kapciuchowy.', 'Kowadełko'],
-        recon: ['Zespolenie okrężniczo-odbytnicze', 'Zstępnica sprowadzona do miednicy; stapler okrężny przez odbyt, kolec przebija środek linii zszywek kikuta; rana po kolostomii zamknięta.', 'Zespolenie'],
+        remove: ['Wydobycie, wycięcie brzegu i kowadełko', TX.c0, 'Kowadełko'],
+        recon: ['Zespolenie okrężniczo-odbytnicze', 'Stapler okrężny przez odbyt; kolec przebija środek linii zszywek kikuta odbytnicy. ' + EX_JOIN, 'Zespolenie'],
         post: 'Ciągłość jelita grubego odtworzona: zstępnica połączona z kikutem odbytnicy pierścieniem zszywek; stomii nie ma.',
         endoPost: 'Od odbytu przez kikut odbytnicy do pierścienia zszywek, dalej zstępnica i okrężnica do kątnicy.'
       },
@@ -912,10 +973,12 @@
       stumpPre: true,
       objects: [
         tiObj({}), appObj({}),
-        { id: 'prox', name: 'Okrężnica', postName: 'Okrężnica sprowadzona do miednicy', pre: sub(C_CO, COLO_R, 0, tCut, 80), post: { path: J.proxPath, r: J.proxR }, morph: [2, 2.7],
+        { id: 'prox', name: 'Okrężnica', postName: 'Okrężnica sprowadzona do miednicy', pre: preP, post: { path: J.proxPath, r: J.proxR }, morph: [1.05, 1.35], morph2: [2, 2.7],
+          mid: { path: midPath, r: function (t) { return t <= tjM ? COLO_R(t / tjM * tCut) : rC; } },
           color: COLC.colon, mucosa: 'haustra', tint: MUC_C, labels: COL_LABELS.slice(0, 4).map(function (lb) { return L(lb[0], lb[1] / tPJ * 0.82, ALL); }) },
         { id: 'rim', name: 'Brzeg kolostomii (wycinany)', pre: sub(C_CO, COLO_R, tCut, 1, 10), color: COLC.colon, mucosa: 'haustra', tint: MUC_C,
-          colors: [[0, COLC.colon], [0.7, COL.spec]], opacity: SPEC_OP, offset: [[1.15, [0, 0, 0]], [1.9, [3, 0, 5]]] },
+          post: { path: [XO.toArray(), XO.clone().addScaledVector(Nst, rimL * 0.5).toArray(), XO.clone().addScaledVector(Nst, rimL).toArray()], r: function (t) { return COLO_R(tCut + t * (1 - tCut)); } }, morph: [1.05, 1.35],
+          colors: [[0, COLC.colon], [0.7, COL.spec]], opacity: [[0.35, 1], [0.9, 0.5], [1.6, 0.5], [1.78, 0]], offset: [[1.56, [0, 0, 0]], [1.8, [3, 0, 5]]] },
         { id: 'rect', name: 'Kikut odbytnicy', pre: { path: J.D.s.path, r: J.D.rPost }, color: COLC.rect, mucosa: 'haustra', tint: MUC_C, labels: [L('Kikut odbytnicy', 0.4, ALL)] }
       ],
       marks: [
@@ -925,7 +988,7 @@
         { kind: 'loop', name: 'Cięcie wokół kolostomii', color: COL.cut, opacity: [[0.05, 0], [0.55, 1], [1.2, 1], [1.35, 0]], dash: 0.2,
           pts: skinLoop(COLO_S, 1.55, '', null).pts },
         skinLoop(COLO_S, 0.55, 'Rana po kolostomii zamknięta (szew kapciuchowy)', [[2.75, 0], [2.95, 1]])
-      ].concat(J.marks),
+      ].concat(J.marks).concat(EM.marks),
       endTarget: { pre: ICV, post: ICV },
       endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia', post: 'Zastawka krętniczo-kątnicza w polu widzenia' },
       routePost: [{ obj: 'rect', from: 1, to: J.stumpTo, note: 'Kikut odbytnicy — pierścień zszywek z linią zamknięcia kikuta po obu stronach' },

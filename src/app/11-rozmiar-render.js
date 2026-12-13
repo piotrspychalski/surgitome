@@ -40,7 +40,8 @@
   function passEndo() {
     hemi.intensity = keyL.intensity = rimL.intensity = 0; endoAmb.intensity = 0.28; headlight.intensity = 1.9;
     fog.near = 0.6; fog.far = 14;
-    M.objs.forEach(function (o) { o.outer.visible = !!o.def.organ && o.op > 0.5; o.inner.visible = false; o.grp.visible = o.op > 0.5; });
+    // kule na stykach odcinków (capJunctions) tylko w widoku z zewnątrz — w endoskopii zasłaniały światło przy wejściu do zespolenia
+    M.objs.forEach(function (o) { o.outer.visible = !!o.def.organ && o.op > 0.5; o.inner.visible = false; o.grp.visible = o.op > 0.5; (o.caps || []).forEach(function (c) { c.m.visible = false; }); });
     if (endo.g) endo.g.visible = true;
     M.endoMarkG.visible = true; M.marks.forEach(function (mk) { if (mk.endoMesh) mk.endoMesh.visible = mk.op > 0.5; });
     M.markG.visible = false; M.routeG.visible = false; M.scope.visible = false; if (M.extPap) M.extPap.visible = false; M.toolG.visible = false; if (M.toolOv) M.toolOv.visible = false;
@@ -51,7 +52,7 @@
     fog.near = 1e4; fog.far = 1e5;
     if (endo.g) endo.g.visible = false;
     M.endoMarkG.visible = false;
-    M.objs.forEach(function (o) { var sh = o.faded && !inset ? Math.min(o.op, 0.13) : o.op; o.outer.visible = true; o.inner.visible = sh >= 0.999 && !o.def.solid && !o.def.organ; o.grp.visible = sh > 0.01; });
+    M.objs.forEach(function (o) { var sh = o.faded && !inset ? Math.min(o.op, 0.13) : o.op; o.outer.visible = true; o.inner.visible = sh >= 0.999 && !o.def.solid && !o.def.organ; o.grp.visible = sh > 0.01; (o.caps || []).forEach(function (c) { c.m.visible = true; }); });
     M.markG.visible = !inset; M.routeG.visible = inset; M.scope.visible = inset; if (M.extPap) M.extPap.visible = true; M.toolG.visible = !inset; if (M.toolOv) M.toolOv.visible = !inset;
     if (inset && endo.route) endo.route.done.geometry.setDrawRange(0, endo.route.range);
   }
