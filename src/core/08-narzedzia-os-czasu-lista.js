@@ -19,13 +19,17 @@
         var s = new V3().crossVectors(T, j).normalize();
         tools.push(giaAt(at, j, s, 2 * mk.r + 0.8, mk.r + 0.05, { fire: [i] }));
       } else if (mk.kind === 'line') {
-        var cv = curveOf(mk.pts), L = cv.getLength(), nF = Math.max(1, Math.min(4, Math.round(L / 3.4)));
+        var cv = curveOf(mk.pts), L = cv.getLength(), nF = Math.max(1, Math.min(4, Math.round(L / 3.4))), seq = [];
         for (var f = 0; f < nF; f++) {
           var a = cv.getPointAt(f / nF), b = cv.getPointAt((f + 1) / nF), jj = b.clone().sub(a).normalize();
           var ss = new V3(0, 0, 1); ss.sub(jj.clone().multiplyScalar(ss.dot(jj))).normalize();
           var mid = a.clone().add(b).multiplyScalar(0.5).addScaledVector(ss, -(mk.cutDepth || 0));
-          tools.push(giaAt(mid, jj.clone().negate(), ss, a.distanceTo(b) + 0.7, (mk.cutDepth ? 1.6 : 1.3), { fire: f === nF - 1 ? [i] : [], startAtEnd: true }));
+          seq.push(giaAt(mid, jj.clone().negate(), ss, a.distanceTo(b) + 0.7, (mk.cutDepth ? 1.6 : 1.3), { fire: [], startAtEnd: true }));
         }
+        // fireFromEnd: odpalenia od końca linii (rękaw: od antrum ku kątowi Hisa), ułożenie każdego staplera bez zmian
+        if (mk.fireFromEnd) seq.reverse();
+        seq[seq.length - 1].fire = [i];
+        tools.push.apply(tools, seq);
       }
     });
     return tools;
@@ -244,7 +248,8 @@
         one(GEBP, 'Gastroenterostomia omijająca', 'Gastroenterostomia omijająca'),
         multi('upper', 'gstom', 'Gastrostomia', 'Gastrostomia — warianty', [P(gstomAnat(true), 'PEG'), P(gstomAnat(false), 'Stamm')]),
         multi('upper', 'ds', 'Dywersja żółciowo-trzustkowa', 'Dywersja żółciowo-trzustkowa — rodzaj operacji', [P(SCOP, 'Scopinaro (BPD)', { rodzaj: 'scop' }),
-          P(BPDDS, 'BPD-DS', { rodzaj: 'bpdds' }), P(SADIS, 'SADI-S', { rodzaj: 'sadis' })], AX_DYW),   // piśmiennictwo: wspólne „ds” + wariantu (do czasu v.base)
+          P(BPDDS, 'BPD-DS', { rodzaj: 'bpdds' }, 'ds'), P(SADIS, 'SADI-S', { rodzaj: 'sadis' }, 'ds')], AX_DYW, true),
+          // piśmiennictwo: wariantu i dawnej karty „ds” (v.base — wspólne pozycje przełączenia dwunastniczego tylko przy BPD-DS i SADI-S; Scopinaro: tylko „bpd”)
         // jedna karta zamiast dawnych whip i pppd, jedna zamiast hj i cdd (ANAT.ALIAS niżej, docs/TECHNICAL.md); 4. argument P — dawna karta wariantu (v.base)
         multi('hpb', 'whip', 'Pankreatoduodenektomia', 'Pankreatoduodenektomia — zakres i zespolenie trzustkowe', [P(whipple(false, false), 'Whipple, PJ + HJ + GJ', { zakres: 'klas', zesp: 'pj' }, 'whip'),
           P(whipple(false, true), 'Whipple, PG + HJ + GJ', { zakres: 'klas', zesp: 'pg' }, 'whip'), P(whipple(true, false), 'PPPD, PJ + HJ + DJ', { zakres: 'ppd', zesp: 'pj' }, 'pppd'),
@@ -354,7 +359,7 @@
     // dawne id kart scalonych w jedną (osie wariantów): stare id → [id karty, id wariantu] — ulubione zapisane pod starym id trafiają do nowej karty
     ALIAS: { ipaa: ['ira', 'ipaa'], tcei: ['ira', 'stc'], oagb: ['rygb', 'oagb'], bpd: ['ds', 'bpd'], tg: ['dg', 'tg'], pppd: ['whip', 'pppd-pj'], cdd: ['hj', 'cdd'] },
     checkAxes: checkAxes,
-    resectionFor: resectionFor, COL: COL, BODY: BODY, ACCESS: ACCESS, curveOf: curveOf, buildTube: buildTube, nearestT: nearestT, papillaPoint: papillaPoint, V: V, endoGeometries: endoGeometries,
+    resectionFor: resectionFor, COL: COL, BODY: BODY, GAM: BODY, ACCESS: ACCESS, curveOf: curveOf, buildTube: buildTube, nearestT: nearestT, papillaPoint: papillaPoint, V: V, endoGeometries: endoGeometries,
     // klocki dla modułu badań (09-badania.js); tylko funkcje i krzywe
     _lib: { prepare: prepare, rhAnat: rhAnat, mesoRight: mesoRight, mesoLeft: mesoLeft, colObj: colObj, tiObj: tiObj, appObj: appObj, ringOn: ringOn, L: L, sub: sub, flat: flat, profile: profile, sm01: sm01,
       C_COL: C_COL, COL_R: COL_R, colT: ct, colors: function () { return { COL: COL, COLC: COLC, MUC: MUC, MUC_C: MUC_C, STAPLE: STAPLE, SUT: SUT }; },

@@ -5,6 +5,7 @@
 // (id wariantów bez zmian, piśmiennictwo wariantu). Kategoria „Pierś” po „Endokrynologii”, podgrupy Pierś / Rekonstrukcja / Pacha; każdy wariant: pierwszy kadr „Dostęp”, ostatni „Po operacji”,
 // wszystkie kadry bez błędów i z etykietami; anatomia (żyła pachowa nad węzłami I, nerw piersiowy długi na ścianie, pęczek piersiowo-grzbietowy
 // bocznie od niego, poziomy węzłów względem mięśnia piersiowego mniejszego, naczynia piersiowe wewnętrzne przymostkowo w III przestrzeni);
+// okno „Operacja węzłowa?” na kadrze „Po operacji” resekcji (bez MRM) i przejście na kartę „Operacje w pasze”;
 // kluczowe etapy (klipsy w lożu, margines zabrodawkowy, reguła 10%, klips w RTG preparatu, ≥ 10 węzłów w bloku, zespolenia DIEP); EN bez polskich znaków.
 const {JSDOM}=require('jsdom'); const fs=require('fs'), path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'../dist/surgitome.html'),'utf8').replace(/<script src[^>]*><\/script>/g,'');
@@ -53,7 +54,14 @@ async function at(w,an,vi,fi,m){ const S=w.__sgTest.state(); w.__sgTest.open(an,
   // etykiety kluczowe
   async function frameBy(id,vi,k,q){ const an=A.PROCS.findIndex(p=>p.id===id); if(typeof vi==='string') vi=A.PROCS[an].variants.findIndex(v=>v.id===vi); w.__sgTest.open(an,vi,0); const F=w.__sgTest.frames(), fi=F.findIndex(f=>f.k===k); const m=F[fi].m0+((F[fi].m1==null?F[fi].m0:F[fi].m1)-F[fi].m0)*(q==null?1:q); await at(w,an,vi,fi,m); return lblOn(w).map(e=>{ const b=e.querySelector('b'), sm=e.querySelector('small'); return (b?b.textContent:'')+(sm?' / '+sm.textContent:''); }).join(' | '); }
   let t=await frameBy('bcs',0,'clip',0.8); ok(/Klipsy tytanowe/.test(t),'WLE: brak klipsów w lożu');
-  t=await frameBy('bcs',0,'clip',0.5); ok(/Długa nić/.test(t)&&/Krótka nić/.test(t),'WLE: brak nici orientacyjnych');
+  t=await frameBy('bcs',0,'clip',0.5); ok(/1 nić/.test(t)&&/2 nici/.test(t)&&/3 nici/.test(t),'WLE: brak nici 1 / 2 / 3');
+  // mammografia preparatu (uwaga autora 2026-12-11): osobny kadr po „Orientacji i klipsach” w każdym wariancie leczenia oszczędzającego
+  for(let vi=0;vi<3;vi++){ const an=A.PROCS.findIndex(p=>p.id==='bcs'); w.__sgTest.open(an,vi,0); const ks=w.__sgTest.frames().map(f=>f.k).join(); ok(ks==='acc,loc,exc,clip,mmg,close,post','BCS '+vi+': kadry '+ks);
+    t=await frameBy('bcs',vi,'mmg',0.3); ok(/Mammograf śródoperacyjny/.test(t)&&/Preparat/.test(t),'BCS '+vi+': brak mammografu / preparatu: '+t);
+    t=await frameBy('bcs',vi,'mmg',1); ok(/Znacznik w guzie/.test(t)&&/Guz/.test(t)&&(vi>0||/Drut z haczykiem/.test(t)),'BCS '+vi+': brak obrazu RTG preparatu: '+t); }
+  // węzeł wartowniczy i TAD: znaczniki podane w skórę nad guzem, nie wokół otoczki
+  t=await frameBy('axilla','slnb','acc',0.15); ok(/Wstrzyknięcie nad guzem/.test(t),'SLNB: brak podania nad guzem');
+  { const an=A.PROCS.findIndex(p=>p.id==='axilla'); w.__sgTest.open(an,0,0); const c=JSON.stringify(w.__sgTest.frames()[0]); ok(/nad guzem/.test(c)&&!/podotoczkowo/.test(c),'SLNB: opis podania nie nad guzem'); }
   t=await frameBy('bcs',1,'close',0.8); ok(/Szew okrężny/.test(t),'round block: brak szwu okrężnego');
   t=await frameBy('bcs',2,'acc',0.7); ok(/Szypuła górno-przyśrodkowa/.test(t),'Wise: brak szypuły');
   t=await frameBy('mast',2,'nac',0.8); ok(/Margines zabrodawkowy/.test(t),'NSM: brak marginesu zabrodawkowego');
@@ -85,8 +93,27 @@ async function at(w,an,vi,fi,m){ const S=w.__sgTest.state(); w.__sgTest.open(an,
   await search(w,'Operacje w pasze'); ok(A.PROCS[S.an]===PX,'wyszukanie operacji w pasze: '+A.PROCS[S.an].id);
   ok(D.querySelectorAll('#variants .vbtn').length===3,'pacha: 3 przyciski osi');
   ok(!!vb('zakres','tad'),'brak przycisku TAD'); if(vb('zakres','tad')){ vb('zakres','tad').click(); await sleep(450); ok(vid()==='tad'&&/Caudle/.test(refs())&&!/Krag/.test(refs()),'TAD: wariant / piśmiennictwo TAD'); }
+  // okno „Operacja węzłowa?” na kadrze „Po operacji” resekcji (bez MRM): 3 operacje + „Bez”; wybór → karta „Operacje w pasze”, wariant, kadr „Dostęp”
+  { const ix=id=>A.PROCS.findIndex(p=>p.id===id), nxt=()=>D.getElementById('nxt'), last=(an,vi)=>{ w.__sgTest.open(an,vi,0); return w.__sgTest.frames().length-1; };
+    for(const [id,vi,want] of [['bcs',0,true],['bcs',2,true],['mast',0,true],['mast',3,true],['mast',4,false]]){ const an=ix(id), L=last(an,vi); w.__sgTest.open(an,vi,L); await sleep(30);
+      ok(nxt().hidden===!want, A.PROCS[an].variants[vi].id+': okno „Operacja węzłowa?” '+(want?'nie pokazane':'pokazane w MRM'));
+      if(want) ok(w.__sgTest.open(an,vi,L-1)&&nxt().hidden, A.PROCS[an].variants[vi].id+': okno także poza kadrem „Po operacji”'); }
+    let an=ix('bcs'), L=last(an,0); w.__sgTest.open(an,0,L); await sleep(30);
+    const bs=[...D.querySelectorAll('#nxtOpts .accopt')]; ok(D.getElementById('nxtTitle').textContent==='Operacja węzłowa?','tytuł okna: '+D.getElementById('nxtTitle').textContent);
+    ok(bs.map(b=>b.querySelector('b').textContent).join('|')==='Węzeł wartowniczy|TAD|Limfadenektomia|Bez operacji węzłowej','przyciski okna: '+bs.map(b=>b.querySelector('b').textContent).join('|'));
+    bs[3].click(); await sleep(30); ok(nxt().hidden&&S.an===an&&S.frame===L,'„Bez”: okno zamknięte, ten sam kadr'); ok(!D.getElementById('ctxNxt').hidden,'brak przycisku „Operacja węzłowa” w pasku');
+    D.getElementById('nxtOpen').click(); await sleep(30); ok(!nxt().hidden,'przycisk „Operacja węzłowa” nie otwiera okna');
+    D.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true})); await sleep(30); ok(nxt().hidden&&S.frame===L,'Esc: okno zamknięte, ten sam kadr');
+    D.getElementById('nxtOpen').click(); await sleep(30); [...D.querySelectorAll('#nxtOpts .accopt')][1].click(); await sleep(450);
+    ok(A.PROCS[S.an].id==='axilla'&&A.PROCS[S.an].variants[S.vi].id==='tad'&&S.frame===0&&w.__sgTest.frames()[0].k==='acc','TAD: nie przeniesiono na kartę „Operacje w pasze”, wariant TAD, kadr „Dostęp”: '+A.PROCS[S.an].id+'/'+S.vi+'/'+S.frame);
+    ok(nxt().hidden,'okno zostało otwarte na karcie pachy');
+    an=ix('mast'); L=last(an,1); w.__sgTest.open(an,1,L); await sleep(30); D.dispatchEvent(new w.KeyboardEvent('keydown',{key:'3',bubbles:true})); await sleep(450);
+    ok(A.PROCS[S.an].id==='axilla'&&A.PROCS[S.an].variants[S.vi].id==='alnd'&&S.frame===0,'klawisz 3 w SSM: nie limfadenektomia, kadr „Dostęp”'); }
   // EN
   w=boot('en'); await sleep(300); const A2=w.ANAT, PL=/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/, bad=[];
+  { const an=A2.PROCS.findIndex(p=>p.id==='bcs'); w.__sgTest.open(an,0,0); const L=w.__sgTest.frames().length-1; w.__sgTest.open(an,0,L); await sleep(30);
+    const D2=w.document, tx=D2.getElementById('nxtTitle').textContent+' '+[...D2.querySelectorAll('#nxtOpts .accopt')].map(b=>b.textContent).join(' ')+' '+D2.getElementById('nxtOpen').textContent;
+    ok(/Nodal surgery\?/.test(tx)&&!PL.test(tx),'EN: okno „Operacja węzłowa?”: '+tx); }
   for(const id in NEW){ const an=A2.PROCS.findIndex(p=>p.id===id);
     for(let vi=0;vi<A2.PROCS[an].variants.length;vi++){ w.__sgTest.open(an,vi,0); const F=w.__sgTest.frames();
       for(let fi=0;fi<F.length;fi++){ for(const q of [0.5,1]){ const m1=F[fi].m1==null?F[fi].m0:F[fi].m1; await at(w,an,vi,fi,F[fi].m0+(m1-F[fi].m0)*q);

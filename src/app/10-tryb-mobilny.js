@@ -73,8 +73,9 @@
     var lvSeg = !!(M && M.liver && !SPLIT.on && fr.k === 'segs'); // wątroba: suwak rozsunięcia i przyciski segmentów
     var zk = !!(M && M.zakresGo && !SPLIT.on); // „Wybór zakresu resekcji”: przejście do zabiegu z guzem w tym samym miejscu
     $('ctxEndo').hidden = !isEndo; $('ctxLiver').hidden = !lvSeg; $('ctxZakres').hidden = !zk; $('ctxAcc').hidden = fr.k !== 'access'; $('btnPlay').hidden = !(isEndo || anim);
+    var nx = !SPLIT.on && nxtOf(); $('ctxNxt').hidden = !nx; if (nx) setT($('nxtOpen'), nx.btn);   // kadr z oknem kolejnej operacji: przycisk ponownego otwarcia
     var hasV = !MOBILE && !$('variants').hidden;   // wybór wariantu (na telefonie — w menu)
-    $('ctxRow').hidden = !(isEndo || anim || lvSeg || zk || hasV);
+    $('ctxRow').hidden = !(isEndo || anim || lvSeg || zk || hasV || nx);
     var t;
     if (isEndo) t = endo.playing ? 'Pauza' : (endo.route && endo.s >= endo.route.total - 0.01 ? 'Powtórz' : 'Dalej');
     else if (anim) t = S.m >= fr.m1 - 1e-4 ? 'Powtórz animację' : (S.playing ? 'Pauza' : 'Wznów');
@@ -252,6 +253,7 @@
     if (!$('intro').hidden) { if (e.key === 'Escape') { e.preventDefault(); introClose(null); } return; }   // Enter / spacja — na przycisku roli (domyślne działanie przycisku)
     if (!$('qrOverlay').hidden) { if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); qrShow(false); } return; }
     if (!$('acc').hidden) { accKey(e); return; } // okno wyboru dostępu: 1 / 2 / 3, Esc (pod oknami „Źródła”, cytowania, uwag)
+    if (!$('nxt').hidden) { nxtKey(e); return; } // okno kolejnej operacji (np. „Operacja węzłowa?”): 1…4, Esc — bez
     var tg = e.target, tag = tg && tg.tagName;
     if (tag === 'INPUT' && tg.type === 'search') return;
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !MOBILE) { e.preventDefault(); $('q').focus(); return; }
