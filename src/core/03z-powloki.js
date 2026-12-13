@@ -9,7 +9,8 @@
      Interfejs: kształt (W, D, z, at, nrm, Y0, Y1, lift), punkty orientacyjne (LM, MCL), warstwy (T, layer, depth, LAYERS, COL, VESSELS, PERF, NV),
      mięśnie proste (rectLat, RECT_MED, RY, TEND), położenie w układzie modelu (xfOf(ACCESS[…]) → { s — skala, d — przesunięcie }). Haki kategorii
      w ACCESS[…]: xf, skin(x, y) — uwypuklenie skóry, rect(y) — odsunięcie mięśni prostych, pose — schemat ułożenia, open / open2 / hyb / lap / rob —
-     cięcia, trokary, linia wydobycia, stomia, odma. Rysowanie: tylko 12-powloki.js (gamWall); test ui_74. Opis: docs/TECHNICAL.md, rozdział „GAM”.
+     cięcia, trokary, linia wydobycia, stomia, odma. Tułów (szyja, klatka, brzuch dookoła ciała): ANAT.GAM.trunk (03zt-tulow.js).
+     Rysowanie: tylko 12-powloki.js (gamWall, gamTrunk); test ui_74. Opis: docs/TECHNICAL.md, rozdział „GAM”.
      ===================================================================== */
   var BODY = (function () {
     var ZC = 0.3;

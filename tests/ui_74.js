@@ -18,7 +18,7 @@ function boot(lang){ const dom=new JSDOM(html,{runScripts:'outside-only',pretend
   w.HTMLCanvasElement.prototype.getContext=function(){return new Proxy({},{get(_,k){ if(k==='createImageData') return (a,b)=>({data:new Uint8ClampedArray(a*b*4)}); if(k==='measureText') return ()=>({width:10}); return ()=>null; }, set(){return true;}});};
   w.THREE=T; w.eval(orbit); w.addEventListener('error',e=>errs.push(e.message||String(e.error))); w.eval(sc[0]); w.eval(sc[1]); return w; }
 // lista przejściowa: zabieg → etap przeniesienia na GAM (kolejność autora 12.12.2026)
-const PRZEJSCIOWE={ esoph:'etap 2 — przełyk (tułów TORSO)', thyr:'etap 4 — szyja', ptx:'etap 4 — szyja',
+const PRZEJSCIOWE={ thyr:'etap 4 — szyja', ptx:'etap 4 — szyja',
   bcs:'etap 5 — pierś', mast:'etap 5 — pierś', ibr:'etap 5 — pierś', axilla:'etap 5 — pierś', apr:'etap 6 — ułożenie (krocze)', ira:'etap 6 — ułożenie (krocze)' };
 const ROZBUDOWA={ hernia:1, ktx:1 };   // kategorie (herniologia) i zabiegi (przeszczepienie nerki: okno Gibsona w tułowiu GAM) rozbudowujące GAM
 const SKINS=['e2b59c','dc9f80'];
@@ -28,10 +28,20 @@ const SKINS=['e2b59c','dc9f80'];
   ok(G && G===A.BODY && G.id==='GAM','ANAT.GAM nie jest wspólnym modelem ANAT.BODY');
   ok(typeof G.xfOf==='function' && G.xfOf({}).s===1 && G.xfOf(A.ACCESS.sb).s===A.ACCESS.sb.xf.s,'GAM.xfOf: położenie w układzie modelu');
   ['W','D','z','at','nrm','lift','LM','layer','depth','LAYERS','COL','VESSELS','rectLat','TEND'].forEach(k=>ok(G[k]!=null,'GAM: brak '+k));
+  // tułów GAM (etap 2): szyja, klatka piersiowa, brzuch — slajd „Dostęp” esofagektomii i obrys w TK (GCM) z jednego modelu
+  const TR=G.trunk; ok(TR&&TR.id==='GAM.trunk','GAM: brak tułowia (ANAT.GAM.trunk)');
+  if(TR){ ['at','nrm','c','b','fx','F','ribPath','cartPath','ribY','ribHeadY','ics','icsLine','sternW','STERN','LM','mirror'].forEach(k=>ok(TR[k]!=null,'GAM.trunk: brak '+k));
+    ['scmAnt','scmPost','clavR','clavL','notch','xiph','umb'].forEach(k=>ok(TR.LM[k]!=null,'GAM.trunk.LM: brak '+k));
+    ok(TR.Y0===G.Y0,'GAM.trunk: dół tułowia inny niż dół skóry GAM');
+    [-12,-5.5,0,4,7].forEach(y=>{ const p=TR.at(0,y), q=G.at(0,y); ok(Math.abs(p.z-q.z)<0.02,'GAM.trunk: przód brzucha (y '+y+') inny niż skóra GAM ('+p.z.toFixed(3)+' / '+q.z.toFixed(3)+')'); });
+    Object.keys(A.ACCESS).forEach(k=>{ if(A.ACCESS[k].torso) ok(A.ACCESS[k].torso===TR,'ACCESS['+k+'].torso: własny tułów zamiast GAM.trunk'); }); }
   // rysowanie tylko w 12-powloki.js: siatka skóry GAM (Y0 → Y1, szerokość W(y)) i funkcje rysujące nie mają kopii w innych plikach
   const src=path.join(__dirname,'../src'); fs.readdirSync(path.join(src,'app')).forEach(f=>{ if(f==='12-powloki.js') return; const t=fs.readFileSync(path.join(src,'app',f),'utf8');
-    ok(!/function\s+(gamWall|gamSurf|wallTorso|bodySkinGeo|bodyRectusGeo)\b/.test(t),f+': własna funkcja rysująca powłoki (dozwolona tylko w 12-powloki.js)');
-    ok(!/\(\s*B[a-z]?\.Y1\s*-\s*B[a-z]?\.Y0\s*\)/.test(t),f+': własna siatka skóry GAM (dozwolona tylko w 12-powloki.js)'); });
+    ok(!/function\s+(gamWall|gamSurf|gamTrunk|wallTorso|bodySkinGeo|bodyRectusGeo)\b/.test(t),f+': własna funkcja rysująca powłoki (dozwolona tylko w 12-powloki.js)');
+    ok(!/\(\s*[BT][a-z]?\.Y1\s*-\s*[BT][a-z]?\.Y0\s*\)/.test(t),f+': własna siatka skóry GAM lub tułowia (dozwolona tylko w 12-powloki.js)'); });
+  // dane tułowia tylko w 03zt-tulow.js (dawny TORSO z 06b)
+  fs.readdirSync(path.join(src,'core')).forEach(f=>{ if(f==='03zt-tulow.js') return; const t=fs.readFileSync(path.join(src,'core',f),'utf8');
+    ok(!/function\s+ribPath\b|var\s+TORSO\s*=\s*\(function/.test(t),f+': własny model tułowia (dozwolony tylko w 03zt-tulow.js)'); });
   const vis=o=>{ for(let q=o;q;q=q.parent) if(!q.visible) return false; return true; };
   const skinLike=o=>{ const m=o.material; if(!m||Array.isArray(m)) return false; if(m.color&&SKINS.includes(m.color.getHexString())) return true;
     const c=m.vertexColors&&o.geometry&&o.geometry.attributes.color; if(!c) return false; const h=new w.THREE.Color(c.getX(0),c.getY(0),c.getZ(0)).getHexString(); return SKINS.includes(h); };
@@ -44,9 +54,11 @@ const SKINS=['e2b59c','dc9f80'];
         // slajd „Dostęp”: raz na klucz ACCESS (powłoki nie zależą od rodzaju dostępu — pierwszy oferowany)
         if(f.k==='access'){ const X=A.ACCESS[v.access]; ok(!!X,P.id+'/'+v.id+': slajd „Dostęp” bez ACCESS['+v.access+']'); if(!X||accSeen[v.access]) continue; accSeen[v.access]=1;
           for(const k of ['open','open2','hyb','lap','rob'].filter(k=>X[k]).slice(0,1)){ w.localStorage.setItem('surgitome-dostep',k); w.__sgTest.open(an,vi,fi);
-            const b=w.document.querySelector('#acc .accopt[data-acc='+k+']'); if(b&&!b.hidden&&!w.document.getElementById('acc').hidden) b.click(); S.playing=false; w.__sgTest.at(-0.02); nAcc++;
-            const q=scan(); R.own+=q.own; R.gam+=q.gam;
-            if(!X.torso) ok(q.parts.skin&&q.parts.rect&&q.parts.ves&&q.parts.lm,P.id+'/'+v.id+' ('+k+'): slajd „Dostęp” bez pełnego GAM ('+Object.keys(q.parts).join(',')+')'); } }
+            const b=w.document.querySelector('#acc .accopt[data-acc='+k+']'); if(b&&!b.hidden&&!w.document.getElementById('acc').hidden) b.click(); S.playing=false; nAcc++;
+            // tułów (esofagektomia): etapy brzuszny, piersiowy, szyjny po kolei — części GAM zebrane ze wszystkich etapów
+            const q={ gam:0, own:0, parts:{} }; for(const m of X.torso?[-0.9,-0.5,-0.02]:[-0.02]){ w.__sgTest.at(m); const r=scan(); q.gam+=r.gam; q.own+=r.own; Object.assign(q.parts,r.parts); }
+            R.own+=q.own; R.gam+=q.gam;
+            ok(q.parts.skin&&q.parts.rect&&q.parts.ves&&q.parts.lm,P.id+'/'+v.id+' ('+k+'): slajd „Dostęp” bez pełnego GAM ('+Object.keys(q.parts).join(',')+')'); } }
         // pozostałe kadry: wszystkie, na końcu kadru (czas testu to głównie budowa modeli wariantów, nie liczba kadrów)
         else { w.__sgTest.open(an,vi,fi); S.playing=false; w.__sgTest.at(f.m1==null?0:f.m1); nFr++; const q=scan(); R.own+=q.own; R.gam+=q.gam; if(fi===lastFr) R.late+=q.gam; }
       } } }
