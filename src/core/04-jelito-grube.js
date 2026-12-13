@@ -106,11 +106,11 @@
     function nrm(tt) { var T = C_COL.getTangentAt(tt); return up.clone().sub(T.clone().multiplyScalar(up.dot(T))).normalize(); }
     function along(dt, lift) { var tt = tX + dt; return C_COL.getPointAt(tt).addScaledVector(nrm(tt), lift); }
     var MID = 1.72 * 1.33 / 2.23;   // między jelitem krętym a poprzecznicą (stosunek promieni)
-    // FEEA: dojście jelita krętego od dołu wzdłuż lewego boku; punkty dojścia „za” początkiem odcinka równoległego (licząc wzdłuż okrężnicy) — przy przecięciu
-    // poprzecznicy blisko zagięcia śledzionowego (guz w lewej części poprzecznicy) górne punkty odpadają, inaczej jelito kręte robi zygzak wokół zagięcia
-    var par = [0.062, 0.046, 0.03, 0.014, -0.002].map(function (d) { return along(d, 1.72); }), pT = C_COL.getTangentAt(tX + 0.062);
+    // FEEA antyperystaltyczne: jelito kręte dochodzi od dołu wzdłuż lewego boku prosto do początku odcinka równoległego, bez pętli nad nim
+    // (13.12.2026: po obniżeniu jelita w powłokach pętla była ciasna i droga endoskopu przechodziła przez jej ścianę)
+    var par = [0.062, 0.046, 0.03, 0.014, -0.002].map(function (d) { return along(d, 1.72); });
     var ile = anti
-      ? [[4.0, -5.2, 0.8], [5.8, -2.0, 1.4], [7.0, 2.4, 1.6]].concat([[7.5, 6.0, 1.9], [7.3, 8.2, 1.8]].filter(function (q) { return new V3().fromArray(q).sub(par[0]).dot(pT) > 0.3; })).concat(par.map(function (v) { return v.toArray(); }))
+      ? [[4.0, -5.2, 0.8], [5.8, -2.0, 1.4], [7.0, 2.4, 1.6]].concat(par.map(function (v) { return v.toArray(); }))
       : [[4.0, -5.2, 0.8], [3.4, -2.6, 2.0], [2.4, 0.4, 2.9], [2.0, 2.4, 3.3]].concat([-0.012, 0.004, 0.02, 0.036, 0.05].map(function (d) { return along(d, 1.72).toArray(); }));
     var seam = (anti ? [0.008, 0.026, 0.044] : [0.006, 0.024, 0.042]).map(function (d) { return along(d, MID).addScaledVector(up, 0.95).toArray(); });
     var gd = anti ? 0.026 : 0.024, g0 = along(gd, MID), gT = C_COL.getTangentAt(tX + gd);
@@ -162,7 +162,7 @@
       endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia', post: 'Jelito kręte — koniec modelu' },
       routePost: anti
         ? [{ obj: 'colon', from: [7.2, 7.4, -0.4], to: along(0.024, 0).toArray(), note: 'Lewa część poprzecznicy do wspólnego światła' },   // przejście w środku linii zszywek, z dala od zwężonych końców
-          { obj: 'ti', from: along(0.024, 1.72).toArray(), to: [6.0, -2.0, 2.2], note: 'Zawrócenie o 180° do jelita krętego' }]
+          { obj: 'ti', from: along(0.024, 1.72).toArray(), to: [5.8, -2.0, 1.4], note: 'Zawrócenie o 180° do jelita krętego' }]
         : [{ obj: 'colon', from: [7.2, 7.4, -0.4], to: along(0.012, 0).toArray(), note: 'Lewa część poprzecznicy w stronę zespolenia' },
           { obj: 'ti', from: along(0.02, 1.72).toArray(), to: [2.4, 0.4, 3.3], note: 'Bokiem do jelita krętego — bez zawracania' }]
     };
