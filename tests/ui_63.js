@@ -40,6 +40,8 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   ok(BY.variants.map(v=>v.id+'='+v.ax.zesp).join()==='rygb=ry,oagb=oagb'&&BY.refsByVariant,'bypass: warianty '+BY.variants.map(v=>v.id));
   ok(DY.axes.map(a=>a.id+':'+a.vals.map(q=>q.id).join('/')).join(' ')==='rodzaj:scop/bpdds/sadis'&&DY.axes[0].name==='Rodzaj','dywersja: oś '+JSON.stringify(DY.axes));
   ok(DY.variants.map(v=>v.id+'='+v.ax.rodzaj).join()==='bpd=scop,bpdds=bpdds,sadis=sadis','dywersja: warianty '+DY.variants.map(v=>v.id));
+  // v.base: wspólne piśmiennictwo przełączenia dwunastniczego (BIB.P.ds) tylko przy BPD-DS i SADI-S, Scopinaro — tylko własne (BIB.P.bpd)
+  ok(DY.refsByVariant&&DY.variants.map(v=>v.id+'='+(v.base||'-')).join()==='bpd=-,bpdds=ds,sadis=ds','dywersja: v.base '+DY.variants.map(v=>v.id+'='+v.base));
   // dostęp: każdy wariant ma slajd „Dostęp” z własnym zestawem (przełączenie dwunastnicze — wspólny ACCESS.ds)
   const ACCV={sleeve:'sleeve',rygb:'rygb',oagb:'oagb',bpd:'bpd',bpdds:'ds',sadis:'ds'};
   BAR.forEach(p=>p.variants.forEach(v=>ok(v.access===ACCV[v.id],v.id+': klucz dostępu '+v.access)));
@@ -101,19 +103,40 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   // --- „Dywersja żółciowo-trzustkowa”: oś „Rodzaj”; Scopinaro bez robota, otwarty — cięcie; BPD-DS i SADI-S — robot 6 portów
   lbl=await search(w,'Scopinaro'); await sleep(300); ok(card()==='ds'&&vid()==='bpd','wyszukanie „Scopinaro”: '+card()+'/'+vid()+' ('+lbl+')');
   ok(set()==='ol-','BPD Scopinaro: zły zestaw przycisków '+set());
+  const DS1993=/New Type of Gastrectomy/;   // marceau1993 — wspólna pozycja DS (BIB.P.ds)
+  ok(/Scopinaro N/.test(refs())&&/Parrott/.test(refs())&&!DS1993.test(refs())&&!/Sánchez-Pernaute|Hess DS/.test(refs()),'piśmiennictwo Scopinaro (tylko własne): '+refs().slice(0,240));
   key(w,'1'); await sleep(300); w.__sgTest.at(-0.02); const s2=w.__sgTest.model().access.sets.open;
   ok(s2.g.visible&&s2.cuts.length===1&&s2.cuts[0].wm.visible,'BPD: brak cięcia pośrodkowego');
   await toFrame(4); ok(groups().length===1&&groups()[0].querySelector('.vlabel').textContent==='Rodzaj'&&groups()[0].querySelectorAll('.vbtn').length===3&&pressed()==='scop','dywersja: oś „Rodzaj” '+pressed());
   await click(vbtn('rodzaj','sadis')); ok(vid()==='sadis'&&pressed()==='sadis','dywersja → SADI-S: '+vid());
-  ok(/Sánchez-Pernaute/.test(refs())&&/Parrott/.test(refs())&&!/Scopinaro N|Hess DS/.test(refs()),'piśmiennictwo SADI-S (wspólne DS + wariantu)');
+  ok(/Sánchez-Pernaute/.test(refs())&&/Parrott/.test(refs())&&DS1993.test(refs())&&!/Scopinaro N|Hess DS/.test(refs()),'piśmiennictwo SADI-S (wspólne DS + wariantu)');
   await toFrame(0); ok(set()==='olr','SADI-S: zły zestaw przycisków w kadrze „Dostęp” '+set());
   key(w,'3'); await sleep(300); w.__sgTest.at(-0.02); let s3=w.__sgTest.model().access.sets.rob;
   ok(s3.g.visible&&vis(s3)===6,'SADI-S: zły zestaw portów robota');
   lbl=await search(w,'BPD-DS'); await sleep(300); ok(card()==='ds'&&vid()==='bpdds','wyszukanie „BPD-DS”: '+card()+'/'+vid()+' ('+lbl+')');
   key(w,'3'); await sleep(300); w.__sgTest.at(-0.02); s3=w.__sgTest.model().access.sets.rob;
   console.log('BPD-DS — robot, widoczne porty:',vis(s3)); ok(s3.g.visible&&vis(s3)===6,'BPD-DS: zły zestaw portów robota');
+  ok(/Hess DS/.test(refs())&&DS1993.test(refs())&&!/Scopinaro N|Sánchez-Pernaute/.test(refs()),'piśmiennictwo BPD-DS (wspólne DS + wariantu): '+refs().slice(0,240));
   // przełączenie z wariantu z robotem na Scopinaro (bez robota) — okno wyboru bez robota, bez błędów
-  await toFrame(4); await click(vbtn('rodzaj','scop')); ok(vid()==='bpd','dywersja → Scopinaro: '+vid()); await toFrame(0); ok(set()==='ol-','Scopinaro po zmianie osi: '+set());
+  await toFrame(4); await click(vbtn('rodzaj','scop')); ok(vid()==='bpd','dywersja → Scopinaro: '+vid()); ok(!DS1993.test(refs()),'Scopinaro po zmianie osi: wspólna pozycja DS'); await toFrame(0); ok(set()==='ol-','Scopinaro po zmianie osi: '+set());
+
+  // --- endoskopia (autor 11.12.2026): Scopinaro, BPD-DS i SADI-S — druga droga „Kanał wspólny” z napisem końcowym; w SADI-S ta sama nazwa
+  //     w oknie wyboru i na pasku u góry (dawniej okno: „Pętla odprowadzająca”). Gastroenterostomia, OAGB, RYGB — inne kategorie, tu nie sprawdzane.
+  { const find=id=>{ for(let i=0;i<A.PROCS.length;i++){ const j=A.PROCS[i].variants.findIndex(v=>v.id===id); if(j>=0) return [i,j]; } return [-1,-1]; };
+    const CCE='Kanał wspólny — dalej poza zakresem modelu', frame=()=>sleep(60);
+    for(const id of ['bpd','bpdds','sadis']){ const [i,j]=find(id), b=A.PROCS[i].variants[j].routePost.branches;
+      ok(b.length===2&&b[1].label==='Kanał wspólny'&&b[1].endText===CCE&&b[0].endText==='Brodawka Vatera w polu widzenia',id+': drogi '+b.map(x=>x.label+' / '+x.endText).join(' | '));
+      ok(b[1].steps.length===1&&b[1].steps[0].obj===(id==='sadis'?'eff':'cc')&&!('to' in b[1].steps[0]),id+': droga „dalej w dół” zmieniona: '+JSON.stringify(b[1].steps)); }
+    const [i,j]=find('sadis'); w.__sgTest.open(i,j,0); const fe=w.__sgTest.frames().findIndex(f=>f.kind==='endo'); w.__sgTest.open(i,j,fe); await frame();
+    const RS=w.__sgTest.model().routes.post, sc=$('scrub');
+    sc.dispatchEvent(new w.Event('pointerdown')); sc.value=String(Math.round(RS.list[0].prefixS/RS.list[0].total*1000)-20); sc.dispatchEvent(new w.Event('input')); sc.dispatchEvent(new w.Event('change'));
+    $('btnPlay').click(); for(let k=0;k<80&&$('choice').hidden;k++) await frame();
+    const cb=[...$('choiceBtns').querySelectorAll('.choicebtn b')].map(x=>x.textContent);
+    ok(!$('choice').hidden&&cb.join('|')==='Pętla doprowadzająca|Kanał wspólny','SADI-S: okno wyboru drogi „'+cb.join('|')+'”');
+    const bt=$('choiceBtns').querySelectorAll('.choicebtn'); if(bt[1]) bt[1].click(); await frame();
+    sc.dispatchEvent(new w.Event('pointerdown')); sc.value='998'; sc.dispatchEvent(new w.Event('input')); sc.dispatchEvent(new w.Event('change')); await frame(); await frame();
+    ok($('hudSeg').textContent==='Kanał wspólny','SADI-S: pasek u góry na końcu drugiej drogi „'+$('hudSeg').textContent+'”');
+    ok(!$('hudEnd').hidden&&$('hudEnd').textContent===CCE,'SADI-S: napis końcowy „'+$('hudEnd').textContent+'” (ukryty: '+$('hudEnd').hidden+')'); }
 
   // --- ulubione zapisane pod dawnym id
   w=boot({fav:['oagb','bpd','sleeve']}); await sleep(300);

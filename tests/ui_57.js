@@ -54,16 +54,23 @@ function penetrations(T,M,m){ const L=tubesOf(T,M), bad=[];
   [...D.querySelectorAll('#cats .cat')].find(b=>/Transplantologia/.test(b.textContent)).click(); await sleep(400);
   const tabs=[...D.querySelectorAll('#tabs .tab')].map(b=>b.textContent); ok(tabs.some(t=>/nerki/.test(t))&&tabs.some(t=>/wątroby/.test(t)),'karty: '+tabs.join('|'));
   const an=A.PROCS.findIndex(p=>p.id==='ktx'), P=A.PROCS[an]; ok(P.variants.length===5,'wariantów '+P.variants.length);
-  // osie wariantów (od 2026-12-07): Tętnica × Moczowód × Nerka, połączenia bez wariantu wyszarzone, identyfikatory wariantów bez zmian
-  ok(P.axes&&P.axes.map(x=>x.id).join()==='tetnica,moczowod,nerka','osie nerki: '+(P.axes||[]).map(x=>x.id));
+  // osie wariantów (od 2026-12-07; kolejność rzędów od 2026-12-11, decyzja autora): Nerka × Tętnica × Moczowód,
+  // połączenia bez wariantu wyszarzone, identyfikatory wariantów bez zmian
+  ok(P.axes&&P.axes.map(x=>x.id).join()==='nerka,tetnica,moczowod','osie nerki: '+(P.axes||[]).map(x=>x.id));
   ok(P.variants.map(v=>v.id).join()==='ktx-carrel,ktx-nopatch,ktx-iia,ktx-rv,ktx-pl','identyfikatory wariantów: '+P.variants.map(v=>v.id));
   [...D.querySelectorAll('#tabs .tab')].find(b=>/nerki/.test(b.textContent)).click(); await sleep(800);
-  ok([...D.querySelectorAll('#variants .vlabel')].map(e=>e.textContent).join('|')==='Tętnica|Moczowód|Nerka','podpisy osi nerki: '+[...D.querySelectorAll('#variants .vlabel')].map(e=>e.textContent).join('|'));
+  ok([...D.querySelectorAll('#variants .vlabel')].map(e=>e.textContent).join('|')==='Nerka|Tętnica|Moczowód','podpisy osi nerki: '+[...D.querySelectorAll('#variants .vlabel')].map(e=>e.textContent).join('|'));
   const vbtn=(a,v)=>D.querySelector('#variants .vbtn[data-ax="'+a+'"][data-val="'+v+'"]');
+  ok(S.vi===0&&vbtn('nerka','L').getAttribute('aria-pressed')==='true','karta otwiera się na nerce lewej z łatą Carrela: vi '+S.vi);
+  vbtn('nerka','R').click(); await sleep(800); ok(S.vi===3,'oś Nerka → prawa: vi '+S.vi);
+  ok(!vbtn('tetnica','carrel').disabled&&vbtn('tetnica','nopatch').disabled&&vbtn('tetnica','iia').disabled&&vbtn('moczowod','pl').disabled,
+    'nerka prawa: tylko łata Carrela i Lich–Gregoir, reszta wyszarzona');
+  vbtn('nerka','L').click(); await sleep(800); ok(S.vi===0,'oś Nerka → lewa: vi '+S.vi);
+  ok(['carrel','nopatch','iia'].every(v=>!vbtn('tetnica',v).disabled),'nerka lewa: wszystkie tętnice dostępne');
   vbtn('tetnica','nopatch').click(); await sleep(800); ok(S.vi===1,'oś Tętnica → bez łaty: vi '+S.vi);
-  ok(vbtn('moczowod','pl').disabled&&vbtn('nerka','R').disabled&&!vbtn('nerka','L').disabled,'bez łaty: Politano–Leadbetter i nerka prawa powinny być wyszarzone');
-  vbtn('tetnica','carrel').click(); await sleep(800); vbtn('nerka','R').click(); await sleep(800); ok(S.vi===3,'oś Nerka → prawa: vi '+S.vi);
-  vbtn('moczowod','pl').click(); await sleep(800); ok(S.vi===4&&vbtn('nerka','R').disabled,'oś Moczowód → Politano–Leadbetter (z nerki prawej → najbliższa: nerka lewa): vi '+S.vi);
+  ok(vbtn('moczowod','pl').disabled&&!vbtn('nerka','R').disabled,'bez łaty: Politano–Leadbetter wyszarzony, nerka (pierwszy rząd) zawsze dostępna');
+  vbtn('tetnica','carrel').click(); await sleep(800); vbtn('moczowod','pl').click(); await sleep(800); ok(S.vi===4,'oś Moczowód → Politano–Leadbetter: vi '+S.vi);
+  vbtn('nerka','R').click(); await sleep(800); ok(S.vi===3,'z Politano–Leadbetter → nerka prawa (najbliższy wariant: Lich–Gregoir): vi '+S.vi);
   for(let vi=0;vi<P.variants.length;vi++){
     const key=KEYS[vi]; w.__sgTest.open(an,vi,0); const F=w.__sgTest.frames(), M=w.__sgTest.model(); ok(M.ktx,'brak modelu nerki: '+key);
     ok(F.length===8,key+': kadrów '+F.length);
