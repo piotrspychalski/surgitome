@@ -92,11 +92,11 @@ const CM=1.64;   // 1 jednostka modelu ≈ 1,64 cm
   key(w,'Escape'); await sleep(20);
   // Ivor Lewis MIE: w etapie piersiowym trokary brzuszne usunięte i bez odmy
   w.__sgTest.open(an,0,0); await sleep(40); $('acc').querySelector('.accopt[data-acc="lap"]').click(); await sleep(40); S.playing=false; Tl=w.__sgTest.model().access;
-  w.__sgTest.at(-0.6); await sleep(20); const zA=Tl.grp.children[0].geometry.attributes.position.array.slice();
+  w.__sgTest.at(-0.6); await sleep(20); const zA=Tl.skin.geometry.attributes.position.array.slice();   // skóra tułowia GAM (gamTrunk)
   ok(Tl.sets.lap.phases[0].ports.every(p=>p.g.visible),'Ivor Lewis MIE: trokary brzuszne niewidoczne w etapie brzusznym');
   w.__sgTest.at(-0.05); await sleep(20);
   ok(Tl.sets.lap.phases[0].ports.every(p=>!p.g.visible&&p.ent.visible)&&Tl.sets.lap.phases[1].ext.g.visible,'Ivor Lewis MIE: trokary brzuszne w etapie piersiowym albo brak poszerzenia otworu w IV przestrzeni');
-  const zB=Tl.grp.children[0].geometry.attributes.position.array; let dz=0; for(let i=2;i<zB.length;i+=3) dz=Math.max(dz,zA[i]-zB[i]);
+  const zB=Tl.skin.geometry.attributes.position.array; let dz=0; for(let i=2;i<zB.length;i+=3) dz=Math.max(dz,zA[i]-zB[i]);
   ok(dz>0.5,'Ivor Lewis MIE: odma nie schodzi po zmianie ułożenia ('+dz.toFixed(2)+')');
   // klawisz 2 = hybrydowy; „Zmień dostęp”
   $('accChange').click(); await sleep(20); ok(!$('acc').hidden,'„Zmień dostęp” nie otwiera okna'); key(w,'2'); await sleep(40); S.playing=false; w.__sgTest.at(-0.5);

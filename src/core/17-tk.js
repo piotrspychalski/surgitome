@@ -45,11 +45,11 @@
   var MODEL0 = 64;
   function isFree(c) { return c === K.fat; }
 
-  /* ---------- poziomy kręgów (dla podpisu przekroju): głowy żeber modelu tułowia (Th1–Th12), niżej co 2,8 j.; w układzie powłok ---------- */
+  /* ---------- poziomy kręgów (dla podpisu przekroju): głowy żeber tułowia GAM (ANAT.GAM.trunk.ribHeadY — Th1–Th12), niżej co 2,8 j.; w układzie powłok ---------- */
   var VERT = (function () {
-    var H = [0, 22.6, 21.2, 19.8, 18.4, 17.1, 15.8, 14.4, 12.9, 11.4, 9.9, 8.0, 6.2], V = [];   // jak TORSO (06b): głowy żeber przy kręgosłupie
+    var TR = A.GAM && A.GAM.trunk, V = [];
     [[29.3, 'C3'], [28, 'C4'], [26.7, 'C5'], [25.4, 'C6'], [24.0, 'C7']].forEach(function (q) { V.push(q); });
-    for (var k = 1; k <= 12; k++) V.push([H[k], 'Th' + k]);
+    if (TR) for (var k = 1; k <= 12; k++) V.push([TR.ribHeadY(k), 'Th' + k]);
     [[3.4, 'L1'], [0.6, 'L2'], [-2.2, 'L3'], [-5.0, 'L4'], [-7.8, 'L5'], [-10.4, 'S1'], [-12.0, 'S2'], [-13.6, 'S3'], [-15.0, 'S4'], [-16.2, 'S5'], [-17.4, 'kość guziczna'], [-19.0, 'krocze']].forEach(function (q) { V.push(q); });
     return V;
   })();
@@ -77,12 +77,12 @@
   }
   // odległość ze znakiem od wnętrza klatki (ujemna = wewnątrz), margines m od wewnętrznego brzegu mięśni
   function cageIn(Tr, k, x, z, m) { var xx = x / k, dz = z - Tr.zc, a = M_.atan2(dz, xx); return (M_.sqrt(xx * xx + dz * dz) - (rAt(Tr.r1, a) - m)) * k; }
-  /* ---------- obrys tułowia: model tułowia z esofagektomii (06b, ACCESS[…].torso) — szyja, klatka piersiowa, w jamie brzusznej przód ANAT.BODY ---------- */
+  /* ---------- obrys tułowia: tułów GAM (ANAT.GAM.trunk, 03zt-tulow.js) — szyja, klatka piersiowa, w jamie brzusznej przód ANAT.GAM ---------- */
   var TORSO = null;
   function torso() {
     if (TORSO) return TORSO;
-    var AC = A.ACCESS || {}; for (var k in AC) if (AC[k] && AC[k].torso) { TORSO = AC[k].torso; break; }
-    if (!TORSO) {   // zapas: sama ANAT.BODY (przód) i półelipsa z tyłu
+    TORSO = A.GAM && A.GAM.trunk || null;
+    if (!TORSO) {   // zapas: sama ANAT.GAM (przód) i półelipsa z tyłu
       var B = A.BODY;
       TORSO = { a: B.W, f: B.D, c: function () { return B.ZC; }, b: function () { return 6.0; }, Y0: -18, Y1: 13,
         at: function (th, y) { var t = th * M_.PI / 180, s = M_.sin(t), c = M_.cos(t), x = B.W(y) * s; return new THREE.Vector3(x, y, c >= 0 ? B.z(x, y) : B.ZC + 6.0 * c); } };

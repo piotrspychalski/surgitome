@@ -1643,7 +1643,8 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
      Interfejs: kształt (W, D, z, at, nrm, Y0, Y1, lift), punkty orientacyjne (LM, MCL), warstwy (T, layer, depth, LAYERS, COL, VESSELS, PERF, NV),
      mięśnie proste (rectLat, RECT_MED, RY, TEND), położenie w układzie modelu (xfOf(ACCESS[…]) → { s — skala, d — przesunięcie }). Haki kategorii
      w ACCESS[…]: xf, skin(x, y) — uwypuklenie skóry, rect(y) — odsunięcie mięśni prostych, pose — schemat ułożenia, open / open2 / hyb / lap / rob —
-     cięcia, trokary, linia wydobycia, stomia, odma. Rysowanie: tylko 12-powloki.js (gamWall); test ui_74. Opis: docs/TECHNICAL.md, rozdział „GAM”.
+     cięcia, trokary, linia wydobycia, stomia, odma. Tułów (szyja, klatka, brzuch dookoła ciała): ANAT.GAM.trunk (03zt-tulow.js).
+     Rysowanie: tylko 12-powloki.js (gamWall, gamTrunk); test ui_74. Opis: docs/TECHNICAL.md, rozdział „GAM”.
      ===================================================================== */
   var BODY = (function () {
     var ZC = 0.3;
@@ -2055,6 +2056,98 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       ports: [UP_CAMERA,
         { at: [-5.6, -2.4], mm: 5, name: '5 mm — narzędzie', sub: 'prawe śródbrzusze' },
         { at: [6.2, -4.6], mm: 5, name: '5 mm — narzędzie', sub: 'lewe śródbrzusze' }], stoma: GSTOM_SITE } };
+  /* =====================================================================
+     GAM — TUŁÓW (ANAT.GAM.trunk; etap 2 GAM, 13.12.2026 — wcześniej TORSO w 06b-przelyk-dostep.js): przedłużenie wspólnego modelu powłok
+     w górę i dookoła ciała — szyja, klatka piersiowa, nadbrzusze i podbrzusze. Ten sam układ co ANAT.GAM (x+ lewa strona chorego, y+ dogłowowo,
+     z+ do przodu). Skóra: przekroje poprzeczne o połowie szerokości a(y), głębokości przodu f(y) i tyłu b(y) od środka c(y), lekko „kanciaste”
+     w klatce piersiowej (r(θ) = 1 + e·sin²2θ); poniżej y 9 przód z ANAT.GAM (W, D, ZC, pępek, kresa biała, uniesienie przy odmie — lift).
+     Punkty na skórze: [θ, y] — θ w stopniach wokół osi ciała: 0 — linia pośrodkowa przednia, −90 — prawa linia pachowa środkowa, +90 — lewa,
+     ±180 — tył; at(θ, y, off, k) — punkt (off — w głąb, k — odma), nrm, fx(x, y) — θ dla punktu przedniej ściany o współrzędnej x, F(pts) — [x, y] → [θ, y].
+     Szkielet i punkty orientacyjne: żebra II–XII obustronnie (ribPath, cartPath — chrząstki II–VI, ribY, ribHeadY — głowa żebra = poziom Th),
+     przestrzenie międzyżebrowe (ics, icsLine), mostek (STERN, sternW), obojczyki, łopatka prawa, mięśnie mostkowo-obojczykowo-sutkowe, linie pachowe (LM).
+     Rysowanie: 12-powloki.js (gamTrunk); TK (GCM, 17-tk.js): obrys tułowia, żebra i mostek z tego modelu.
+     ===================================================================== */
+  BODY.trunk = (function () {
+    var B = BODY, D2R = Math.PI / 180;
+    function tab(T, y) { if (y >= T[0][0]) return T[0][1]; for (var i = 1; i < T.length; i++) if (y >= T[i][0]) { var a = T[i - 1], b = T[i], u = (y - b[0]) / (a[0] - b[0]); u = u * u * (3 - 2 * u); return b[1] + (a[1] - b[1]) * u; } return T[T.length - 1][1]; }
+    var Y0 = B.Y0, Y1 = 30.6;   // od dołu jak skóra GAM (ANAT.GAM.Y0), do góry — szyja
+    // szyja (y > 24,5), barki (ok. 21,5), klatka piersiowa, nadbrzusze (y < 8,5 — jak ANAT.BODY)
+    var TA = [[31, 4.7], [27, 4.9], [25.2, 5.3], [24.3, 6.4], [23.4, 9.4], [22.4, 12.6], [21.4, 13.6], [19.5, 13.1], [16, 12.4], [12, 11.6], [9, 11.28]];
+    var TF = [[31, 3.7], [25.2, 3.8], [23.8, 4.3], [22.4, 5.1], [20.5, 6.2], [17, 7.1], [13, 7.25], [10.5, 6.5], [8.5, 5.3]];
+    var TC = [[31, -1.7], [25.2, -1.7], [23.6, -1.3], [22, -0.8], [19, -0.35], [14, 0.1], [9, 0.3]];
+    var TB = [[31, 4.4], [25.2, 4.5], [23.6, 5.4], [22, 6.6], [19, 7.3], [14, 7.3], [9, 6.8], [2, 6.2], [-11, 6.0]];
+    var TE = [[31, 0], [25.5, 0], [23.5, 0.05], [21, 0.08], [11, 0.08], [9, 0]];
+    function a(y) { return y < 9 ? B.W(y) : tab(TA, y); }
+    function f(y) { return y < 8.5 ? B.D(y) : tab(TF, y); }
+    function c(y) { return y < 9 ? B.ZC : tab(TC, y); }
+    function b(y) { return tab(TB, y); }
+    function e(y) { return tab(TE, y); }
+    function base(th, y) { var t = th * D2R, s = Math.sin(t), cs = Math.cos(t), r = 1 + e(y) * Math.pow(Math.sin(2 * t), 2); return [a(y) * s * r, c(y) + (cs >= 0 ? f(y) : b(y)) * cs * r, cs]; }
+    function z0(th, y, k) {   // z skóry z detalami nadbrzusza (pępek, kresa biała) i odmą
+      var p = base(th, y), z = p[1];
+      if (p[2] > 0 && y < 9.5) {
+        var w = sm01((9.5 - y) / 1.5) * sm01(p[2] / 0.3), x = p[0], W = B.W(y), q = Math.max(0, 1 - (x / W) * (x / W));
+        z += w * (B.z(x, y, 0) - (B.ZC + B.D(y) * Math.sqrt(q)));
+        if (k) z += k * w * B.lift(x, y);
+      }
+      return [p[0], z];
+    }
+    function pt(th, y, k) { var q = z0(th, y, k); return new THREE.Vector3(q[0], y, q[1]); }
+    function nrm(th, y, k) {
+      var d = 0.25, dy = 0.03, pa = pt(th + d, y, k).sub(pt(th - d, y, k)), pb = pt(th, y + dy, k).sub(pt(th, y - dy, k));
+      return new THREE.Vector3().crossVectors(pa, pb).normalize();
+    }
+    function at(th, y, off, k) { var p = pt(th, y, k); if (off) p.addScaledVector(nrm(th, y, k), -off); return p; }
+    // θ dla punktu przedniej ściany o współrzędnej x (bisekcja; |θ| ≤ 90)
+    function fx(x, y) { var lo = -90, hi = 90; for (var i = 0; i < 40; i++) { var m = (lo + hi) / 2; if (base(m, y)[0] < x) lo = m; else hi = m; } return (lo + hi) / 2; }
+    function F(pts) { return pts.map(function (p) { return [fx(p[0], p[1]), p[1]]; }); }
+    // ---------- żebra (strona prawa, θ < 0; lewa — odbicie) ----------
+    // H — głowa żebra przy kręgosłupie; dalej kąt żebra, linia pachowa tylna, środkowa, przednia; koniec przedni [x, y]; chrząstka do mostka (y) — II–VI
+    var H = [0, 22.6, 21.2, 19.8, 18.4, 17.1, 15.8, 14.4, 12.9, 11.4, 9.9, 8.0, 6.2];
+    var ANT = { 2: [5.8, 18.0, 19.7], 3: [7.0, 16.2, 18.2], 4: [7.8, 14.3, 16.7], 5: [8.3, 12.3, 15.1], 6: [8.4, 10.6, 13.3], 7: [5.0, 5.8], 8: [7.2, 3.6], 9: [8.8, 1.6], 10: [10.2, -0.4] };
+    var LAT = [[-172, 0], [-150, 0.15], [-120, -0.8], [-90, -2.0], [-65, -3.2]];
+    function ribLat(k) {   // część boczna i tylna: [θ, y]
+      if (k === 11) return [[-172, H[11]], [-150, H[11] - 0.1], [-120, H[11] - 0.8], [-90, H[11] - 2.4], [-72, H[11] - 3.3]];
+      if (k === 12) return [[-172, H[12]], [-150, H[12] - 0.2], [-128, H[12] - 0.9], [-114, H[12] - 1.3]];
+      return LAT.map(function (q) { return [q[0], H[k] + q[1]]; });
+    }
+    function ribPath(k) {   // cała kość żebra [θ, y] (bez chrząstki)
+      var p = ribLat(k), A = ANT[k];
+      if (A) { if (k === 7) p.push([fx(8.6, 9.4), 9.4]); p.push([fx(A[0], A[1]), A[1]]); }
+      return p;
+    }
+    function cartPath(k) {   // chrząstka żebrowa II–VI: od końca przedniego do brzegu mostka
+      var A = ANT[k]; if (!A || A[2] == null) return null;
+      return [[fx(A[0], A[1]), A[1]], [fx((A[0] + 1.3) / 2, (A[1] + A[2]) / 2 + 0.15), (A[1] + A[2]) / 2 + 0.15], [fx(1.35, A[2]), A[2]]];
+    }
+    function interp(p, th) { for (var i = 1; i < p.length; i++) if (th <= Math.max(p[i - 1][0], p[i][0]) && th >= Math.min(p[i - 1][0], p[i][0])) { var u = (th - p[i - 1][0]) / (p[i][0] - p[i - 1][0]); return p[i - 1][1] + (p[i][1] - p[i - 1][1]) * u; } return p[p.length - 1][1]; }
+    function ribY(k, th) { return interp(ribLat(k).concat(k <= 10 && ANT[k] ? [[fx(ANT[k][0], ANT[k][1]), ANT[k][1]]] : []), th); }
+    // przestrzeń międzyżebrowa k (między żebrem k i k+1) w punkcie θ (strona prawa)
+    function ics(k, th) { return [th, (ribY(k, th) + ribY(k + 1, th)) / 2]; }
+    function icsLine(k, th0, th1, n) { var out = []; n = n || 10; for (var i = 0; i <= n; i++) out.push(ics(k, th0 + (th1 - th0) * i / n)); return out; }
+    function mirror(p) { return p.map(function (q) { return [-q[0], q[1]]; }); }
+    // ---------- punkty orientacyjne ----------
+    var STERN = { notch: 21.7, angle: 19.7, xs: 10.0, tip: 8.7 };
+    function sternW(y) { return y > STERN.angle ? 1.6 + 0.6 * (y - STERN.angle) / (STERN.notch - STERN.angle) : y > STERN.xs ? 1.2 + 0.4 * (y - STERN.xs) / (STERN.angle - STERN.xs) : 0.35 + 0.85 * (y - STERN.tip) / (STERN.xs - STERN.tip); }
+    var LM = {
+      notch: [0, STERN.notch], xiph: [0, STERN.tip], umb: [0, -5.5],
+      clavR: F([[-1.9, 22.05], [-4.6, 22.55], [-8.0, 22.35], [-11.6, 22.7]]),
+      costalR: F(B.LM.costalR),
+      // łopatka prawa (zarys), kąt dolny na wysokości ok. Th7, grzebień łopatki do wyrostka barkowego
+      scapR: [[-158, 21.3], [-160.5, 18.6], [-155, 15.6], [-146, 14.2], [-136, 15.4], [-124, 17.6], [-113, 19.7], [-118, 21.1], [-140, 21.5], [-158, 21.3]],
+      scapSpine: [[-160, 20.1], [-140, 20.7], [-120, 21.4], [-106, 21.9]],
+      scapTip: [-146, 14.2],
+      // mięsień mostkowo-obojczykowo-sutkowy (lewy; prawy — odbicie): brzeg przedni i tylny, od wyrostka sutkowatego do mostka i obojczyka
+      scmAnt: [[112, 30.4], [84, 28.6], [56, 26.6], [34, 24.4], [16, 23.0], [8, 22.3]],
+      scmPost: [[124, 30.4], [104, 28.6], [78, 26.6], [56, 24.4], [32, 23.0], [19, 22.4]],
+      // linie pachowe po prawej stronie (θ)
+      axAnt: -62, axMid: -90, axPost: -118
+    };
+    LM.clavL = mirror(LM.clavR); LM.costalL = mirror(LM.costalR);
+    function ribHeadY(k) { return H[k]; }   // głowa żebra k przy kręgosłupie (poziom Th k; TK — podpis przekroju)
+    return { id: 'GAM.trunk', Y0: Y0, Y1: Y1, a: a, f: f, c: c, b: b, at: at, nrm: nrm, fx: fx, F: F, ribPath: ribPath, cartPath: cartPath, ribY: ribY, ribHeadY: ribHeadY,
+      ics: ics, icsLine: icsLine, mirror: mirror, STERN: STERN, sternW: sternW, LM: LM, lift: B.lift };
+  })();
   /* =====================================================================
      JELITO GRUBE
      ===================================================================== */
@@ -3997,100 +4090,17 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   var V3 = THREE.Vector3;
 
   /* =====================================================================
-     PRZEŁYK — dostęp operacyjny w esofagektomii: model tułowia (szyja, klatka piersiowa, nadbrzusze) i zestawy dostępów
-     Układ jak w modelu przełyku i powłok brzucha (x+ lewa strona chorego, y+ dogłowowo, z+ do przodu). Skóra: przekroje poprzeczne o połowie
-     szerokości a(y), głębokości przodu f(y) i tyłu b(y) od środka c(y), lekko „kanciaste” w klatce piersiowej (r(θ) = 1 + e·sin²2θ);
-     w nadbrzuszu przód jak w ANAT.BODY (W, D, pępek, kresa biała, uniesienie przy odmie — lift).
-     Punkty na skórze: [θ, y] — θ w stopniach wokół osi ciała: 0 — linia pośrodkowa przednia, −90 — prawa linia pachowa środkowa, +90 — lewa, ±180 — tył;
-     fx(x, y) — θ dla punktu przedniej ściany o współrzędnej x. Żebra (II–XII, obustronnie: głowa przy kręgosłupie, kąt żebra, linie pachowe,
-     koniec przedni; chrząstki II–VI do mostka, VII–X — łuk żebrowy z ANAT.BODY), mostek, obojczyki, łopatka prawa, mięśnie mostkowo-obojczykowo-sutkowe.
-     Zestawy dostępów (ACCESS['eso-…'].torso = TORSO; decyzja autora 2026-11-25): Ivor Lewis i McKeown (oraz Akiyama) — otwarty (laparotomia
+     PRZEŁYK — dostęp operacyjny w esofagektomii: zestawy dostępów na tułowiu GAM (ANAT.GAM.trunk, 03zt-tulow.js — szyja, klatka piersiowa, brzuch;
+     do 13.12.2026 tułów był tutaj jako TORSO). Punkty na skórze: [θ, y] (θ: 0 — linia pośrodkowa przednia, −90 — prawa linia pachowa środkowa,
+     ±180 — tył), w jamie brzusznej [x, y] przeliczane przez fx.
+     Zestawy dostępów (ACCESS['eso-…'].torso = tułów GAM; decyzja autora 2026-11-25): Ivor Lewis i McKeown (oraz Akiyama) — otwarty (laparotomia
      + torakotomia tylno-boczna prawa: Ivor Lewis V, McKeown IV przestrzeń międzyżebrowa), hybrydowy (laparoskopia + torakotomia), małoinwazyjny
      (laparoskopia + torakoskopia; chory na lewym boku), robotyczny (RAMIE, da Vinci Xi; część piersiowa na lewym boku); McKeown i Akiyama — także
      cięcie na szyi po lewej; przezrozworowa — otwarty i laparoskopowy (+ szyja); interpozycja okrężnicy — otwarty (laparotomia + szyja).
      Zestaw: phases — etapy po kolei (part: abd | thx | neck), każdy z cięciami (cuts), trokarami (ports), wejściem przez przestrzeń międzyżebrową
      (ics), planowanym cięciem do wydobycia preparatu (ext) i schematem ułożenia (pose). Ujęcia kamery dla etapów: cams.
      ===================================================================== */
-  var TORSO = (function () {
-    var B = BODY, D2R = Math.PI / 180;
-    function tab(T, y) { if (y >= T[0][0]) return T[0][1]; for (var i = 1; i < T.length; i++) if (y >= T[i][0]) { var a = T[i - 1], b = T[i], u = (y - b[0]) / (a[0] - b[0]); u = u * u * (3 - 2 * u); return b[1] + (a[1] - b[1]) * u; } return T[T.length - 1][1]; }
-    var Y0 = -11, Y1 = 30.6;
-    // szyja (y > 24,5), barki (ok. 21,5), klatka piersiowa, nadbrzusze (y < 8,5 — jak ANAT.BODY)
-    var TA = [[31, 4.7], [27, 4.9], [25.2, 5.3], [24.3, 6.4], [23.4, 9.4], [22.4, 12.6], [21.4, 13.6], [19.5, 13.1], [16, 12.4], [12, 11.6], [9, 11.28]];
-    var TF = [[31, 3.7], [25.2, 3.8], [23.8, 4.3], [22.4, 5.1], [20.5, 6.2], [17, 7.1], [13, 7.25], [10.5, 6.5], [8.5, 5.3]];
-    var TC = [[31, -1.7], [25.2, -1.7], [23.6, -1.3], [22, -0.8], [19, -0.35], [14, 0.1], [9, 0.3]];
-    var TB = [[31, 4.4], [25.2, 4.5], [23.6, 5.4], [22, 6.6], [19, 7.3], [14, 7.3], [9, 6.8], [2, 6.2], [-11, 6.0]];
-    var TE = [[31, 0], [25.5, 0], [23.5, 0.05], [21, 0.08], [11, 0.08], [9, 0]];
-    function a(y) { return y < 9 ? B.W(y) : tab(TA, y); }
-    function f(y) { return y < 8.5 ? B.D(y) : tab(TF, y); }
-    function c(y) { return y < 9 ? B.ZC : tab(TC, y); }
-    function b(y) { return tab(TB, y); }
-    function e(y) { return tab(TE, y); }
-    function base(th, y) { var t = th * D2R, s = Math.sin(t), cs = Math.cos(t), r = 1 + e(y) * Math.pow(Math.sin(2 * t), 2); return [a(y) * s * r, c(y) + (cs >= 0 ? f(y) : b(y)) * cs * r, cs]; }
-    function z0(th, y, k) {   // z skóry z detalami nadbrzusza (pępek, kresa biała) i odmą
-      var p = base(th, y), z = p[1];
-      if (p[2] > 0 && y < 9.5) {
-        var w = sm01((9.5 - y) / 1.5) * sm01(p[2] / 0.3), x = p[0], W = B.W(y), q = Math.max(0, 1 - (x / W) * (x / W));
-        z += w * (B.z(x, y, 0) - (B.ZC + B.D(y) * Math.sqrt(q)));
-        if (k) z += k * w * B.lift(x, y);
-      }
-      return [p[0], z];
-    }
-    function pt(th, y, k) { var q = z0(th, y, k); return new THREE.Vector3(q[0], y, q[1]); }
-    function nrm(th, y, k) {
-      var d = 0.25, dy = 0.03, pa = pt(th + d, y, k).sub(pt(th - d, y, k)), pb = pt(th, y + dy, k).sub(pt(th, y - dy, k));
-      return new THREE.Vector3().crossVectors(pa, pb).normalize();
-    }
-    function at(th, y, off, k) { var p = pt(th, y, k); if (off) p.addScaledVector(nrm(th, y, k), -off); return p; }
-    // θ dla punktu przedniej ściany o współrzędnej x (bisekcja; |θ| ≤ 90)
-    function fx(x, y) { var lo = -90, hi = 90; for (var i = 0; i < 40; i++) { var m = (lo + hi) / 2; if (base(m, y)[0] < x) lo = m; else hi = m; } return (lo + hi) / 2; }
-    function F(pts) { return pts.map(function (p) { return [fx(p[0], p[1]), p[1]]; }); }
-    // ---------- żebra (strona prawa, θ < 0; lewa — odbicie) ----------
-    // H — głowa żebra przy kręgosłupie; dalej kąt żebra, linia pachowa tylna, środkowa, przednia; koniec przedni [x, y]; chrząstka do mostka (y) — II–VI
-    var H = [0, 22.6, 21.2, 19.8, 18.4, 17.1, 15.8, 14.4, 12.9, 11.4, 9.9, 8.0, 6.2];
-    var ANT = { 2: [5.8, 18.0, 19.7], 3: [7.0, 16.2, 18.2], 4: [7.8, 14.3, 16.7], 5: [8.3, 12.3, 15.1], 6: [8.4, 10.6, 13.3], 7: [5.0, 5.8], 8: [7.2, 3.6], 9: [8.8, 1.6], 10: [10.2, -0.4] };
-    var LAT = [[-172, 0], [-150, 0.15], [-120, -0.8], [-90, -2.0], [-65, -3.2]];
-    function ribLat(k) {   // część boczna i tylna: [θ, y]
-      if (k === 11) return [[-172, H[11]], [-150, H[11] - 0.1], [-120, H[11] - 0.8], [-90, H[11] - 2.4], [-72, H[11] - 3.3]];
-      if (k === 12) return [[-172, H[12]], [-150, H[12] - 0.2], [-128, H[12] - 0.9], [-114, H[12] - 1.3]];
-      return LAT.map(function (q) { return [q[0], H[k] + q[1]]; });
-    }
-    function ribPath(k) {   // cała kość żebra [θ, y] (bez chrząstki)
-      var p = ribLat(k), A = ANT[k];
-      if (A) { if (k === 7) p.push([fx(8.6, 9.4), 9.4]); p.push([fx(A[0], A[1]), A[1]]); }
-      return p;
-    }
-    function cartPath(k) {   // chrząstka żebrowa II–VI: od końca przedniego do brzegu mostka
-      var A = ANT[k]; if (!A || A[2] == null) return null;
-      return [[fx(A[0], A[1]), A[1]], [fx((A[0] + 1.3) / 2, (A[1] + A[2]) / 2 + 0.15), (A[1] + A[2]) / 2 + 0.15], [fx(1.35, A[2]), A[2]]];
-    }
-    function interp(p, th) { for (var i = 1; i < p.length; i++) if (th <= Math.max(p[i - 1][0], p[i][0]) && th >= Math.min(p[i - 1][0], p[i][0])) { var u = (th - p[i - 1][0]) / (p[i][0] - p[i - 1][0]); return p[i - 1][1] + (p[i][1] - p[i - 1][1]) * u; } return p[p.length - 1][1]; }
-    function ribY(k, th) { return interp(ribLat(k).concat(k <= 10 && ANT[k] ? [[fx(ANT[k][0], ANT[k][1]), ANT[k][1]]] : []), th); }
-    // przestrzeń międzyżebrowa k (między żebrem k i k+1) w punkcie θ (strona prawa)
-    function ics(k, th) { return [th, (ribY(k, th) + ribY(k + 1, th)) / 2]; }
-    function icsLine(k, th0, th1, n) { var out = []; n = n || 10; for (var i = 0; i <= n; i++) out.push(ics(k, th0 + (th1 - th0) * i / n)); return out; }
-    function mirror(p) { return p.map(function (q) { return [-q[0], q[1]]; }); }
-    // ---------- punkty orientacyjne ----------
-    var STERN = { notch: 21.7, angle: 19.7, xs: 10.0, tip: 8.7 };
-    function sternW(y) { return y > STERN.angle ? 1.6 + 0.6 * (y - STERN.angle) / (STERN.notch - STERN.angle) : y > STERN.xs ? 1.2 + 0.4 * (y - STERN.xs) / (STERN.angle - STERN.xs) : 0.35 + 0.85 * (y - STERN.tip) / (STERN.xs - STERN.tip); }
-    var LM = {
-      notch: [0, STERN.notch], xiph: [0, STERN.tip], umb: [0, -5.5],
-      clavR: F([[-1.9, 22.05], [-4.6, 22.55], [-8.0, 22.35], [-11.6, 22.7]]),
-      costalR: F(B.LM.costalR),
-      // łopatka prawa (zarys), kąt dolny na wysokości ok. Th7, grzebień łopatki do wyrostka barkowego
-      scapR: [[-158, 21.3], [-160.5, 18.6], [-155, 15.6], [-146, 14.2], [-136, 15.4], [-124, 17.6], [-113, 19.7], [-118, 21.1], [-140, 21.5], [-158, 21.3]],
-      scapSpine: [[-160, 20.1], [-140, 20.7], [-120, 21.4], [-106, 21.9]],
-      scapTip: [-146, 14.2],
-      // mięsień mostkowo-obojczykowo-sutkowy (lewy; prawy — odbicie): brzeg przedni i tylny, od wyrostka sutkowatego do mostka i obojczyka
-      scmAnt: [[112, 30.4], [84, 28.6], [56, 26.6], [34, 24.4], [16, 23.0], [8, 22.3]],
-      scmPost: [[124, 30.4], [104, 28.6], [78, 26.6], [56, 24.4], [32, 23.0], [19, 22.4]],
-      // linie pachowe po prawej stronie (θ)
-      axAnt: -62, axMid: -90, axPost: -118
-    };
-    LM.clavL = mirror(LM.clavR); LM.costalL = mirror(LM.costalR);
-    return { Y0: Y0, Y1: Y1, a: a, f: f, c: c, b: b, at: at, nrm: nrm, fx: fx, F: F, ribPath: ribPath, cartPath: cartPath, ribY: ribY, ics: ics, icsLine: icsLine,
-      mirror: mirror, STERN: STERN, sternW: sternW, LM: LM, lift: B.lift };
-  })();
+  var TORSO = BODY.trunk;   // tułów: wspólny model powłok (GAM)
 
   (function () {
     var T = TORSO, F = T.F;
@@ -8619,11 +8629,11 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   var MODEL0 = 64;
   function isFree(c) { return c === K.fat; }
 
-  /* ---------- poziomy kręgów (dla podpisu przekroju): głowy żeber modelu tułowia (Th1–Th12), niżej co 2,8 j.; w układzie powłok ---------- */
+  /* ---------- poziomy kręgów (dla podpisu przekroju): głowy żeber tułowia GAM (ANAT.GAM.trunk.ribHeadY — Th1–Th12), niżej co 2,8 j.; w układzie powłok ---------- */
   var VERT = (function () {
-    var H = [0, 22.6, 21.2, 19.8, 18.4, 17.1, 15.8, 14.4, 12.9, 11.4, 9.9, 8.0, 6.2], V = [];   // jak TORSO (06b): głowy żeber przy kręgosłupie
+    var TR = A.GAM && A.GAM.trunk, V = [];
     [[29.3, 'C3'], [28, 'C4'], [26.7, 'C5'], [25.4, 'C6'], [24.0, 'C7']].forEach(function (q) { V.push(q); });
-    for (var k = 1; k <= 12; k++) V.push([H[k], 'Th' + k]);
+    if (TR) for (var k = 1; k <= 12; k++) V.push([TR.ribHeadY(k), 'Th' + k]);
     [[3.4, 'L1'], [0.6, 'L2'], [-2.2, 'L3'], [-5.0, 'L4'], [-7.8, 'L5'], [-10.4, 'S1'], [-12.0, 'S2'], [-13.6, 'S3'], [-15.0, 'S4'], [-16.2, 'S5'], [-17.4, 'kość guziczna'], [-19.0, 'krocze']].forEach(function (q) { V.push(q); });
     return V;
   })();
@@ -8651,12 +8661,12 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   }
   // odległość ze znakiem od wnętrza klatki (ujemna = wewnątrz), margines m od wewnętrznego brzegu mięśni
   function cageIn(Tr, k, x, z, m) { var xx = x / k, dz = z - Tr.zc, a = M_.atan2(dz, xx); return (M_.sqrt(xx * xx + dz * dz) - (rAt(Tr.r1, a) - m)) * k; }
-  /* ---------- obrys tułowia: model tułowia z esofagektomii (06b, ACCESS[…].torso) — szyja, klatka piersiowa, w jamie brzusznej przód ANAT.BODY ---------- */
+  /* ---------- obrys tułowia: tułów GAM (ANAT.GAM.trunk, 03zt-tulow.js) — szyja, klatka piersiowa, w jamie brzusznej przód ANAT.GAM ---------- */
   var TORSO = null;
   function torso() {
     if (TORSO) return TORSO;
-    var AC = A.ACCESS || {}; for (var k in AC) if (AC[k] && AC[k].torso) { TORSO = AC[k].torso; break; }
-    if (!TORSO) {   // zapas: sama ANAT.BODY (przód) i półelipsa z tyłu
+    TORSO = A.GAM && A.GAM.trunk || null;
+    if (!TORSO) {   // zapas: sama ANAT.GAM (przód) i półelipsa z tyłu
       var B = A.BODY;
       TORSO = { a: B.W, f: B.D, c: function () { return B.ZC; }, b: function () { return 6.0; }, Y0: -18, Y1: 13,
         at: function (th, y) { var t = th * M_.PI / 180, s = M_.sin(t), c = M_.cos(t), x = B.W(y) * s; return new THREE.Vector3(x, y, c >= 0 ? B.z(x, y) : B.ZC + 6.0 * c); } };
@@ -9456,7 +9466,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   var ctPlaneG = new THREE.Group(); ctPlaneG.add(ctPlane, ctEdge); ctPlaneG.visible = false; scene.add(ctPlaneG);
   var ctCv = $('ctCv'), ctCtx = ctCv.getContext('2d'), ctOff = document.createElement('canvas'), ctOffG = ctOff.getContext('2d'), ctImg = null;
   // przeniesienie modelu zabiegu do układu powłok: model = ciało · s + d (jelito cienkie: ACCESS.sb.xf), pozostałe — ten sam układ
-  function ctXF() { var ac = A_.ACCESS && M.an.access && A_.ACCESS[M.an.access]; return ac && ac.xf ? ac.xf : { s: 1, d: [0, 0, 0] }; }
+  function ctXF() { return A_.GAM.xfOf(A_.ACCESS && M.an.access && A_.ACCESS[M.an.access]); }   // położenie modelu zabiegu w układzie GAM
   function ctBodyY(y) { return (y - ct.xf.d[1]) / ct.xf.s; }
   // opis zabiegu dla ANAT.CT: próbki osi narządów rurowych i litych (stan w kadrze TK), otwory stomii, narządy modelu zastępujące narządy tła
   function ctOpts() {
@@ -15033,7 +15043,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   TOOL_EXT.breast = makeBreast;
   /* ---------- WSPÓLNY MODEL ŚCIANY (GAM) — część rysunkowa (ANAT.GAM = ANAT.BODY: warstwy, kolory, naczynia, nerwy; 03z-powloki.js). Używają go slajd „Dostęp”
      (12-dostep: tylko lod 0 — skóra, punkty orientacyjne, mięśnie proste, naczynia nabrzuszne), przekrój w herniologii (12-przepukliny), pachwina
-     (12-pachwina) i przeszczepienie nerki (12-nerka). Tu: materiały w kolorach modelu, wybór struktur według poziomu szczegółu (lod), rury naczyń
+     (12-pachwina), przeszczepienie nerki (12-nerka) i tułów esofagektomii (12-przelyk-dostep: gamTrunk). Tu: materiały w kolorach modelu, wybór struktur według poziomu szczegółu (lod), rury naczyń
      (tętnica i żyła obok siebie) w dowolnym odwzorowaniu (x, y, głębokość) → punkt, oraz wyróżniona siatka chirurgiczna (dzianina z oczkami,
      świecąca, z obramowaniem) — jedna dla wszystkich zabiegów. ---------- */
   function wallCol(id) { return A.BODY.COL[id] || id; }
@@ -15091,7 +15101,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
      odsunięcie mięśni prostych z naczyniami (ubytek w linii białej; ACCESS[…].rect); skinA(x, y) — mnożnik krycia skóry (0 — skórę w tym miejscu rysuje
      zabieg); holes — otwory [{ c: [x, y], rx, ry }] (wierzchołki w środku przesunięte na brzeg); op — mnożnik przezroczystości; k — stałe uniesienie
      powłok odmą (BODY.at; widok laparoskopowy pachwiny: 3); morph — odma zmienna (setK(0–1), slajd „Dostęp”); res — gęstość siatek (gładszy brzeg
-     okna); behind — skóra cofnięta w buforze głębi (na styku wygrywa bryła zabiegu).
+     okna); behind — skóra cofnięta w buforze głębi (na styku wygrywa bryła zabiegu); noSkin — bez skóry (skórę rysuje tułów GAM — gamTrunk).
      Wynik: grp, mats, skin (siatka skóry), rectM ({ '1': lewy, '-1': prawy } — wyróżnienie strony dostępu), setK(k), refresh(off, disp) — nowe
      uwypuklenie i odsunięcie, setClip(fn), fade(f) — przygaszenie (część usunięta przekrojem). ---------- */
   function gamNo() { return false; }
@@ -15147,9 +15157,9 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       var S = gamSurf(NY, NX, fXY, dep, alphaFn, o.holes, part); track(S.g); S.reidx(clip); fill(S);
       S.mesh = new THREE.Mesh(S.g, m); S.mesh.userData.gam = part; grp.add(S.mesh); surfs.push(S); return S;
     }
-    var skinM = mat('#ffffff', 0.74, { vertexColors: true, roughness: 0.85 });
-    if (o.behind) { skinM.polygonOffset = true; skinM.polygonOffsetFactor = 2; skinM.polygonOffsetUnits = 4; }
-    var skin = surf(Math.round(72 * RES), Math.round(52 * RES), gamSkinXY, function (x, y) { return off(x, y); },
+    var skinM = o.noSkin ? null : mat('#ffffff', 0.74, { vertexColors: true, roughness: 0.85 });
+    if (o.behind && skinM) { skinM.polygonOffset = true; skinM.polygonOffsetFactor = 2; skinM.polygonOffsetUnits = 4; }
+    var skin = o.noSkin ? null : surf(Math.round(72 * RES), Math.round(52 * RES), gamSkinXY, function (x, y) { return off(x, y); },
       function (v, u) { var a = gamSkinA(v, u); if (o.skinA) { var q = gamSkinXY(v, u); a *= o.skinA(q[0], q[1]); } return a; }, skinM, 'skin');
     // mięśnie proste: osobny materiał dla każdej strony (slajd „Dostęp”: wyróżniony mięsień, przez który się wchodzi)
     var rectM = { '1': mat(wallCol('rect'), 0.24), '-1': mat(wallCol('rect'), 0.24) };
@@ -15191,7 +15201,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     }
     build();
     track({ dispose: function () { dyn.forEach(function (x) { x.geometry.dispose(); }); } });   // przewody przebudowywane — sprzątane z modelem
-    return { grp: grp, mats: mats, skin: skin.mesh, rectM: rectM,
+    return { grp: grp, mats: mats, skin: skin && skin.mesh, rectM: rectM,
       setK: function (k) { if (!MORPH || Math.abs(k - kNow) < 1e-4) return; kNow = k; surfs.forEach(function (S) { mix(S.g); S.g.computeVertexNormals(); S.g.computeBoundingSphere(); }); dyn.forEach(function (x) { mix(x.geometry); x.geometry.computeBoundingSphere(); }); place(); },
       refresh: function (f, dp) { off = f || off; if (dp) disp = dp; surfs.forEach(fill); build(); },
       setClip: function (fn) { clip = fn; surfs.forEach(function (S) { S.reidx(clip); }); build(); },
@@ -15199,41 +15209,41 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   }
   // dawna nazwa (herniologia, przeszczepienie nerki) — ten sam GAM
   function wallTorso(o) { return gamWall(o); }
-
-
-  /* ---------- slajd „Dostęp” w esofagektomii (ANAT.ACCESS[…].torso — model tułowia z 06b-przelyk-dostep.js): skóra szyi, klatki piersiowej
-     i nadbrzusza, żebra z chrząstkami, mostek, obojczyki, łopatka prawa, mięśnie mostkowo-obojczykowo-sutkowe, łuk żebrowy, pępek, linie pachowe.
-     Zestaw dostępu składa się z etapów (phases: jama brzuszna, prawa klatka piersiowa, szyja); oś m slajdu (−1 → −0,02) dzielona równo między etapy,
-     na początku etapu kamera przechodzi do jego ujęcia (X.cams[part]), etap piersiowy pokazuje schemat ułożenia na lewym boku (#pose).
-     W etapie: cięcia rysowane i rany rozchylane, trokary wprowadzane po kolei (oś ku polu operacyjnemu), odma unosi powłoki brzucha, wejście
-     przez przestrzeń międzyżebrową (linia przerywana), planowane cięcie do wydobycia preparatu. Elementy etapów wcześniejszych zostają. ---------- */
-  var TORSO_TGT = { abd: [0.6, 5.0, -0.5], thx: [-0.4, 15.0, -3.0], neck: [0, 24, -2] };
-  function accessTorsoAttach(key) {
-    var X = A.ACCESS[key], T = X.torso, grp = new THREE.Group(), morphs = [], labels = [], LMk = T.LM;
+  /* ---------- GAM — tułów (ANAT.GAM.trunk, 03zt-tulow.js; etap 2 GAM, 13.12.2026): skóra dookoła ciała od podbrzusza do szyi (siatka θ × y, zanikanie
+     u góry i u dołu, odma), żebra II–XII z chrząstkami II–VI, mostek, obojczyki, łopatka prawa, mięśnie mostkowo-obojczykowo-sutkowe, wcięcie szyjne
+     mostka, linie pachowe po prawej. Przednia ściana brzucha (mięśnie proste, naczynia nabrzuszne, łuki żebrowe, pępek, kolce, grzebienie, więzadła
+     pachwinowe) — gamWall({ noSkin: true }) w tym samym układzie: poniżej y 9 skóra tułowia leży na skórze GAM. Używa: slajd „Dostęp” esofagektomii
+     (12-przelyk-dostep). Opcje: op — mnożnik przezroczystości. Wynik: grp, mats, skin, setK(k) — odma (0–1); materiały i grupy przygaszane przez zabieg
+     (ribR, ribL — żebra prawe i lewe, cartM — chrząstki, boneM — mostek i obojczyki, scmL, scmR, scapG — łopatka, axG — linie pachowe); pomocnicze:
+     P([θ, y], off, k) — punkt skóry, curve(pts, off, k, n) — krzywa na skórze ({ pts, uv }), tube(pts, off, r, k, closed) — rura po skórze.
+     Znaczniki userData.gam: 'skin', 'bone', 'mus', 'lm'. ---------- */
+  function gamTrunk(o) {
+    o = o || {}; var T = A.GAM.trunk, LMk = T.LM, grp = new THREE.Group(), K = o.op == null ? 1 : o.op, mats = [];
+    grp.userData.gam = 'trunk';
     function P(q, off, k) { return T.at(q[0], q[1], off || 0, k || 0); }
-    function mat(col, op, extra) { var m = track(new THREE.MeshStandardMaterial(Object.assign({ color: col, roughness: 0.7, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide }, extra || {}))); m.userData.op = op; return m; }
-    function morphGeo(build, sheet) { var g0 = track(build(0)), g1 = build(1); morphs.push({ g: g0, a: Float32Array.from(g0.attributes.position.array), b: Float32Array.from(g1.attributes.position.array), sheet: sheet }); g1.dispose(); return g0; }
-    // krzywa na skórze z punktów [θ, y]: gładka w układzie (θ, y), próbkowana i rzutowana na skórę (z normalnymi do ran)
-    function skinCurve(pts, off, k, n) {
+    function mat(col, op, extra) { var m = track(new THREE.MeshStandardMaterial(Object.assign({ color: col, roughness: 0.7, transparent: true, opacity: op * K, depthWrite: false, side: THREE.DoubleSide }, extra || {}))); m.userData.op = op * K; mats.push(m); return m; }
+    function add(g, m, part, to) { var me = new THREE.Mesh(g, m); g.userData.gam = part; me.userData.gam = part; (to || grp).add(me); return me; }
+    // krzywa na skórze z punktów [θ, y]: gładka w układzie (θ, y), próbkowana i rzutowana na skórę
+    function curve(pts, off, k, n) {
       var c2 = new THREE.CatmullRomCurve3(pts.map(function (q) { return new V3(q[0], q[1], 0); }), false, 'centripetal'), out = [], uv = [];
       n = n || Math.max(16, pts.length * 12);
       for (var i = 0; i <= n; i++) { var q = c2.getPointAt(i / n); uv.push([q.x, q.y]); out.push(P([q.x, q.y], off, k)); }
       return { pts: out, uv: uv };
     }
-    function tubeOn(pts, off, r, k, closed) { var sc = skinCurve(pts, off, k); return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sc.pts, !!closed, 'centripetal'), sc.pts.length * 2, r, 6, !!closed); }
-    function lab(name, sub, col, kind, fn, parts) { var L = { el: mkLabel(name, sub, col, kind), fn: fn, alpha: 0, parts: parts }; labels.push(L); return L; }
-    // ---------- skóra: siatka (θ, y), zanikanie u góry (szyja) i u dołu (podbrzusze) ----------
+    function tube(pts, off, r, k, closed) { var sc = curve(pts, off, k); return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sc.pts, !!closed, 'centripetal'), sc.pts.length * 2, r, 6, !!closed); }
+    // skóra: siatka (θ, y) od dołu skóry GAM do szyi, zanikanie u góry i u dołu; odma — położenia bez odmy (ma) i przy pełnej (mb)
+    var NX = 120, NY = Math.round((T.Y1 - T.Y0) / 0.315);
     function skinGeo(k) {
-      var NX = 120, NY = 132, pos = [], col = [], idx = [], base = new THREE.Color(ACC_SKIN);
+      var nv = (NY + 1) * (NX + 1), pos = new Float32Array(nv * 3), col = new Float32Array(nv * 4), idx = [], c0 = new THREE.Color(wallCol('skin'));
       for (var i = 0; i <= NY; i++) for (var j = 0; j <= NX; j++) {
-        var y = T.Y0 + (T.Y1 - T.Y0) * i / NY, th = -180 + 360 * j / NX, p = P([th, y], 0, k);
-        pos.push(p.x, p.y, p.z); col.push(base.r, base.g, base.b, sm((y - T.Y0) / 3.2) * sm((T.Y1 - y) / 1.6));
+        var y = T.Y0 + (T.Y1 - T.Y0) * i / NY, p = P([-180 + 360 * j / NX, y], 0, k), q = i * (NX + 1) + j;
+        pos.set([p.x, p.y, p.z], q * 3); col.set([c0.r, c0.g, c0.b, sm((y - T.Y0) / 1.6) * sm((T.Y1 - y) / 1.6)], q * 4);
       }
       for (var i2 = 0; i2 < NY; i2++) for (var j2 = 0; j2 < NX; j2++) { var a0 = i2 * (NX + 1) + j2, b0 = a0 + NX + 1; idx.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1); }
-      var g = new THREE.BufferGeometry(); g.setIndex(idx); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.computeVertexNormals(); return g;
+      var g = new THREE.BufferGeometry(); g.setIndex(idx); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 4)); g.computeVertexNormals(); return g;
     }
-    var skinM = mat('#ffffff', 0.62, { vertexColors: true, roughness: 0.85, side: THREE.FrontSide });
-    grp.add(new THREE.Mesh(morphGeo(skinGeo, true), skinM));
+    var skinG = track(skinGeo(0)), g1 = skinGeo(1); skinG.userData.ma = Float32Array.from(skinG.attributes.position.array); skinG.userData.mb = Float32Array.from(g1.attributes.position.array); g1.dispose();
+    var skin = add(skinG, mat('#ffffff', 0.62, { vertexColors: true, roughness: 0.85, side: THREE.FrontSide }), 'skin');
     // płat na skórze ograniczony wielokątem [θ, y] (łopatka) albo pas między dwiema krzywymi (mięsień mostkowo-obojczykowo-sutkowy)
     function inPoly(q, poly) { var ins = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { var a = poly[i], b = poly[j]; if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0]) ins = !ins; } return ins; }
     function patchGeo(poly, off) {
@@ -15244,47 +15254,66 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       var g = new THREE.BufferGeometry(); g.setIndex(idx); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g;
     }
     function bandGeo(e1, e2, off) {
-      var c1 = skinCurve(e1, 0, 0, 40).uv, c2 = skinCurve(e2, 0, 0, 40).uv, NU = 6, pos = [], idx = [];
+      var c1 = curve(e1, 0, 0, 40).uv, c2 = curve(e2, 0, 0, 40).uv, NU = 6, pos = [], idx = [];
       for (var i = 0; i <= 40; i++) for (var j = 0; j <= NU; j++) { var u = j / NU, w = Math.sin(Math.PI * u), p = P([c1[i][0] + (c2[i][0] - c1[i][0]) * u, c1[i][1] + (c2[i][1] - c1[i][1]) * u], off + 0.25 * w); pos.push(p.x, p.y, p.z); }
       for (var i2 = 0; i2 < 40; i2++) for (var j2 = 0; j2 < NU; j2++) { var a0 = i2 * (NU + 1) + j2, b0 = a0 + NU + 1; idx.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1); }
       var g = new THREE.BufferGeometry(); g.setIndex(idx); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g;
     }
-    // ---------- kości: żebra (II–XII obustronnie), chrząstki II–VI, mostek, obojczyki, łopatka prawa ----------
-    // żebra: prawe wyraźne w etapie piersiowym, w pozostałych etapach słabo widoczne (nie zasłaniają narządów)
-    var boneM = mat('#e6dfcb', 0.4), ribR = mat('#e6dfcb', 0.3), ribL = mat('#e6dfcb', 0.3), cartM = mat('#cfd8de', 0.3), lmM = mat('#7d6152', 0.85);
+    // kości: żebra II–XII obustronnie, chrząstki II–VI, mostek (rękojeść, trzon, wyrostek mieczykowaty), obojczyki
+    var boneM = mat('#e6dfcb', 0.4), ribR = mat('#e6dfcb', 0.3), ribL = mat('#e6dfcb', 0.3), cartM = mat('#cfd8de', 0.3), lmM = mat(wallCol('lm'), 0.85);
     for (var rk = 2; rk <= 12; rk++) {
       var rp = T.ribPath(rk), cp = T.cartPath(rk);
-      grp.add(new THREE.Mesh(track(tubeOn(rp, 0.5, 0.13, 0)), ribR)); grp.add(new THREE.Mesh(track(tubeOn(T.mirror(rp), 0.5, 0.13, 0)), ribL));
-      if (cp) [cp, T.mirror(cp)].forEach(function (pp) { grp.add(new THREE.Mesh(track(tubeOn(pp, 0.45, 0.1, 0)), cartM)); });
+      add(track(tube(rp, 0.5, 0.13, 0)), ribR, 'bone'); add(track(tube(T.mirror(rp), 0.5, 0.13, 0)), ribL, 'bone');
+      if (cp) [cp, T.mirror(cp)].forEach(function (pp) { add(track(tube(pp, 0.45, 0.1, 0)), cartM, 'bone'); });
     }
-    // mostek: pas między brzegami (rękojeść, trzon, wyrostek mieczykowaty)
     (function () {
       var S = T.STERN, N = 30, pos = [], idx = [];
       for (var i = 0; i <= N; i++) { var y = S.tip + (S.notch - S.tip) * i / N, w = T.sternW(y); [-1, 0, 1].forEach(function (u) { var p = P([T.fx(u * w, y), y], 0.42); pos.push(p.x, p.y, p.z); }); }
       for (var i2 = 0; i2 < N; i2++) for (var j2 = 0; j2 < 2; j2++) { var a0 = i2 * 3 + j2, b0 = a0 + 3; idx.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1); }
       var g = track(new THREE.BufferGeometry()); g.setIndex(idx); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
-      grp.add(new THREE.Mesh(g, boneM));
+      add(g, boneM, 'bone');
     })();
-    [LMk.clavR, LMk.clavL].forEach(function (pp) { grp.add(new THREE.Mesh(track(tubeOn(pp, 0.35, 0.22, 0)), boneM)); });
-    // łopatka prawa — tylko w etapie piersiowym (z przodu, przez skórę, myliłaby)
+    [LMk.clavR, LMk.clavL].forEach(function (pp) { add(track(tube(pp, 0.35, 0.22, 0)), boneM, 'bone'); });
+    // łopatka prawa (zarys, grzebień) — zabieg pokazuje ją tylko w widoku z boku
     var scapG = new THREE.Group(), scapM = mat('#d6c6a4', 0.42), scapLineM = mat('#7d6a4c', 0.9); grp.add(scapG);
-    scapG.add(new THREE.Mesh(track(patchGeo(LMk.scapR, 0.4)), scapM));
-    scapG.add(new THREE.Mesh(track(tubeOn(LMk.scapR, 0.3, 0.075, 0, true)), scapLineM));
-    scapG.add(new THREE.Mesh(track(tubeOn(LMk.scapSpine, 0.3, 0.1, 0)), scapLineM));
-    // mięśnie mostkowo-obojczykowo-sutkowe (lewy wyróżniany w etapie szyjnym)
+    add(track(patchGeo(LMk.scapR, 0.4)), scapM, 'bone', scapG);
+    add(track(tube(LMk.scapR, 0.3, 0.075, 0, true)), scapLineM, 'bone', scapG);
+    add(track(tube(LMk.scapSpine, 0.3, 0.1, 0)), scapLineM, 'bone', scapG);
+    // mięśnie mostkowo-obojczykowo-sutkowe
     var scmL = mat('#b04a42', 0.22), scmR = mat('#b04a42', 0.16);
-    grp.add(new THREE.Mesh(track(bandGeo(LMk.scmAnt, LMk.scmPost, 0.15)), scmL));
-    grp.add(new THREE.Mesh(track(bandGeo(T.mirror(LMk.scmAnt), T.mirror(LMk.scmPost), 0.15)), scmR));
-    // łuki żebrowe, wyrostek mieczykowaty, wcięcie szyjne, pępek (powłoki brzucha unoszone przy odmie)
-    [LMk.costalR, LMk.costalL].forEach(function (pp) { grp.add(new THREE.Mesh(morphGeo(function (k) { return tubeOn(pp, -0.03, 0.05, k); }), lmM)); });
-    var dot = track(new THREE.SphereGeometry(0.16, 12, 9)), dots = [];
-    [LMk.xiph, LMk.notch].forEach(function (q) { var s = new THREE.Mesh(dot, lmM); grp.add(s); dots.push({ s: s, q: q }); });
-    var umb = new THREE.Mesh(track(new THREE.TorusGeometry(0.32, 0.07, 6, 20)), mat('#8a5f50', 0.9)); grp.add(umb);
-    // linie pachowe po prawej stronie (przerywane; etap piersiowy)
+    add(track(bandGeo(LMk.scmAnt, LMk.scmPost, 0.15)), scmL, 'mus');
+    add(track(bandGeo(T.mirror(LMk.scmAnt), T.mirror(LMk.scmPost), 0.15)), scmR, 'mus');
+    // wcięcie szyjne mostka (wyrostek mieczykowaty, łuki żebrowe i pępek — gamWall)
+    add(track(new THREE.SphereGeometry(0.16, 12, 9)), lmM, 'lm').position.copy(P(LMk.notch, -0.04));
+    // linie pachowe po prawej stronie (przerywane)
     var axG = new THREE.Group(), axM = mat('#56636f', 0.5, { depthWrite: true }); grp.add(axG);
-    [LMk.axAnt, LMk.axMid, LMk.axPost].forEach(function (th) {
-      for (var y = 19.6; y > 6.6; y -= 1.1) axG.add(new THREE.Mesh(track(tubeOn([[th, y], [th, y - 0.55]], -0.03, 0.035, 0)), axM));
-    });
+    [LMk.axAnt, LMk.axMid, LMk.axPost].forEach(function (th) { for (var y = 19.6; y > 6.6; y -= 1.1) add(track(tube([[th, y], [th, y - 0.55]], -0.03, 0.035, 0)), axM, 'lm', axG); });
+    var kNow = 0;
+    return { grp: grp, mats: mats, skin: skin, ribR: ribR, ribL: ribL, cartM: cartM, boneM: boneM, scmL: scmL, scmR: scmR, scapG: scapG, axG: axG, P: P, curve: curve, tube: tube,
+      setK: function (k) {
+        if (Math.abs(k - kNow) < 1e-4) return; kNow = k;
+        var a = skinG.userData.ma, b = skinG.userData.mb, Pp = skinG.attributes.position.array; for (var i = 0; i < Pp.length; i++) Pp[i] = a[i] + (b[i] - a[i]) * k;
+        skinG.attributes.position.needsUpdate = true; skinG.computeVertexNormals(); skinG.computeBoundingSphere();
+      } };
+  }
+
+
+  /* ---------- slajd „Dostęp” w esofagektomii (ANAT.ACCESS[…].torso — tułów GAM, ANAT.GAM.trunk): powłoki z GAM (gamTrunk — skóra szyi, klatki piersiowej
+     i brzucha, żebra z chrząstkami, mostek, obojczyki, łopatka prawa, mięśnie mostkowo-obojczykowo-sutkowe, linie pachowe; gamWall bez skóry — mięśnie
+     proste, naczynia nabrzuszne, łuki żebrowe, pępek, kolce, grzebienie, więzadła pachwinowe).
+     Zestaw dostępu składa się z etapów (phases: jama brzuszna, prawa klatka piersiowa, szyja); oś m slajdu (−1 → −0,02) dzielona równo między etapy,
+     na początku etapu kamera przechodzi do jego ujęcia (X.cams[part]), etap piersiowy pokazuje schemat ułożenia na lewym boku (#pose).
+     W etapie: cięcia rysowane i rany rozchylane, trokary wprowadzane po kolei (oś ku polu operacyjnemu), odma unosi powłoki brzucha, wejście
+     przez przestrzeń międzyżebrową (linia przerywana), planowane cięcie do wydobycia preparatu. Elementy etapów wcześniejszych zostają. ---------- */
+  var TORSO_TGT = { abd: [0.6, 5.0, -0.5], thx: [-0.4, 15.0, -3.0], neck: [0, 24, -2] };
+  function accessTorsoAttach(key) {
+    var X = A.ACCESS[key], T = X.torso, grp = new THREE.Group(), labels = [], LMk = T.LM;
+    // powłoki: tułów GAM (skóra szyi, klatki i brzucha, żebra, mostek, obojczyki, łopatka, mięśnie MOS, linie pachowe) i przednia ściana brzucha GAM
+    // (mięśnie proste, naczynia nabrzuszne, łuki żebrowe, pępek, kolce, grzebienie, więzadła pachwinowe) — 12-powloki.js
+    var GT = gamTrunk(), GW = gamWall({ morph: true, noSkin: true }); grp.add(GT.grp, GW.grp);
+    var P = GT.P, skinCurve = GT.curve, tubeOn = GT.tube, ribR = GT.ribR, ribL = GT.ribL, cartM = GT.cartM, scmL = GT.scmL, scapG = GT.scapG, axG = GT.axG;
+    function mat(col, op, extra) { var m = track(new THREE.MeshStandardMaterial(Object.assign({ color: col, roughness: 0.7, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide }, extra || {}))); m.userData.op = op; return m; }
+    function lab(name, sub, col, kind, fn, parts) { var L = { el: mkLabel(name, sub, col, kind), fn: fn, alpha: 0, parts: parts }; labels.push(L); return L; }
     var LL = [
       lab('Prawa strona chorego', '', '#56636f', 'ghost', function () { return P([-82, 21.2], -0.4); }, ['all', 'abd']),
       lab('Lewa strona chorego', '', '#56636f', 'ghost', function () { return P([82, 21.2], -0.4); }, ['all', 'abd']),
@@ -15352,13 +15381,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
         }
       });
     });
-    var lastK = -1;
-    function setK(k) {
-      if (Math.abs(k - lastK) < 1e-4) return; lastK = k;
-      morphs.forEach(function (q) { var Pp = q.g.attributes.position.array; for (var i = 0; i < Pp.length; i++) Pp[i] = q.a[i] + (q.b[i] - q.a[i]) * k; q.g.attributes.position.needsUpdate = true; if (q.sheet) q.g.computeVertexNormals(); q.g.computeBoundingSphere(); });
-      dots.forEach(function (d) { d.s.position.copy(P(d.q, -0.04, k)); });
-      umb.position.copy(P(LMk.umb, -0.02, k)); umb.quaternion.setFromUnitVectors(new V3(0, 0, 1), T.nrm(LMk.umb[0], LMk.umb[1], k));
-    }
+    function setK(k) { GT.setK(k); GW.setK(k); }
     // podział osi m między etapy
     var M0 = -0.97, M1 = -0.03;
     function phaseOf(set, m) { var n = set.phases.length, L = (M1 - M0) / n, i = Math.max(0, Math.min(n - 1, Math.floor((m - M0) / L))); return { i: i, u: clamp01((m - M0 - i * L) / L) }; }
@@ -15366,7 +15389,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       var q = X.cams[part] || X.cam, asp = view.w / view.h, pv = asp < 1, D = fitDist(asp);
       return { t: new V3().fromArray(pv && q.tp ? q.tp : q.t), az: q.az, el: q.el, d: D * (pv && q.kp ? q.kp : q.k) };
     }
-    var tool = { d: { type: 'dostep' }, grp: grp, overlay: false, labels: labels, sets: SETS, torso: true, pose: null, ph: -1,
+    var tool = { d: { type: 'dostep' }, grp: grp, skin: GT.skin, overlay: false, labels: labels, sets: SETS, torso: true, pose: null, ph: -1,
       update: function (m) {
         var on = m < -0.001 && !SPLIT.on; grp.visible = on;
         if (!on) { labels.forEach(function (L) { L.alpha = 0; }); return; }
@@ -15383,6 +15406,8 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
         ribR.userData.op = part === 'thx' ? 0.55 : part === 'all' ? 0.3 : 0.14; ribL.userData.op = part === 'all' ? 0.3 : 0.12; cartM.userData.op = part === 'thx' || part === 'neck' ? 0.14 : 0.24;
         grp.traverse(function (o) { if (o.material && o.material.userData && o.material.userData.op != null) o.material.opacity = o.material.userData.op * vis; });
         axG.visible = part === 'thx'; scapG.visible = part === 'thx';
+        // przednia ściana brzucha GAM: mięśnie proste i naczynia nabrzuszne tylko w etapie brzusznym (z boku i na szyi zasłaniałyby pole); punkty orientacyjne zawsze
+        GW.grp.children.forEach(function (o) { if (o.userData.gam === 'rect' || o.userData.gam === 'ves') o.visible = part === 'all' || part === 'abd'; });
         Object.keys(SETS).forEach(function (id) { SETS[id].g.visible = !!set && SETS[id] === set; });
         LL.forEach(function (L) { L.anchor = L.fn(k); L.alpha = vis > 0.5 && L.parts.indexOf(part) >= 0 ? 1 : 0; });
         Object.keys(SETS).forEach(function (id) { SETS[id].phases.forEach(function (Ph) { Ph.cuts.forEach(function (c) { c.L.alpha = 0; }); Ph.ports.forEach(function (Pp) { Pp.L.alpha = 0; }); if (Ph.ics) Ph.ics.L.alpha = 0; if (Ph.ext) Ph.ext.L.alpha = 0; }); });
