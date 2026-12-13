@@ -6,7 +6,7 @@
       Narządy górnego piętra w plikach kategorii (01, 02, 05, 06, 07, 07g, 07w) są zapisane w „układzie modelu”: tak jak przed poprawką.
       Tu każdy punkt zabiegów z listy ANAT.UPPER.procs przechodzi przez pole przesunięcia p → ANAT.UPPER.p(p): y + dy · w(x, y).
       w = 1 w obrębie górnego piętra (żołądek bez dna, dwunastnica, trzustka, śledziona, pień trzewny i jego gałęzie, początek jelita czczego),
-      ku górze maleje do 0 (dno żołądka pod kopułą przepony, wpust, przełyk piersiowy i szyja zostają), po prawej stronie
+      ku górze maleje do 0 (dno żołądka tylko ok. 0,4 j. wyżej, przełyk piersiowy i szyja zostają), po prawej stronie
       (wnęka wątroby, pęcherzyk) wygasa niżej — wątroba (ANAT.LIVER), nerki i nadnercza (ANAT.ADRENAL) się nie ruszają;
       ku dołowi też wygasa (lo): pętle jelita w miednicy, kątnica, odbytnica i krocze zostają, pole jest ciągłe (narządy nie rozrywają się).
       Okrężnica poprzeczna przy krzywiźnie większej i zagięcia idą w górę razem z żołądkiem.
