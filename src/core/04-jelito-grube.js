@@ -87,7 +87,7 @@
       ],
       marks: marks,
       endTarget: { pre: ICV },
-      endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia' },
+      endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia', post: 'Jelito kręte — koniec modelu' },
       routePost: iso ? [{ obj: 'colon', from: [5.6, 6.6, 1.0], to: [0.2, 3.5, 2.8], note: 'Poprzecznica w stronę zespolenia' }, { obj: 'ti', from: [-0.2, 2.5, 4.0], to: [-3.6, 0.6, 3.4], note: 'Bokiem do jelita krętego — bez zawracania' }]
         : [{ obj: 'colon', from: [5.6, 6.6, 1.0], to: [-2.4, 4.3, 2.6], note: 'Poprzecznica w stronę zespolenia' }, { obj: 'ti', from: [-2.4, 3.1, 3.9], to: [3.0, 0.4, 3.4], note: 'Zawrócenie o 180° do jelita krętego' }]
     };
@@ -159,7 +159,7 @@
       sideGia: { at: g0.toArray(), j: (anti ? gT.clone() : gT.clone().negate()).toArray(), s: gS.toArray(), ta: anti ? { at: along(tdA, MID).toArray(), j: taN.toArray(), s: C_COL.getTangentAt(tX + tdA).toArray() } : null },
       sideSut: anti ? null : { pts: sut, n: up.toArray() },
       endTarget: { pre: ICV },
-      endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia' },
+      endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia', post: 'Jelito kręte — koniec modelu' },
       routePost: anti
         ? [{ obj: 'colon', from: [7.2, 7.4, -0.4], to: along(0.024, 0).toArray(), note: 'Lewa część poprzecznicy do wspólnego światła' },   // przejście w środku linii zszywek, z dala od zwężonych końców
           { obj: 'ti', from: along(0.024, 1.72).toArray(), to: [6.0, -2.0, 2.2], note: 'Zawrócenie o 180° do jelita krętego' }]
@@ -534,7 +534,7 @@
       objects: (o.keepObjs || []).concat([prox]).concat(o.specs).concat([
         colObj('rect', o.tD, 1, { name: o.stumpName || 'Odbytnica', postName: o.stumpPost || 'Kikut odbytnicy', color: COLC.rect, post: { path: J.D.s.path, r: J.D.rPost }, morph: [1.2, 1.6],
           opacity: [[2.05, 1], [2.2, 0.35], [2.85, 0.35], [3, 1]] })]),
-      marks: marks, endTarget: { pre: ICV }, endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia' },
+      marks: marks, endTarget: { pre: ICV }, endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia', post: o.endPost },
       routePost: route
     };
   }
@@ -576,7 +576,7 @@
       proxObj: function (J) { return colObj('prox', 0, tA, { name: 'Okrężnica', post: { path: J.proxPath, r: J.proxR }, morph: [2, 2.6] }); },
       specs: [colSpec('specS', tA, tD, 'Esica i odbytnica (preparat)')],
       routeNotes: [kind === 'side' ? 'Kikut odbytnicy — zespolenie na przedniej ścianie, powyżej ślepy szczyt kikuta' : 'Kikut odbytnicy — pierścień zszywek i linia zamknięcia kikuta', 'Za zespoleniem — początek okrężnicy zstępującej'],
-      routeTo: [5.2, -9.0, 0.6]
+      routeTo: [5.2, -9.0, 0.6], endPost: 'Okrężnica zstępująca — koniec modelu'
     });
   }
 
@@ -606,7 +606,7 @@
       keepObjs: [tiObj({}), appObj({})],
       proxObj: function (J) { return colObj('prox', 0, tP, { name: 'Okrężnica', post: { path: J.proxPath, r: J.proxR }, morph: [2, 2.6] }); },
       specs: [colSpec('specS', tP, tD, 'Esica (preparat)')],
-      routeNotes: ['Odbytnica — pierścień zszywek z linią kikuta po obu stronach', 'Za zespoleniem — zstępnica'], routeTo: [7.6, -3.0, -0.4], endoTitle: 'Kolonoskopia po operacji'
+      routeNotes: ['Odbytnica — pierścień zszywek z linią kikuta po obu stronach', 'Za zespoleniem — zstępnica'], routeTo: [7.6, -3.0, -0.4], endPost: 'Okrężnica zstępująca — koniec modelu', endoTitle: 'Kolonoskopia po operacji'
     });
   }
 
@@ -685,7 +685,7 @@
       proxObj: function (J) { return colObj('prox', 0, tt, { name: 'Okrężnica', post: { path: J.proxPath, r: J.proxR }, morph: [2, 2.7] }); },
       specs: [colSpec('specS', tt, tSg2, 'Lewa połowa okrężnicy (preparat)', [[1.15, [0, 0, 0]], [1.9, [7, 1, 5]]])],
       stumpName: 'Esica i odbytnica', stumpPost: 'Kikut esicy',
-      routeNotes: ['Odbytnica i esica — pierścień zszywek z linią kikuta po obu stronach', 'Za zespoleniem — poprzecznica'], routeTo: 0.9, endoTitle: 'Kolonoskopia po operacji'
+      routeNotes: ['Odbytnica i esica — pierścień zszywek z linią kikuta po obu stronach', 'Za zespoleniem — poprzecznica'], routeTo: 0.9, endPost: 'Poprzecznica — koniec modelu', endoTitle: 'Kolonoskopia po operacji'
     });
   })();
 
@@ -737,7 +737,7 @@
       marks: marks,
       sideGia: { at: q(1.3, SEP / 2), j: (iso ? d.clone().negate() : d).toArray(), s: sm, ta: iso ? null : { at: q(-0.75, SEP / 2), j: sm, s: dm } },
       sideSut: iso ? { pts: [q(3.0, -0.9, 0.7), q(3.1, SEP / 2, 1.2), q(3.0, SEP + 0.9, 0.7)], n: zm } : null,
-      endTarget: { pre: ICV }, endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia' },
+      endTarget: { pre: ICV }, endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia', post: 'Poprzecznica — koniec modelu' },
       routePost: iso ? [{ obj: 'rect', from: 1, to: q(1.3, 0), note: 'Odbytnica i esica do zespolenia' }, { obj: 'prox', from: q(1.3, SEP), to: [5.4, -1.6, 3.0], note: 'Bokiem do poprzecznicy — bez zawracania' }]
         : [{ obj: 'rect', from: 1, to: q(1.3, 0), note: 'Odbytnica i esica do wspólnego światła' }, { obj: 'prox', from: q(1.3, SEP), to: [5.4, -1.6, 3.0], note: 'Zawrócenie o 180° do poprzecznicy' }]
     };
@@ -772,7 +772,7 @@
       specs: [Object.assign(colSpec('specC', 0, tSig, 'Okrężnica (preparat)'), SPX),
         { id: 'tiCut', name: 'Jelito kręte (usuwane)', pre: sub(C_TI, flat(0.9), tI2, 1, 8), colors: [[0, COLC.ti], [0.7, COL.spec]], opacity: SPEC_OP, offset: [[1.15, [0, 0, 0]], [1.9, [0, 3, 7]]], mucosa: 'circular', tint: MUC.bowel },
         appObj(Object.assign({ colors: [[0, COLC.app], [0.7, COL.spec]] }, SPX))],
-      routeNotes: ['Odbytnica — pierścień zszywek z linią kikuta po obu stronach', 'Za zespoleniem — jelito kręte'], routeTo: 0.8
+      routeNotes: ['Odbytnica — pierścień zszywek z linią kikuta po obu stronach', 'Za zespoleniem — jelito kręte'], routeTo: 0.8, endPost: 'Jelito kręte — koniec modelu'
     });
   })();
 
@@ -866,7 +866,7 @@
       pouchGia: LZS.map(function (lz) { var a = new THREE.Vector3().fromArray(lz[0]), b = new THREE.Vector3().fromArray(lz[2]); return { at: lz[1], j: a.clone().sub(b).normalize().toArray(), s: s.toArray(), len: a.distanceTo(b) + 0.4 }; }),
       endTarget: { pre: ICV }, endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia' },
       routePost: { prefix: [{ obj: 'rect', from: 1, to: J.stumpTo, note: 'Kanał odbytu — pierścień zszywek z linią zamknięcia po obu stronach' }], branches: [
-        { label: 'Pętla doprowadzająca', sub: 'wlot jelita krętego do zbiornika', steps: [{ obj: 'aff', from: 1, to: qa(0.8, PL - 0.4), note: 'Zbiornik, dalej wlot pętli doprowadzającej' }] },
+        { label: 'Pętla doprowadzająca', sub: 'wlot jelita krętego do zbiornika', steps: [{ obj: 'aff', from: 1, to: qa(0.8, PL - 0.4), note: 'Zbiornik, dalej wlot pętli doprowadzającej' }], endText: 'Pętla doprowadzająca — koniec modelu' },
         { label: 'Szczyt J', sub: 'ślepy koniec zbiornika', steps: [{ obj: 'jl', from: 0.02, to: 0.93, note: 'Ślepy szczyt J — miejsce możliwej nieszczelności' }], target: JL[JL.length - 1], endText: 'Ślepy szczyt J z linią zszywek' }
       ] }
     };
@@ -918,7 +918,7 @@
       endTarget: { pre: ICV },
       endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia' },
       routePost: { prefix: [], branches: [
-        { label: 'Przez kolostomię', sub: 'do okrężnicy zstępującej', steps: [{ pt: [COLO_S[0], COLO_S[1], COLO_Z + 3.4], note: 'Kolostomia końcowa w lewym dolnym kwadrancie (przez lewy mięsień prosty)' }, { obj: 'prox', from: 1, to: [7.9, -1.5, -0.7], note: 'Za stomią — okrężnica zstępująca' }] },
+        { label: 'Przez kolostomię', sub: 'do okrężnicy zstępującej', steps: [{ pt: [COLO_S[0], COLO_S[1], COLO_Z + 3.4], note: 'Kolostomia końcowa w lewym dolnym kwadrancie (przez lewy mięsień prosty)' }, { obj: 'prox', from: 1, to: [7.9, -1.5, -0.7], note: 'Za stomią — okrężnica zstępująca' }], endText: 'Okrężnica zstępująca — koniec modelu' },
         { label: 'Przez odbyt', sub: 'do kikuta odbytnicy', steps: [{ obj: 'rect', from: 1, to: addV(D.P0.toArray(), D.T0, 1.3), note: 'Kikut odbytnicy — ślepo zakończony, u szczytu linia zszywek' }],
           target: D.P0.toArray(), endText: 'Szczyt kikuta z linią zszywek' }
       ] }
@@ -1088,7 +1088,7 @@
         .concat(domeLines(D, 0, null, 'Zamknięcie kikuta (stapler liniowy)', [[1.3, 0], [1.6, 1]])),
       endTarget: { pre: ICV }, endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia' },
       routePost: { prefix: [], branches: [
-        { label: 'Przez ileostomię', sub: 'do jelita krętego', steps: ENDI_ROUTE },
+        { label: 'Przez ileostomię', sub: 'do jelita krętego', steps: ENDI_ROUTE, endText: 'Jelito kręte — koniec modelu' },
         { label: 'Przez odbyt', sub: 'do kikuta odbytnicy', steps: [{ obj: 'rect', from: 1, to: addV(D.P0.toArray(), D.T0, 1.3), note: 'Kikut odbytnicy — ślepo zakończony, u szczytu linia zszywek' }],
           target: D.P0.toArray(), endText: 'Szczyt kikuta z linią zszywek' }
       ] }
@@ -1122,7 +1122,7 @@
       marks: endIleoMarks([[2.85, 0], [2.95, 1]]),
       krocze: { type: 'krocze', c: A1.clone().addScaledVector(N, 0.05).toArray(), n: N.toArray(), ap: AP.toArray(), a: 1.9, b: 1.4, skin: [5.6, 5.0], anus: COL_R(1) + 0.05,
         inc: [0.3, 0.95], open: [2.1, 2.35], close: [3.0, 3.5], stitches: 5, off: APR_OFF, offT: [2.15, 2.9] },
-      endTarget: { pre: ICV }, endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia' },
+      endTarget: { pre: ICV }, endText: { pre: 'Zastawka krętniczo-kątnicza w polu widzenia', post: 'Jelito kręte — koniec modelu' },
       routePost: ENDI_ROUTE
     };
   })();
@@ -1323,8 +1323,8 @@
       ].concat(stomas),
       endTarget: { pre: null }, ileoMeso: ileoMeso(P, Dd, cut, ZS - 1.0),
       routePost: { prefix: [], branches: [
-        { label: 'Ramię wydzielnicze', sub: 'proksymalne — jelito kręte', steps: [{ pt: [X + dX, yP + dY, 9.2 + dZ], note: 'Stomia — światło wydzielnicze' }, { obj: 'prox', from: 1, to: 0.6, note: 'Jelito kręte, w górę strumienia treści' }] },
-        { label: 'Ramię odprowadzające', sub: 'dystalne — do zastawki i jelita grubego', steps: [{ pt: [X + dX, yD + dY, 9.2 + dZ], note: 'Stomia — światło odprowadzające' }, { obj: 'dist', note: 'Wyłączony odcinek jelita krętego do zastawki' }, { obj: 'colon', from: 0.035, to: 0.07, note: 'Kątnica' }] }
+        { label: 'Ramię wydzielnicze', sub: 'proksymalne — jelito kręte', steps: [{ pt: [X + dX, yP + dY, 9.2 + dZ], note: 'Stomia — światło wydzielnicze' }, { obj: 'prox', from: 1, to: 0.6, note: 'Jelito kręte, w górę strumienia treści' }], endText: 'Jelito kręte — koniec modelu' },
+        { label: 'Ramię odprowadzające', sub: 'dystalne — do zastawki i jelita grubego', steps: [{ pt: [X + dX, yD + dY, 9.2 + dZ], note: 'Stomia — światło odprowadzające' }, { obj: 'dist', note: 'Wyłączony odcinek jelita krętego do zastawki' }, { obj: 'colon', from: 0.035, to: 0.07, note: 'Kątnica' }], endText: 'Kątnica — koniec modelu' }
       ] }
     };
   }
@@ -1440,12 +1440,12 @@
     var r = an.routePost;
     an.routePost = { prefix: r.slice(0, k), branches: [
       { label: first[0], sub: first[1], steps: r.slice(k), target: 'papilla', endText: 'Brodawka Vatera w polu widzenia' },
-      { label: second[0], sub: second[1], steps: second[2] } ] };
+      { label: second[0], sub: second[1], steps: second[2], endText: second[3] } ] };
     return an;
   }
   var BIL = ['Pętla biliopankreatyczna', 'do brodawki Vatera'], AFFB = ['Pętla doprowadzająca', 'biliopankreatyczna, do brodawki'];
-  var CCB = function (id) { return ['Kanał wspólny', 'dalej z treścią pokarmową', [{ obj: id, note: 'Kanał wspólny — dalej w dół' }]]; };
-  var EFFB = function (id) { return ['Pętla odprowadzająca', 'pokarm z żółcią, dalej w dół', [{ obj: id, note: 'Pętla odprowadzająca' }]]; };
+  var CCB = function (id) { return ['Kanał wspólny', 'dalej z treścią pokarmową', [{ obj: id, note: 'Kanał wspólny — dalej w dół' }], 'Kanał wspólny — dalej poza zakresem modelu']; };
+  var EFFB = function (id) { return ['Pętla odprowadzająca', 'pokarm z żółcią, dalej w dół', [{ obj: id, note: 'Pętla odprowadzająca' }], 'Pętla odprowadzająca — dalej poza zakresem modelu']; };
   var B2 = b2(false), B2BR = b2(true);
   branchify(TG, 2, BIL, CCB('cc')); branchify(RYGB, 3, BIL, CCB('cc')); branchify(DGRY, 3, BIL, CCB('cc'));
   branchify(OAGB, 2, AFFB, EFFB('eff')); branchify(B2, 2, AFFB, EFFB('eff')); branchify(B2BR, 2, AFFB, EFFB('eff'));
