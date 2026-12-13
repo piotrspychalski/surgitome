@@ -148,8 +148,8 @@ ze szkicem 2D; przenoszenie etapami, każdy etap publikowany osobno.
 - **Haki kategorii** (`ACCESS[klucz]`): `xf` — położenie, `skin(x, y)` i `rect(y)` — rozbudowa (herniologia), `pose` — szkic ułożenia, zestawy
   `open` / `open2` / `hyb` / `lap` / `rob` (cięcia, trokary, linia wydobycia, stomia, odma). Herniologia rozbudowuje GAM o warstwy z `GAM.layer`
   (przekrój, pachwina) — w uzgodnieniu z gałęzią GAM; kategorie dopasowują dostęp, trokary i ułożenie.
-- **TK (GCM):** obrys tułowia, żebra, mostek, obojczyki i mięśnie MOS w przekroju z `ANAT.GAM.trunk` (`torso()` w 17-tk; zapas — sama `ANAT.GAM`,
-  gdy tułowia brak), poziomy Th1–Th12 z `ribHeadY`, przednia ściana brzucha z `ANAT.GAM`; położenie modelu zabiegu `GAM.xfOf` (`ctXF` w 03-tk).
+- **TK (GCM):** obrys tułowia, żebra, mostek, obojczyki i mięśnie MOS w przekroju z `ANAT.GAM.trunk` (`torso()` w 17-tk — jedno źródło,
+  bez zapasu), poziomy Th1–Th12 z `ribHeadY`, przednia ściana brzucha z `ANAT.GAM`; położenie modelu zabiegu `GAM.xfOf` (`ctXF` w 03-tk).
 - **Etapy przenoszenia (kolejność autora):** 1 — jeden moduł i jeden kod rysujący (slajd „Dostęp”, herniologia, stomie; bez zmiany wyglądu);
   2 — przełyk (`TORSO` → `ANAT.GAM.trunk`, slajd „Dostęp” z `gamTrunk` i ścianą brzucha GAM) i obrys w TK (zrobione 13.12.2026); 3 — przeszczepienie wątroby (nerka już na tułowiu GAM z oknem Gibsona — gałąź transplantologia); 4 — szyja; 5 — pierś; 6 — ułożenie chorego w 3D (na boku,
   litotomia, krocze). Zabiegi jeszcze nieprzeniesione — lista przejściowa w `tests/ui_74.js` (z numerem etapu; po przeniesieniu wpis usuwany).
