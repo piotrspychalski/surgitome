@@ -93,7 +93,10 @@ GCM (General CT Model, nazwa autora z 12.12.2026; wcześniej omyłkowo „GCT”
   uwypukla skórę (`trunk`): ściana zostaje ciągła. Tło zakryte przez model nie jest rysowane (np. śledziona po splenektomii — `ctNoSpleen`,
   trzustka, śledziona i pęcherzyk w modelu górnego piętra).
 - **Przepona:** jedna powierzchnia z kopułą prawą wyżej, wgłębieniem pod sercem; wątroba przycięta pod przeponą, płuca nad nią, wewnątrz klatki,
-  z pasem tłuszczu wokół narządów śródpiersia.
+  z pasem tłuszczu wokół narządów śródpiersia. Liczona raz dla zabiegu (`dome(P)` → `P.dome`). Lewa kopuła przechodzi nad dnem żołądka
+  (od 13.12.2026, decyzja autora): nad obiektami żołądka modelu (`stom`, `rem`, `sleeve`, `pouch`, `gspec`) szeroka kopuła z marginesem
+  0,35 j. (`DOME_M`, spadek `DOME_K`). Przewód żołądkowy w klatce po esofagektomii przechodzi przez rozwór i jej nie unosi. Uniesienie dotyczy
+  tylko płuc — wątroba zostaje pod kopułą bez niego (`P.dome.base`).
 - **Zakres:** od góry modelu do krocza (najniżej y −20,6 układu powłok — model poniżej ciała nie wydłuża przewijania). Kadr stały dla zabiegu
   (bez skoków skali przy przewijaniu). Podpis „poziom ≈ Th10” z głów żeber modelu tułowia (`ANAT.CT.vert`).
 - **Przewijanie:** suwak, przeciągnięcie myszą (lewy przycisk) lub palcem po obrazie — w dół niżej, jak w stacji radiologicznej; ok. 1,2 wysokości
@@ -104,7 +107,7 @@ GCM (General CT Model, nazwa autora z 12.12.2026; wcześniej omyłkowo „GCT”
   i kresa biała — kod `fasc`, mięśnie skośne i poprzeczny, worek `hsac`, pętle jelita `hbw`/`hlum` z kontrastem) są malowane zaraz po warstwach ściany
   (`polyFill`), zanim kości i narządy tła zajmą jamę. Na obrazie suwmiarki RDR i tabelka objętości (`hwDrawCT`; `ctPaint` zostawia na nią pas u dołu).
 - **Test:** `tests/ui_71.js` — każdy zabieg z TK co 2,5 j. (także przepukliny): narządy w jamie ciała, krążki narządów modelu wypełnione (≥ 98% na poziomie),
-  ściana ciągła, zakres do krocza; przepukliny — worek z pętlami, powięź i uwypuklenie skóry na poziomie ubytku; przeciąganie myszą i palcem. Narzędzia podglądu (siatki przekrojów, zrzuty) w prywatnym repozytorium narzędzi.
+  ściana ciągła, zakres do krocza; nad dnem żołądka nie ma płuca (`P.dome.objs`); przepukliny — worek z pętlami, powięź i uwypuklenie skóry na poziomie ubytku; przeciąganie myszą i palcem. Narzędzia podglądu (siatki przekrojów, zrzuty) w prywatnym repozytorium narzędzi.
 
 ## GEM — ogólny model endoskopii (General Endoscopy Model; nazwa od 12.12.2026, decyzja autora)
 Jeden model endoskopii wirtualnej dla wszystkich zabiegów z kadrem „Endoskopia”. Dane trasy podaje zabieg, resztę robi GEM.
@@ -252,7 +255,7 @@ Od v1.0.0 każde wydanie na GitHubie (`gh release create vX.Y.Z`, nie szkic) tra
 - `ui_28.js` — ulubione (start w zakładce, gwiazdki, zapis w localStorage, nawigacja po ulubionych, klawisz F); `node tests/ui_28.js stored` — wczytanie zapisanej listy
 - `ui_30.js` — usunięcie wszystkich ulubionych: znika wiersz wariantów i sekcja wariantów w menu telefonu; ponowne dodanie klawiszem F
 - `ui_29.js` — TK: pierwsze „Dalej” uruchamia przejazd, drugie przechodzi dalej
-- `ui_71.js` — TK, GCM (wspólne narzędzie przekrojów): wszystkie zabiegi z TK (także przepukliny — ściana z modelu powłok) na wszystkich poziomach — narządy wewnątrz powłok, bez wzajemnego przenikania, ściana ciągła, zakres do krocza; przewijanie przeciągnięciem myszą i palcem
+- `ui_71.js` — TK, GCM (wspólne narzędzie przekrojów): wszystkie zabiegi z TK (także przepukliny — ściana z modelu powłok) na wszystkich poziomach — narządy wewnątrz powłok, bez wzajemnego przenikania, ściana ciągła, zakres do krocza, dno żołądka pod kopułą przepony; przewijanie przeciągnięciem myszą i palcem
 - `ui_31.js` — informacja przy pierwszym wejściu; `ui_32.js [mobile] [preview]` — badania: ukrycie w nawigacji, wyszukiwarka, widok podzielony, synchronizacja kamer, ulubione, „Dalej”, EN
 - `klikany_chromium.py zakres` — slajd „Wybór zakresu resekcji”: guz przeciągany przez 9 odcinków jelita grubego
 - `ui_33.js` — formularz uwag (kontekst, wysyłka, błąd → mailto, klawisze podczas pisania, EN); `ui_34.js` — guz (usuwany z preparatem / zostaje) i podwiązania naczyń w hemikolektomiach prawych
