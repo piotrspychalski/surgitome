@@ -306,8 +306,14 @@ html:not(.mobile) #viewport.ctmode #mFloat{ right:calc(50% + 12px); }
 .mobile #mFloat{ top:10px; right:10px; }
 .mobile #viewport.ctmode #mFloat{ top:8px; }
 /* wspólny pasek House of EBM (pasek.js) ma własny przełącznik PL/EN i zajmuje --pasek-h */
-#hoebm-pasek ~ #app #btnLang, #hoebm-pasek ~ #app #fLang{ display:none !important; }
+#hoebm-pasek #btnLang, #hoebm-pasek ~ #app #btnLang, #hoebm-pasek ~ #app #fLang{ display:none !important; }
+/* nagłówek jest w pasku (data-naglowek): układ bez pierwszego wiersza, czcionka i kolory aplikacji */
+[data-pasek] #app{ grid-template-rows:auto 1fr auto; }
+#hoebm-pasek > .bar{ gap:14px; font:15px/1.4 'Atkinson Hyperlegible', system-ui, sans-serif; color:var(--text); }
+#hoebm-pasek .qbox{ margin-right:auto; } #hoebm-pasek .qbox input{ padding:6px 11px; }
 .mobile #app{ height:calc(100dvh - var(--pasek-h, 0px)); grid-template-rows:auto minmax(0,1fr) auto; }
+[data-pasek].mobile #app{ grid-template-rows:minmax(0,1fr) auto; }
+.mobile #hoebm-pasek #mMenuBtn{ padding:6px 10px; }
 .mobile #main{ min-height:55dvh; }
 @media (orientation: landscape){
   .mobile #main{ min-height:60dvh; }
@@ -618,7 +624,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
 </head>
 <body>
 <!-- wspólny pasek stron House of EBM (repozytorium kursy: src/publiczne/pasek.js); poza houseofebm.com nie wczytuje się i nic się nie zmienia -->
-<script src="/pasek.js" data-strona="surgitome" data-tryb="aplikacja"></script>
+<script src="/pasek.js" data-strona="surgitome" data-tryb="aplikacja" data-naglowek="#app > .bar" data-logo=".brand"></script>
 <div id="app">
   <header class="bar">
     <button id="mMenuBtn" class="mmenubtn" aria-label="Menu"><span class="mburger" aria-hidden="true"><i></i><i></i><i></i></span><span id="mProcName"></span></button>
