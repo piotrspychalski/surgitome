@@ -302,3 +302,4 @@
     if (SPLIT.on) { splitHeaders(); setSync(SPLIT.sync); }
   }
   $('btnLang').onclick = function () { setLang(LANG === 'pl' ? 'en' : 'pl'); };
+  document.addEventListener('pasek:jezyk', function (e) { e.preventDefault(); setLang(e.detail); });   // PL/EN we wspólnym pasku House of EBM

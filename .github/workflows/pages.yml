@@ -1,4 +1,7 @@
-# Składanie, testy i publikacja SURGITOME na GitHub Pages przy każdej zmianie w gałęzi main, a także codziennie
+# Składanie i testy SURGITOME przy każdej zmianie w gałęzi main, a także codziennie.
+# Aplikację publikuje repozytorium piotrspychalski/kursy pod https://houseofebm.com/surgitome/ (bierze ostatni commit main,
+# dla którego ten workflow przeszedł). Po pushu i zielonym wyniku tutaj: gh workflow run pages.yml -R piotrspychalski/kursy
+# Własne Pages (piotrspychalski.pl/surgitome/) podają: przekierowanie na nowy adres, panel autora (admin/) i badanie (study/)
 # (odświeżenie danych panelu autora: piotrspychalski.pl/surgitome/admin/, kod w admin/)
 # oraz wersja badawcza SURGITOME-STUDY pod piotrspychalski.pl/surgitome/study/ (z repozytorium surgitome-study)
 name: SURGITOME — build, testy, publikacja
@@ -16,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm install --no-audit --no-fund
-      - run: node build.js && cp dist/surgitome.html dist/index.html
+      - run: node build.js && cp przekierowanie/index.html dist/index.html   # stary adres: samo przekierowanie
       - name: Testy szybkie (tłumaczenia, kolizje, interfejs, wyszukiwarka, ulubione, TK (GCM — ogólny model TK), GAM — wspólny model powłok, informacja startowa, samouczek, badania, wątroba, statystyki zabiegów, cytowanie, kod QR na telefonie, krezka lewostronna, piśmiennictwo, jelito cienkie z krezką, grupy węzłów, górne piętro, kontekst kadrów, APR i przejście z wyboru zakresu, slajd „Dostęp”, widok endoskopu)
         run: |
           node tests/i18n.js
