@@ -4,7 +4,7 @@
  * Pliki (eksport CSV z Web3Forms, JSON z „Pobierz odpowiedzi”) czyta tylko ta przeglądarka — nic nie jest nigdzie wysyłane.
  *
  * Reguły (jak w analiza_ankiety.py):
- *  - wersje atlasu w badaniu (v1.1.0 — pilotaż, 31 pozycji; v1.2.0 — 45 pozycji) liczone osobno (opcja wersja), jak --wersja w Pythonie;
+ *  - wersje atlasu w badaniu (v1.1.0 — pilotaż, 31 pozycji; v1.2.0 — 42 pozycje) liczone osobno (opcja wersja), jak --wersja w Pythonie;
  *  - każdy kod liczy się raz — ostatnie zgłoszenie (submitted, przy remisie numer zgłoszenia); identyczne zgłoszenia = duplikaty;
  *  - kody z zaproszeń sprawdzane ze skrótami PBKDF2 (STUDY_CODES z src/app/12-badanie-kody.js); kody otwarte E-… przyjmowane z postaci;
  *  - CVI w grupie eksperckiej (domyślnie chirurdzy: specjaliści i rezydenci) i tylko z zaproszonych (domyślnie), tylko oceny trafności;
@@ -20,15 +20,15 @@
     ['lv-guz', 'Guz: zakres resekcji'], ['lv-b23', 'Bisegmentektomia II/III'], ['lv-rh', 'Prawa hemihepatektomia'], ['lv-lh', 'Lewa hemihepatektomia'], ['lv-alpps', 'ALPPS'],
     ['oltx', 'Przeszczepienie wątroby'], ['sb', 'Resekcja jelita cienkiego'], ['zakres', 'Wybór zakresu resekcji'], ['rh', 'Hemikolektomia prawa'],
     ['lh', 'Hemikolektomia lewa'], ['ar', 'Resekcja odbytnicy'], ['ira', 'Kolektomia całkowita (IRA)'], ['ipaa', 'Zbiornik J (IPAA)'], ['hartmann', 'Hartmann'], ['ileo', 'Ileostomia']];
-  // atlas v1.2.0 (schemat 3): 43 karty + 2 moduły w kolejności nawigacji — jak ST_IDS w surgitome-study (src/app/12-badanie.js) i ITEMS_V120 w analiza_ankiety.py
+  // atlas v1.2.0 (schemat 3): 40 kart zabiegów + 2 moduły w kolejności nawigacji — jak ST_IDS w surgitome-study (src/app/12-badanie.js) i ITEMS_V120 w analiza_ankiety.py
   var ITEMS_V120 = [['esoph', 'Esofagektomia'], ['dg', 'Gastrektomia'], ['gebp', 'Gastroenterostomia omijająca'], ['gstom', 'Gastrostomia'],
     ['sleeve', 'Rękawowa resekcja (sleeve)'], ['rygb', 'Bypass żołądkowy'], ['ds', 'Dywersja żółciowo-trzustkowa'], ['chole', 'Cholecystektomia'],
     ['whip', 'Pankreatoduodenektomia'], ['dp', 'Pankreatektomia dystalna'], ['hj', 'Zespolenie żółciowo-jelitowe'], ['drain', 'Operacje drenujące (Puestow, Frey)'],
     ['liver', 'Anatomia wątroby'], ['lv-guz', 'Guz: zakres resekcji'], ['lv-rh', 'Resekcja wątroby'], ['sb', 'Resekcja jelita cienkiego'], ['witzel', 'Jejunostomia odżywcza (Witzel)'],
     ['zakres', 'Wybór zakresu resekcji'], ['rh', 'Hemikolektomia prawa'], ['sf', 'Resekcja zagięcia śledzionowego'], ['lh', 'Hemikolektomia lewa'], ['sig', 'Resekcja esicy'],
     ['ira', 'Kolektomia'], ['ar', 'Resekcja odbytnicy'], ['apr', 'Amputacja brzuszno-kroczowa (APR)'], ['hartmann', 'Hartmann'], ['hrev', 'Odtworzenie ciągłości po Hartmannie'],
-    ['ileo', 'Ileostomia'], ['iclo', 'Zamknięcie ileostomii'], ['appy', 'Appendektomia'], ['lich', 'Lichtenstein'], ['tapp', 'TAPP'], ['tep', 'TEP'], ['umb', 'Przepuklina pępkowa'],
-    ['tar', 'TAR (Novitsky)'], ['acs', 'Ramirez (przednie)'], ['thyr', 'Tyreoidektomia'], ['ptx', 'Paratyreoidektomia'], ['adr', 'Adrenalektomia'],
+    ['ileo', 'Ileostomia'], ['iclo', 'Zamknięcie ileostomii'], ['appy', 'Appendektomia'], ['lich', 'Przepuklina pachwinowa'], ['umb', 'Przepuklina pępkowa'],
+    ['tar', 'Rozdzielenie komponentów'], ['thyr', 'Tyreoidektomia'], ['ptx', 'Paratyreoidektomia'], ['adr', 'Adrenalektomia'],
     ['bcs', 'Leczenie oszczędzające'], ['mast', 'Mastektomia'], ['ibr', 'Rekonstrukcja natychmiastowa'], ['axilla', 'Operacje w pasze'], ['ktx', 'Przeszczepienie nerki'],
     ['oltx', 'Przeszczepienie wątroby']];
   // wersje atlasu w badaniu analizuje się osobno (te same id mają w wersjach inny zakres): v1.1.0 = schemat 1–2 (pilotaż, 31 pozycji), v1.2.0 = schemat 3

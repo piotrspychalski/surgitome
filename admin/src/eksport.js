@@ -122,7 +122,7 @@
       ['przydatnosc_…', 'część B, zgoda 1–5; zestaw stwierdzeń zależy od roli (zestaw_przydatnosci), pozostałe puste'],
       ['ocena_<pozycja>', 'ocena 1–4 (trafność albo zrozumiałość — patrz miara_oceny); puste = brak oceny liczbowej'],
       ['status_<pozycja>', 'oceniona / poza dziedziną / niewybrana / bez oceny']],
-    oceny_dlugi: [['nr / pozycja / nazwa / rodzaj', 'pozycja ankiety (numer w wersji atlasu: v1.1.0 — 1–31, v1.2.0 — 1–45), jej identyfikator, nazwa, operacja albo moduł'], ['wybrana', '1 = uczestnik wybrał pozycję do oceny'],
+    oceny_dlugi: [['nr / pozycja / nazwa / rodzaj', 'pozycja ankiety (numer w wersji atlasu: v1.1.0 — 1–31, v1.2.0 — 1–42), jej identyfikator, nazwa, operacja albo moduł'], ['wybrana', '1 = uczestnik wybrał pozycję do oceny'],
       ['ocena', 'ocena 1–4; puste = brak oceny liczbowej'], ['ocena_3_4', '1 = ocena 3 lub 4 (trafna do I-CVI), 0 = ocena 1 lub 2, puste = brak oceny'],
       ['poza_dziedzina', '1 = oznaczona „poza moją dziedziną”'], ['status', 'oceniona / poza dziedziną / niewybrana / bez oceny'],
       ['czas_s', 'czas spędzony na pozycji w sekundach'], ['warianty / warianty_obejrzane', 'liczba wariantów pozycji i ile z nich obejrzano'],
