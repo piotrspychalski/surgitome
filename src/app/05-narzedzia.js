@@ -56,13 +56,15 @@
     var aShaft = new THREE.Mesh(track(new THREE.CylinderGeometry(0.1, 0.1, 1.0, 12)), mBody); aShaft.position.y = -0.5;
     anv.add(aDisk, aCone, aShaft); anv.quaternion.copy(hq);
     var pts = [face.clone().addScaledVector(dir, -1.0)].concat(d.path.map(function (p) { return new V3().fromArray(p); }));
-    var shaft = new THREE.Mesh(track(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 80, 0.42, 12, false)), mDark);
+    // d.sc: skala staplera do średnicy narządów (e2sEea — przełyk 0,8, rura żołądkowa ~1: głowica 0,9 wystawałaby przez ścianę)
+    var sc = d.sc || 1; if (sc !== 1) { head.scale.setScalar(sc); anv.scale.setScalar(sc); }
+    var shaft = new THREE.Mesh(track(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 80, 0.42 * sc, 12, false)), mDark);
     grp.add(shaft);
     var mats = [mBody, mDark, mFace];
     // d.extract (wydobycie, 04-jelito-grube colonExtract): przed zespoleniem kowadełko wchodzi do światła wydobytego końca okrężnicy na szwie kapciuchowym
     // i porusza się z nim przy odkładaniu do jamy brzusznej; w zespoleniu startuje z tego samego miejsca (koniec okrężnicy + kIn wzdłuż dir)
     var X = d.extract, kIn = X ? X.kIn : 0;
-    var anvilStart = X ? new V3().fromArray(d.anvil).addScaledVector(dir, kIn) : face.clone().addScaledVector(dir, 1.5), anvilDock = face.clone().addScaledVector(dir, 0.28);
+    var anvilStart = X ? new V3().fromArray(d.anvil).addScaledVector(dir, kIn) : face.clone().addScaledVector(dir, 1.5), anvilDock = face.clone().addScaledVector(dir, 0.28 * sc);
     var down = new V3().fromArray(d.path[d.path.length - 1]).sub(face).normalize();
     var el = mkLabel('Stapler okrężny (typu EEA)', '', '#aeb6be', 'seg'), el2 = mkLabel('Kowadełko', '', '#4a525a', 'seg');
     var pg = null, purse = null, knot = null, mPurse = null, labels = [], NP = 240, shaftL = 1, Y = new V3(0, 1, 0);
