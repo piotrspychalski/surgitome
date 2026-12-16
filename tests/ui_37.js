@@ -1,5 +1,5 @@
 // SURGITOME — (c) 2026 Piotr Spychalski, MD, PhD, Medical University of Gdańsk · piotr.spychalski@gumed.edu.pl · ORCID 0000-0001-7111-4660 · MIT License
-// Przeszczepienie wątroby (OLTx): 4 warianty (klasyczna / piggyback × przewód–przewód / Roux-en-Y), 6 kadrów, zespolenia w stanie końcowym, EN; od 2026-11-25 w kategorii „Transplantologia”;
+// Przeszczepienie wątroby (OLTx): 4 warianty (klasyczna / piggyback × przewód–przewód / Roux-en-Y), 6 kadrów + „Dostęp”, zespolenia w stanie końcowym, EN; od 2026-11-25 w kategorii „Transplantologia”;
 // od 2026-12-07 warianty w osiach „Żyła główna” × „Drogi żółciowe” (2 × 2) — wybór przyciskami osi
 const {JSDOM}=require('jsdom'); const fs=require('fs'), path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'../dist/surgitome.html'),'utf8').replace(/<script src[^>]*><\/script>/g,'');
@@ -27,10 +27,12 @@ function boot(){ const dom=new JSDOM(html,{runScripts:'outside-only',pretendToBe
   const NOT={0:['Hepatikojejunostomia','Zamknięty dolny koniec IVC dawcy'],1:['Zespolenie przewód–przewód'],2:['Zespolenie IVC pod wątrobą','Pętla Roux-en-Y'],3:['Zespolenie IVC nad wątrobą','Zespolenie przewód–przewód']};
   for(let v=0;v<4;v++){
     await pick(v);
-    const steps=[...D.querySelectorAll('.srow1 .step')]; ok(steps.length===6,'wariant '+v+': kadrów '+steps.length);
-    steps[0].click(); await sleep(400); let o=w.__sgTest.oltx(); ok(o&&o.m===0,'wariant '+v+': start m '+(o&&o.m));
+    const steps=[...D.querySelectorAll('.srow1 .step')]; ok(steps.length===7,'wariant '+v+': kadrów '+steps.length);
+    // od 2026-12-16 (GAM etap 3) pierwszy kadr to slajd „Dostęp” (cięcie „Mercedes” na wspólnym modelu powłok); ten sam dostęp w obu wariantach żółciowych
+    ok(/Dostęp/.test(steps[0].textContent)&&OP.variants[v].access==='oltx-'+OP.variants[v].ax.ivc,'wariant '+v+': kadr „Dostęp” '+steps[0].textContent+' '+OP.variants[v].access);
+    steps[1].click(); await sleep(400); let o=w.__sgTest.oltx(); ok(o&&o.m===0,'wariant '+v+': start m '+(o&&o.m));
     ok(o.rings.includes('Wątroba biorcy')&&!o.rings.some(x=>/Zespolenie/.test(x)),'wariant '+v+': kadr 1 '+o.rings.join('|'));
-    steps[5].click(); await sleep(500); o=w.__sgTest.oltx(); ok(o.m===4,'wariant '+v+': koniec m '+o.m);
+    steps[6].click(); await sleep(500); o=w.__sgTest.oltx(); ok(o.m===4,'wariant '+v+': koniec m '+o.m);
     const lab=o.rings.map(x=>x.replace(/(koniec-do-końca|przewód dawcy do boku pętli)$/,''));
     WANT[v].forEach(x=>ok(lab.includes(x),'wariant '+v+': brak „'+x+'”'));
     NOT[v].forEach(x=>ok(!lab.includes(x),'wariant '+v+': zbędne „'+x+'”'));
