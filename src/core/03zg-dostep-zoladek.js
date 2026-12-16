@@ -45,7 +45,7 @@
   var DG_END = 'Zespolenie wewnątrzbrzuszne, preparat wydobyty w worku przez cięcie Pfannenstiela.';
   ACCESS.dg = { target: [1.8, 1.6, 0.6], cam: camUp(0.96),
     open: openSet({ title: 'Dostęp otwarty: laparotomia pośrodkowa górna', short: 'laparotomia pośrodkowa górna',
-      text: 'Laparotomia pośrodkowa górna, od wyrostka mieczykowatego do pępka. Dostęp do żołądka, dwunastnicy i pól węzłowych (limfadenektomia D2); retraktor samotrzymający unosi łuki żebrowe.',
+      text: 'Laparotomia pośrodkowa górna, od wyrostka mieczykowatego do pępka. Dostęp do żołądka, dwunastnicy i grup węzłów chłonnych (limfadenektomia D2); retraktor samotrzymający unosi łuki żebrowe.',
       cuts: [midCut(8.3, -4.6, 'Laparotomia pośrodkowa górna', 'od wyrostka mieczykowatego do pępka')] }),
     lap: upLap(DG_END), rob: upRob(DG_END) };
   var TG_END = 'Zespolenie przełykowo-jelitowe wewnątrzbrzuszne, preparat wydobyty w worku przez cięcie Pfannenstiela.';
