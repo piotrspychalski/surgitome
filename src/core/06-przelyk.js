@@ -167,6 +167,8 @@
         'W endoskopii na wprost widać ślepy kikut przełyku (za linią zszywek), a wejście do conduitu jest z boku — kikut bywa mylnie rozpoznawany jako uchyłek, przetoka lub patologia.',
         'Szczyt rury żołądkowej powyżej zespolenia również jest ślepo zakończony.']) : T.notes,
       sideGia: S2 ? { at: [(-0.6), (S2.ov[0] + S2.ov[1]) / 2, -3.2], j: [0, 1, 0], s: [1, 0, 0], ta: null } : undefined,
+      // zespolenie koniec-do-boku: wspólny mechanizm staplera okrężnego (08-narzedzia-os-czasu-lista.js, e2sEea); otwór w rurze od strony dostępu
+      e2sEea: !S2 && !colon ? { mark: 'Zespolenie przełykowo-żołądkowe', anvil: 'esoStump', body: 'stom', out: kind === 'aki' ? [0.4, 1, 0.2] : neck ? [0.7, 0, 0.7] : [-1, 0, -0.1], gL: neck ? 2.2 : 3 } : undefined,
       sideSut: S2 ? { pts: marks.filter(function (m) { return m.name === 'Zamknięcie otworu po staplerze'; })[0].pts, n: [0, 0, 1] } : undefined,
       focus: { t: [0.8, 12, 0.5], k: 0.75 }, focusVar: S2 ? { t: [0, (S2.ov[0] + S2.ov[1]) / 2 - 1, -2.6], k: 0.42 } : undefined,
       ctOverride: { stom: 'contrast', esoStump: 'air', trach: 'air', brR: 'air', brL: 'air', graft: 'contrast', colR: 'air', colL: 'air', duo: 'contrast' },

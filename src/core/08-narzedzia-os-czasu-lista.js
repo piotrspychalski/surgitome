@@ -35,6 +35,37 @@
     return tools;
   }
   function markIdx(an, name) { for (var i = 0; i < an.marks.length; i++) if (an.marks[i].name === name) return i; return -1; }
+  /* Wspólny mechanizm — zespolenie koniec-do-boku staplerem okrężnym (uwaga z formularza 15.12.2026). Karta podaje tylko an.e2sEea:
+     { mark: nazwa znacznika zespolenia (pierścień), anvil: id odcinka, w którego końcu jest kowadełko, body: id odcinka zespalanego bokiem,
+       out: kierunek do operatora (otwór w ścianie „body”), gL: odległość otworu od zespolenia wzdłuż „body” (domyślnie 3) }.
+     Z geometrii znacznika i odcinków: głowica w ścianie „body” zwrócona do kowadełka (oś = oś końca „anvil”), trzon w świetle „body” od otworu;
+     po odpaleniu otwór zamyka stapler liniowy (nowy znacznik „Zamknięcie otworu po staplerze”). Odcinki półprzezroczyste w czasie zespolenia. */
+  function e2sEea(an) {
+    var E = an.e2sEea, mi = markIdx(an, E.mark); if (mi < 0) return [];
+    function pathOf(id) { var o = an.objects.filter(function (x) { return x.id === id; })[0]; return o && ((o.post && o.post.path) || (o.pre && o.pre.path)); }
+    var ap = pathOf(E.anvil), bp = pathOf(E.body); if (!ap || !bp) return [];
+    var mk = an.marks[mi], P = va(mk.pos), R = mk.r || 0.8;
+    var dir = va(ap[ap.length - 2]).sub(va(ap[ap.length - 1])).normalize();   // od zespolenia w głąb końca z kowadełkiem
+    var bc = curveOf(bp), BL = bc.getLength(), t0 = nearestT(bc, P);
+    function tAt(s) { return Math.min(0.999, t0 + s / BL); }
+    // głowica (długość 1) w świetle „body”: gdy „body” nie biegnie wzdłuż osi zespolenia (np. zagięta rura zamostkowa), czoło przesunięte o pół głowicy ku kowadełku
+    var H = bc.getPointAt(nearestT(bc, P.clone().addScaledVector(dir, -0.5))), F = P.clone().addScaledVector(dir, Math.max(0, H.clone().sub(P).dot(dir) + 0.5));
+    var gL = E.gL || 3, G = bc.getPointAt(tAt(gL)), Tg = bc.getTangentAt(tAt(gL)).normalize();
+    var out = va(E.out || [0, 0, 1]); out.sub(Tg.clone().multiplyScalar(out.dot(Tg))).normalize();
+    var W = G.clone().addScaledVector(out, R);   // otwór w ścianie
+    var path = [bc.getPointAt(tAt(1.2)), bc.getPointAt(tAt(gL - 0.7)), G, W, W.clone().addScaledVector(out, 3)].map(function (v) { return v.toArray(); });
+    var zo = -1; an.marks.forEach(function (m, i) { if (m.e2s) zo = i; });   // prepare może być wołane ponownie — bez podwójnego znacznika
+    if (zo < 0) { zo = an.marks.length; an.marks.push({ kind: 'line', e2s: true, name: 'Zamknięcie otworu po staplerze', color: STAPLE, opacity: [[0, 0]], anast: false,
+      pts: [-0.8, 0, 0.8].map(function (k) { return W.clone().addScaledVector(Tg, k).toArray(); }) }); }
+    if (!an.focusVar) an.focusVar = { t: P.clone().lerp(G, 0.5).toArray(), k: E.k || 0.45 };   // kadr „Rekonstrukcja” zbliżony na zespolenie i otwór
+    var j = Tg.clone().addScaledVector(out, -0.5).normalize();   // szczęki wzdłuż „body”, trzon od strony zespolenia i dostępu (szyja / torakotomia), odchylony na zewnątrz
+    // skala staplera: głowica (promień 0,9) i kowadełko mieszczą się w węższym z odcinków (85 % promienia), nie większa niż zwykła
+    var ao = an.objects.filter(function (x) { return x.id === E.anvil; })[0], bo = an.objects.filter(function (x) { return x.id === E.body; })[0];
+    function rOf(o, t) { var s = o && ((o.post && o.post.r) || (o.pre && o.pre.r)); return typeof s === 'function' ? s(t) : 1; }
+    var sc = Math.min(1, 0.85 * Math.min(rOf(ao, 1), rOf(bo, tAt(gL))) / 0.9);
+    return [{ type: 'eea', face: F.toArray(), dir: dir.toArray(), path: path, sc: sc, see: [E.anvil, E.body], reveal: [mi] },
+      giaAt(W.clone().addScaledVector(out, 0.35), j, new V3().crossVectors(Tg, out).normalize(), 2.2, 0.75, { reveal: [zo] })];
+  }
   function anastTools(an) {
     var id = an.id, t = [];
     var LZ = markIdx(an, 'Linia zszywek (stapler liniowy)'), ZO = markIdx(an, 'Zamknięcie otworu po staplerze'), TA = markIdx(an, 'Zamknięcie poprzeczne końców (TA)');
@@ -66,6 +97,7 @@
     } else if (id === 'ipaa' && !an.extract) { // zbiornik J (z wydobyciem — odpalenia poza brzuchem, an.extract.gia): trzy odpalenia staplera liniowego, każde odsłania swój odcinek linii zszywek
       an.pouchGia.forEach(function (G, i) { var mi = -1; an.marks.forEach(function (mk, j) { if (mk.pouchLine === i) mi = j; }); t.push(giaAt(G.at, va(G.j), va(G.s), G.len, 0.7, { side: true, reveal: [mi] })); });
     }
+    if (an.e2sEea) t = t.concat(e2sEea(an));
     if (an.eea) {
       t.push({ type: 'eea', face: an.eea.face, dir: an.eea.dir, anvil: an.eea.anvil, path: an.eea.path, extract: an.eea.extract, reveal: [markIdx(an, 'Zespolenie okrężne staplerem (EEA)'), markIdx(an, 'Zespolenie staplerem okrężnym na przedniej ścianie odbytnicy')].filter(function (x) { return x >= 0; }) });
     }
@@ -73,6 +105,10 @@
   }
   var ANAST_TEXT = {
     'eso-il-ss': 'Branże staplera w przełyku i rurze żołądkowej — wspólne światło; otwór po staplerze zamknięty szwem. Poniżej zostaje ślepy kikut przełyku.',
+    'eso-il': 'Kowadełko w kikucie przełyku; stapler okrężny wprowadzony przez otwór w rurze żołądkowej — kolec przebija jej ścianę i łączy się z kowadełkiem, stapler zakłada okrężny rząd zszywek. Otwór po staplerze zamknięty staplerem liniowym.',
+    'eso-mck': 'Kowadełko w kikucie przełyku; stapler okrężny wprowadzony przez otwór w rurze żołądkowej — kolec przebija jej ścianę i łączy się z kowadełkiem, stapler zakłada okrężny rząd zszywek. Otwór po staplerze zamknięty staplerem liniowym.',
+    'eso-the': 'Kowadełko w kikucie przełyku; stapler okrężny wprowadzony przez otwór w rurze żołądkowej — kolec przebija jej ścianę i łączy się z kowadełkiem, stapler zakłada okrężny rząd zszywek. Otwór po staplerze zamknięty staplerem liniowym.',
+    'eso-aki': 'Kowadełko w kikucie przełyku; stapler okrężny wprowadzony przez otwór w rurze żołądkowej — kolec przebija jej ścianę i łączy się z kowadełkiem, stapler zakłada okrężny rząd zszywek. Otwór po staplerze zamknięty staplerem liniowym.',
     'eso-mck-ss': 'Branże staplera w przełyku i rurze żołądkowej — wspólne światło; otwór po staplerze zamknięty szwem. Poniżej zostaje ślepy kikut przełyku.',
     'lh-iso': 'Branże staplera w poprzecznicy i esicy — wspólne światło; otwór po staplerze zamknięty szwem ciągłym (typu V-Loc).',
     'lh-anti': 'Branże staplera w obu końcach — wspólne światło; końce zamknięte poprzecznie drugim staplerem liniowym.',
@@ -152,6 +188,12 @@
       if (an.extract && X) { var xs = X.w[0] + (X.d ? X.d[0] : 0.15) - 0.03;
         an.objects.forEach(function (o) { if (see.indexOf(o.id) >= 0) o.opacity = [[xs, 1], [xs + 0.04, 0.45], [e[0], 0.45]].concat(tr.slice(1)); }); }
     }
+    // e2sEea: odcinki z kowadełkiem i głowicą półprzezroczyste w czasie zespolenia (wcześniejsze klatki przezroczystości bez zmian)
+    ana.forEach(function (tl) {
+      if (tl.type !== 'eea' || !tl.see) return;
+      var w = tl.w, tr2 = [[w[0], 1], [w[0] + 0.05, 0.45], [w[1] - 0.06, 0.45], [w[1], 1]];   // cienka rura: 0,45 — widoczna, głowica prześwituje
+      an.objects.forEach(function (o) { if (tl.see.indexOf(o.id) >= 0) o.opacity = (o.opacity || []).filter(function (k) { return k[0] < w[0]; }).concat(tr2); });
+    });
     an.extractTools = an.extract ? an.extract.tools : [];
     // zbiornik J budowany poza brzuchem: odpalenia staplera liniowego w oknach z danych (an.extract.gia), każde odsłania swój odcinek linii zszywek,
     // linie znikają przy odkładaniu zbiornika (w miednicy pojawiają się linie zbiornika ułożonego)
