@@ -69,7 +69,7 @@
         for (var q = 0; q < NW; q++) { var a0 = 2 * q; wi.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); }
         var wg = track(new THREE.BufferGeometry()); wg.setAttribute('position', new THREE.BufferAttribute(wp, 3)); wg.setIndex(wi);
         var wm = new THREE.Mesh(wg, track(new THREE.MeshBasicMaterial({ color: '#4a1010', side: THREE.DoubleSide }))); g.add(wm);
-        var L = lab(c.name, c.sub, A.COL.cut, 'cut', function () { return cc.getPointAt(0.5).clone().add(new V3(0, 0.6, 0.3)); });
+        var L = lab(c.name, c.sub, A.COL.cut, 'cut', function () { return cc.getPointAt(c.lt != null ? c.lt : 0.5).clone().add(new V3(0, 0.6, 0.3)); });   // c.lt — miejsce podpisu na cięciu (0–1), np. ramię cięcia „Mercedes”
         set.cuts.push({ c: c, line: line, mesh: lineMesh, cc: cc, wg: wg, wp: wp, wm: wm, NW: NW, L: L });
       });
       var n = (D.ports || []).length, order = [];
