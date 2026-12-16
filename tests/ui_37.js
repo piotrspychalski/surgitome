@@ -19,7 +19,9 @@ function boot(){ const dom=new JSDOM(html,{runScripts:'outside-only',pretendToBe
   [...D.querySelectorAll('#cats .cat')].find(b=>/Transplantologia/.test(b.textContent)).click(); await sleep(500);   // OLTx w kategorii „Transplantologia” (od 2026-11-25)
   [...D.querySelectorAll('#tabs .tab')].find(b=>/wątroby/.test(b.textContent)).click(); await sleep(800);
   const vb=[...D.querySelectorAll('#variants .vbtn')].map(b=>b.textContent); ok(vb.length===4,'przyciski osi: '+vb.join('|'));
-  const OP=w.ANAT.PROCS.find(p=>p.id==='oltx'); ok(OP.axes&&OP.axes.map(a=>a.id).join()==='ivc,zolc','osie OLTx: '+(OP.axes||[]).map(a=>a.id));
+  const OP=w.ANAT.PROCS.find(p=>p.id==='oltx'); const AX=w.ANAT.ACCESS;
+  // slajd „Dostęp” (GAM etap 3): tylko otwarty; omijające krążenie żylno-żylne tylko w technice klasycznej
+  ok(AX['oltx-classic']&&AX['oltx-pb']&&!AX['oltx-classic'].lap&&/żylno-żylne/.test(AX['oltx-classic'].open.text)&&!/żylno-żylne/.test(AX['oltx-pb'].open.text),'OLTx: dostęp klasyczna / piggyback'); ok(OP.axes&&OP.axes.map(a=>a.id).join()==='ivc,zolc','osie OLTx: '+(OP.axes||[]).map(a=>a.id));
   ok([...D.querySelectorAll('#variants .vlabel')].map(e=>e.textContent).join('|')==='Żyła główna|Drogi żółciowe','podpisy osi');
   async function pick(v){ const ax=OP.variants[v].ax; for(const a of OP.axes){ const b=D.querySelector('#variants .vbtn[data-ax="'+a.id+'"][data-val="'+ax[a.id]+'"]'); if(b.getAttribute('aria-pressed')!=='true'){ b.click(); await sleep(700); } } ok(w.__sgTest.state().vi===v,'wybór wariantu '+v+' osiami: vi '+w.__sgTest.state().vi); }
   const WANT={0:['Zespolenie IVC nad wątrobą','Zespolenie IVC pod wątrobą','Zespolenie przewód–przewód'],1:['Zespolenie IVC nad wątrobą','Hepatikojejunostomia','Zespolenie jelitowo-jelitowe','Kikut przewodu żółciowego biorcy (zamknięty)','Pętla Roux-en-Y'],
