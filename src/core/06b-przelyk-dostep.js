@@ -23,7 +23,7 @@
     // ---------- jama brzuszna ----------
     var LAP_TXT = 'Cztery trokary w nadbrzuszu: optyka 12 mm nad pępkiem, nieco w lewo od linii pośrodkowej (technika otwarta, potem odma otrzewnowa), 12 mm w lewym górnym kwadrancie (narzędzie, stapler — formowanie rury żołądkowej), 5 mm w prawym górnym kwadrancie i 5 mm w lewym boku (asystent); wątroba odsunięta hakiem wprowadzonym pod wyrostkiem mieczykowatym. Mobilizacja żołądka z zachowaniem naczyń żołądkowo-sieciowych prawych, limfadenektomia wokół pnia trzewnego, rozwór przełykowy poszerzony.';
     function lapPh(end) {
-      return { part: 'abd', name: 'etap brzuszny', title: 'laparoskopia', text: LAP_TXT + (end ? ' ' + end : ''), first: 0, insuf: true,
+      return { part: 'abd', name: 'etap brzuszny', title: 'laparoskopia', pose: POSE_SUP_LAP, text: LAP_TXT + (end ? ' ' + end : ''), first: 0, insuf: true,
         ports: [{ at: [1.4, -2.8], mm: 12, name: '12 mm — optyka (kamera)', sub: 'nad pępkiem, nieco w lewo' },
           { at: [6.2, 1.2], mm: 12, name: '12 mm — narzędzie, stapler', sub: 'lewy górny kwadrant' },
           { at: [-5.6, 2.6], mm: 5, name: '5 mm — narzędzie', sub: 'prawy górny kwadrant' },
@@ -31,13 +31,13 @@
     }
     function openAbd(long) {
       var c = long ? midCut(8.4, -14.4, 'Laparotomia pośrodkowa', 'od wyrostka mieczykowatego do spojenia łonowego', 0.9) : midCut(8.4, -4.6, 'Laparotomia pośrodkowa górna', 'od wyrostka mieczykowatego do pępka', 0.9);
-      return { part: 'abd', name: 'etap brzuszny', title: long ? 'laparotomia pośrodkowa' : 'laparotomia pośrodkowa górna',
+      return { part: 'abd', name: 'etap brzuszny', title: long ? 'laparotomia pośrodkowa' : 'laparotomia pośrodkowa górna', pose: POSE_SUP,
         text: long ? 'Laparotomia pośrodkowa od wyrostka mieczykowatego do spojenia łonowego (pępek omijany łukiem): mobilizacja okrężnicy poprzecznej i zagięcia śledzionowego na szypule naczyniowej, dostęp do żołądka i rozworu przełykowego.'
           : 'Laparotomia pośrodkowa górna, od wyrostka mieczykowatego do pępka: mobilizacja żołądka z zachowaniem naczyń żołądkowo-sieciowych prawych, limfadenektomia wokół pnia trzewnego, rozwór przełykowy poszerzony.',
         cuts: [{ pts: F(c.pts), name: c.name, sub: c.sub, w: c.w }] };
     }
     function robAbd() {
-      return { part: 'abd', name: 'etap brzuszny', title: 'robot (da Vinci Xi)', robot: true, first: 1, insuf: true,
+      return { part: 'abd', name: 'etap brzuszny', title: 'robot (da Vinci Xi)', pose: POSE_SUP_LAP, robot: true, first: 1, insuf: true,
         text: 'Cztery porty robota w linii poprzecznej nad pępkiem, co 6–8 cm: od prawego boku do lewego górnego kwadrantu, optyka nieco w lewo od linii pośrodkowej, 12 mm pod stapler po lewej; port asystenta 12 mm w lewym dolnym kwadrancie i 5 mm pod wyrostkiem mieczykowatym (retraktor wątroby). Mobilizacja żołądka, limfadenektomia, rura żołądkowa.',
         line: F([[-10.6, -1.6], [10.4, -1.6]]),
         ports: [{ at: [-8.4, -1.6], mm: 8, name: '8 mm — ramię robota', sub: 'prawy bok' },
@@ -48,6 +48,15 @@
           { at: [0, 7.3], mm: 5, name: '5 mm — retraktor wątroby', sub: 'pod wyrostkiem mieczykowatym', assist: true }] };
     }
     // ---------- klatka piersiowa (strona prawa; chory na lewym boku) ----------
+    // ułożenie chorego (schemat w rogu slajdu „Dostęp”, #pose — 12-dostep.js): etap brzuszny i szyjny na plecach, piersiowy na lewym boku. Przy przejściu
+    // między etapami o innym ułożeniu schemat pokazuje „Zmiana ułożenia…”, a pasek pod nim — kolejność ułożeń w zestawie (uwaga z formularza 16.12.2026,
+    // decyzja autora „Wyraźniej pozycje”). POSE_INFO: napisy paska i zmiany (lie: S — na plecach, L — na lewym boku)
+    var POSE_INFO = { lie: { S: 'na plecach', L: 'na lewym boku' }, part: { abd: 'Brzuch', thx: 'Klatka piersiowa', neck: 'Szyja' },
+      chg: { SL: 'Zmiana ułożenia: z pleców na lewy bok', LS: 'Zmiana ułożenia: z lewego boku na plecy' } };
+    var POSE_SUP = { key: 'eso-sup', lie: 'S', sup: true, title: 'Ułożenie: na plecach', sub: 'etap brzuszny — dostęp od przodu',
+      field: 'Przednia ściana brzucha', back: 'Plecy na stole' };
+    var POSE_SUP_LAP = Object.assign({}, POSE_SUP, { key: 'eso-sup-lap', tilt: true, sub: 'etap brzuszny — głowa wyżej (odwrócony Trendelenburg)' });
+    var POSE_NECK = Object.assign({}, POSE_SUP, { key: 'eso-neck', neck: true, sub: 'etap szyjny — głowa zwrócona w prawo', field: 'Lewa strona szyi' });
     var POSE_THX = { key: 'eso-thx', lie: 'L', thx: true, title: 'Ułożenie: na lewym boku', sub: 'etap piersiowy — dostęp z prawej strony',
       margin: 'Kąt dolny łopatki', ports: 'Prawa klatka piersiowa', rest: 'Wałek pod lewą pachą', table: 'Zgięcie stołu pod klatką' };
     // torakotomia tylno-boczna prawa: od linii pachowej przedniej, ok. 2 cm poniżej kąta dolnego łopatki, w górę między łopatką a kręgosłupem
@@ -88,12 +97,12 @@
         ext: il ? { pts: T.icsLine(4, -68, -55, 6), name: 'Cięcie w IV przestrzeni (ok. 4 cm)', sub: 'wydobycie preparatu' } : null };
     }
     // ---------- szyja ----------
-    var NECK = { part: 'neck', name: 'etap szyjny', title: 'cięcie na szyi po lewej',
+    var NECK = { part: 'neck', name: 'etap szyjny', title: 'cięcie na szyi po lewej', pose: POSE_NECK,
       text: 'Cięcie ok. 6 cm wzdłuż przedniego brzegu lewego mięśnia mostkowo-obojczykowo-sutkowego, od wcięcia szyjnego mostka ku górze. Mięsień i naczynia szyjne odsunięte bocznie, tchawica przyśrodkowo; nerw krtaniowy wsteczny w bruździe tchawiczo-przełykowej oszczędzony. Przez to cięcie podciągnięta rura (przeszczep) i zespolenie szyjne.',
       cuts: [{ pts: [[11, 22.9], [19, 23.8], [29, 24.8], [40, 25.9]], name: 'Cięcie na szyi po lewej', sub: 'wzdłuż przedniego brzegu mięśnia mostkowo-obojczykowo-sutkowego', w: 0.6 }] };
     function set(title, short, phases) { return { title: title, short: short, phases: phases }; }
     var ILE = 'Zespolenie w klatce piersiowej, powyżej żyły nieparzystej.';
-    function base3(o) { return Object.assign({ torso: T, cams: CAMS, cam: CAMS.all, dur: 0, prompt: 'Wybierz dostęp: otwarty, hybrydowy, małoinwazyjny albo robotyczny.', labels: { lap: 'Małoinwazyjny (MIE)', hyb: 'Hybrydowy' } }, o); }
+    function base3(o) { return Object.assign({ torso: T, cams: CAMS, cam: CAMS.all, poseInfo: POSE_INFO, dur: 0, prompt: 'Wybierz dostęp: otwarty, hybrydowy, małoinwazyjny albo robotyczny.', labels: { lap: 'Małoinwazyjny (MIE)', hyb: 'Hybrydowy' } }, o); }
     function durOf(X) { var n = 1; ['open', 'hyb', 'lap', 'rob'].forEach(function (k) { if (X[k]) n = Math.max(n, X[k].phases.length); }); X.dur = 4 + 8 * n; return X; }
     // Ivor Lewis (także zespolenie bok-do-boku): najpierw jama brzuszna, potem prawa klatka piersiowa
     ACCESS['eso-il'] = durOf(base3({
