@@ -4110,7 +4110,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
         mucosa: 'rugae', tint: MUC.stomach, labels: [L('Żołądek', 0.4, PRE), L('Wpust, krzywizna mniejsza i część dna (preparat)', 0.3, [0.5, 1.5])] });
       objs.push({ id: 'stom', name: 'Rura żołądkowa', postName: kind === 'aki' ? 'Wąska rura żołądkowa' : 'Rura żołądkowa', pre: { path: CP.path, r: conR }, post: { path: conP, r: conR }, morph: [2.35, 3],
         opacity: [[0.3, 0], [0.85, 1]], color: COL.stomach, mucosa: 'rugae', tint: MUC.stomach, labels: [L(kind === 'aki' ? 'Wąska rura żołądkowa' : 'Rura żołądkowa', 0.35, [1.9, 99])] });
-      marks.push({ kind: 'line', cutDepth: 1.6, name: 'Linia tubulizacji żołądka', color: COL.cut, opacity: CUT_OP, pts: CP.line });
+      marks.push({ kind: 'line', cutDepth: 1.6, fireFromEnd: true, name: 'Linia tubulizacji żołądka', color: COL.cut, opacity: CUT_OP, pts: CP.line });   // stapler od dołu (antrum) ku górze — uwaga z formularza 15.12.2026
       if (!S2) marks.push(ringAt(conP, conR, conP[0], { name: 'Zespolenie przełykowo-żołądkowe', color: COL.anast, opacity: ANAST_OP }));
       else {
         var mid = function (y, kz) { var e = C_ESOF.getPointAt(nearestT(C_ESOF, [0, y, -3.1])), cc = curveOf(conP), q = cc.getPointAt(nearestT(cc, [e.x - 1.2, y, e.z])); return e.clone().lerp(q, 0.5).add(new THREE.Vector3(0, 0, kz || 0)).toArray(); };
