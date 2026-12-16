@@ -1,7 +1,8 @@
   /* ---------- kamera ---------- */
   var tw = null, driftT = 0;
-  function fitDist(aspect) {
-    var size = M.box.getSize(new V3()), vfov = orbitCam.fov * Math.PI / 180, a = Math.max(0.45, aspect);
+  // bx — opcjonalna bryła odniesienia [[x0, y0, z0], [x1, y1, z1]] zamiast M.box (kadr z camP.box: slajd „Dostęp” modeli o małej bryle — herniologia)
+  function fitDist(aspect, bx) {
+    var size = bx ? new V3().fromArray(bx[1]).sub(new V3().fromArray(bx[0])) : M.box.getSize(new V3()), vfov = orbitCam.fov * Math.PI / 180, a = Math.max(0.45, aspect);
     var hfov = 2 * Math.atan(Math.tan(vfov / 2) * a);
     return Math.max(size.y / 2 / Math.tan(vfov / 2), size.x / 2 / Math.tan(hfov / 2)) * 1.1 + size.z / 2;
   }
@@ -11,9 +12,9 @@
       case 'upper': return { t: c.clone().add(new V3(0.8, 2.2, 0)), az: 16, el: 8, d: D * 0.85 };
       case 'focus': return { t: new V3().fromArray(M.an.focus.t), az: M.an.focus.az != null ? M.an.focus.az : 16, el: M.an.focus.el != null ? M.an.focus.el : 8, d: D * M.an.focus.k };
       case 'focusVar': return { t: new V3().fromArray(M.an.focusVar.t), az: 16, el: 8, d: D * M.an.focusVar.k };
-      case 'stomach': return { t: new V3(1.8, 3.0, 0.5), az: 18, el: 8, d: D * 0.55 };
+      case 'stomach': return { t: new V3().fromArray(A.UPPER ? A.UPPER.stomachT : [1.8, 3.0, 0.5]), az: 18, el: 8, d: D * 0.55 };   // rękaw; ANAT.UPPER — poprawki globalne (08p)
       case 'full': return { t: c, az: 18, el: 8, d: D };
-      case 'custom': var q = FR[S.frame] && FR[S.frame].camP, pv = (aspect || orbitCam.aspect) < 1; if (q) return { t: new V3().fromArray(pv && q.tp ? q.tp : q.t), az: q.az, el: q.el, d: D * (pv && q.kp ? q.kp : q.k) }; // tp, kp — cel i odległość na ekranie pionowym return { t: c, az: 10, el: 5, d: D }; // kadr z własnym ujęciem (wątroba)
+      case 'custom': var q = FR[S.frame] && FR[S.frame].camP, pv = (aspect || orbitCam.aspect) < 1; if (q) return { t: new V3().fromArray(pv && q.tp ? q.tp : q.t), az: q.az, el: q.el, d: (q.box ? fitDist(aspect || orbitCam.aspect, q.box) : D) * (pv && q.kp ? q.kp : q.k) }; // tp, kp — cel i odległość na ekranie pionowym return { t: c, az: 10, el: 5, d: D }; // kadr z własnym ujęciem (wątroba)
       case 'lao': return { t: c, az: 58, el: 12, d: D * 1.02 };
       case 'top': return { t: c, az: -35, el: 40, d: D * 1.02 };
       default: return { t: c, az: 10, el: 5, d: D };
@@ -91,7 +92,7 @@
   controls.addEventListener('start', function () { controls.autoRotate = false; viewport.classList.add('dragging'); });
   controls.addEventListener('end', function () { viewport.classList.remove('dragging'); });
 
-  /* ---------- endoskop ---------- */
+  /* ---------- endoskop — GEM (General Endoscopy Model; opis: docs/TECHNICAL.md, rozdział „GEM”) ---------- */
   var tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), hudKey = null, scrubbing = false;
   function updateEndoCam(dt, snap) {
     var R = endo.route, u = clamp01(endo.s / R.total);

@@ -37,6 +37,7 @@
   if (mobMQ.addEventListener) mobMQ.addEventListener('change', onMQ);
 
   /* ---------- render ---------- */
+  // GEM: passEndo — widok z endoskopu (latarka, mgła, bez kul na stykach); passOrbit — widok z zewnątrz i mini-mapa
   function showCaps(o, v) { if (o.caps) for (var i = 0; i < o.caps.length; i++) o.caps[i].m.visible = v; }
   function passEndo() {
     hemi.intensity = keyL.intensity = rimL.intensity = 0; endoAmb.intensity = 0.28; headlight.intensity = 1.9;
@@ -196,7 +197,7 @@
     labelsEl.style.display = show || showN ? '' : 'none';
     if (!show && !showN) return;
     var m = S.m, k = show ? 1 : 0, kAcc = k;
-    if (M.access && m < -1e-3) { k = 0; showN = false; } // slajd „Dostęp”: tylko etykiety powłok, cięć i trokarów
+    if (M.access && m < -1e-3 && m > -1.005) { k = 0; showN = false; } // slajd „Dostęp” (m ∈ [−1, 0)): tylko etykiety powłok, cięć i trokarów; m < −1 — kadry przed dostępem (sv.pre)
     projV.copy(M.box.getCenter(tmpV)).project(orbitCam); lblCx = view.x + (projV.x + 1) / 2 * view.w; // środek modelu na ekranie
     M.objs.forEach(function (o) {
       o.labels.forEach(function (x) {
@@ -232,7 +233,7 @@
       // w czasie przejścia między zabiegami (busy — wygaszenie) FR należy już do nowego zabiegu, a S.m jeszcze do starego: bez przesuwania osi czasu
       if (fr && fr.kind === 'orbit' && S.playing && !busy && fr.dur > 0 && S.m < fr.m1) {
         S.m = Math.min(fr.m1, S.m + (fr.m1 - fr.m0) * dt / fr.dur); applyM();
-        if (S.m >= fr.m1) updateDock();
+        if (S.m >= fr.m1) { updateDock(); nxtEnd(fr); }
       }
       if (tw) camStep(dt);
       else {
@@ -301,3 +302,4 @@
     if (SPLIT.on) { splitHeaders(); setSync(SPLIT.sync); }
   }
   $('btnLang').onclick = function () { setLang(LANG === 'pl' ? 'en' : 'pl'); };
+  document.addEventListener('pasek:jezyk', function (e) { e.preventDefault(); setLang(e.detail); });   // PL/EN we wspólnym pasku House of EBM

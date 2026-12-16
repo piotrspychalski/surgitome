@@ -52,6 +52,7 @@
     if (!keep) renderPanel(an);
   }
 
+  // GEM — trasy endoskopu (routePost → routeFromSteps → buildRoutes):
   // trasa kończy się bez wskazanego punktu na wolnym końcu rury (bez styku z inną rurą, nie otwarty): jelito biegnie dalej poza model
   // („dalej w dół”, np. kanał wspólny, pętla odprowadzająca) — kamera staje przed końcem, a w widoku endoskopu światło przechodzi w ciemność
   var CONT_STOP = 1.6;
@@ -108,6 +109,8 @@
       var sv = Pr.variants[vi || 0], SF = sv.singleFrames.slice();
       // dostęp operacyjny także w zabiegach z własnymi kadrami (np. adrenalektomia): slajd „Dostęp” na osi m −1 → −0,02
       if (sv.access) SF.unshift({ k: 'access', kind: 'orbit', m0: -1, m1: -0.02, dur: A.ACCESS[sv.access].dur || 11, cam: 'custom', camP: A.ACCESS[sv.access].cam || { t: [0, -4.4, 0.8], az: 0, el: 12, k: 1.08 }, short: 'Dostęp', title: 'Dostęp operacyjny', cap: accPrompt(A.ACCESS[sv.access]) });
+      // kadry przed dostępem (sv.pre, oś m < −1; np. anatomia przepukliny pachwinowej z oknem „Typ przepukliny?”)
+      if (sv.pre) SF = sv.pre.concat(SF);
       return SF.map(function (f, i) { return Object.assign({ vi: vi || 0, num: String(i + 1) }, f); });
     }
     if (Pr.variants[0].single) return [{ k: 'normal', vi: 0, kind: 'orbit', m0: 0, m1: 0, cam: 'front', num: '1', short: 'Guz i zakres', title: 'Wybór zakresu resekcji', cap: '' }];
@@ -121,8 +124,8 @@
       cap: 'Stapler liniowy (typu Endo GIA) zaciska tkankę, zakłada po obu stronach linii cięcia rzędy zszywek (Endo GIA: po 3) i przecina tkankę nożem między nimi.' });
     // an.extract (zespolenia EEA): wydobycie, przecięcie koagulacją, szew kapciuchowy i kowadełko — dłuższy kadr z opisami etapów, kamera z przodu i z dołu
     var ex = an.extract;
-    F.push(Object.assign({ k: 'remove', vi: v, kind: 'orbit', m0: 2, m1: 3, dur: ex ? 12 : 3.6, cam: cut, short: fx.remove[2], title: fx.remove[0], cap: fx.remove[1] },
-      ex ? { caps: ex.caps, cam: 'custom', camP: { t: [0.6, -12.6, 4.9], az: 38, el: 18, k: 0.68, tp: [0.0, -11.8, 5.4], kp: 1.0 } } : {}));
+    F.push(Object.assign({ k: 'remove', vi: v, kind: 'orbit', m0: 2, m1: 3, dur: ex ? ex.dur || 12 : 3.6, cam: cut, short: fx.remove[2], title: fx.remove[0], cap: fx.remove[1] },
+      ex ? { caps: ex.caps, cam: 'custom', camP: ex.cam || { t: [0.6, -12.6, 4.9], az: 38, el: 18, k: 0.68, tp: [0.0, -11.8, 5.4], kp: 1.0 } } : {}));   // ex.cam, ex.dur — własne ujęcie i czas (zbiornik J, otwór po kolostomii)
     if (an.mEnd > 3) {
       var nT = (an.anastTools || []).length, caps = [[3, ex ? ex.back : fx.recon[1]]];
       if (nT) caps.push([4, an.anastText || fx.recon[1]]);
