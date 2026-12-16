@@ -45,7 +45,8 @@
         { obj: 'aff', from: 1, to: 0, note: 'Pętla doprowadzająca wstecznie do więzadła Treitza' }, { obj: 'duo', from: 1, to: 'papilla', note: 'Dwunastnica od strony dystalnej — brodawka' }]
     };
     branchify(an, 2, AFFB, EFFB('eff'));
-    an.routePost.branches[1].endText = 'Pętla odprowadzająca — dalej poza zakresem modelu';   // drogi „dalej w dół” z napisem końcowym (decyzja autora 11.12.2026)
+    an.routePost.branches[1].endText = 'Pętla odprowadzająca — dalej poza zakresem modelu';
+    an.routePost.branches[1].label = 'Pętla odprowadzająca (common limb)';   // uwaga z formularza 15.12.2026   // drogi „dalej w dół” z napisem końcowym (decyzja autora 11.12.2026)
     return an;
   })();
 
@@ -66,6 +67,7 @@
       notes: ['Resekcja dystalna żołądka (zostaje ok. 200–500 ml) z zamknięciem kikuta dwunastnicy.',
         'Jelito kręte przecięte ok. 250 cm od zastawki: dalszy koniec (pętla alimentacyjna) do kikuta żołądka, bliższy (biliopankreatyczny) wszyty ok. 50 cm od zastawki — krótki kanał wspólny.',
         'Poprzednik przełączenia dwunastniczego (BPD-DS); bez odźwiernika częstsze owrzodzenia brzeżne i zespół poposiłkowy. Silne niedobory — obowiązkowa suplementacja.',
+        'Dziś wykonywana rzadko — wyparta przez przełączenie dwunastnicze (BPD-DS) i SADI-S; ma głównie znaczenie historyczne.',
         'Do brodawki: przez zespolenie żołądkowo-krętnicze, pętlą alimentacyjną (ok. 200 cm) do zespolenia krętniczo-krętniczego, dalej wstecznie bardzo długą pętlą biliopankreatyczną — w praktyce enteroskopia lub dostęp chirurgiczny.',
         'Długości pętli na schemacie skrócone.'],
       frames: Object.assign({}, DGRY.frames, {
