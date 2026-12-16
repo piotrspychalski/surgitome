@@ -233,7 +233,7 @@
       // bariatria (7.12.2026): 3 karty zamiast 5 — „Bypass żołądkowy” (dawne rygb + oagb) i „Dywersja żółciowo-trzustkowa” (dawne ds + bpd); ANAT.ALIAS niżej
       // 16.12.2026: karta „Bypass” (bez „żołądkowy”); SADI-S przeniesiony z „Dywersji” do „Bypassu” (oś „Zespolenie”)
       var AX_BYP = [{ id: 'zesp', name: 'Zespolenie', vals: [{ id: 'ry', name: 'Roux-en-Y (RYGB)', title: 'Dwa zespolenia: żołądkowo-jelitowe i jelitowo-jelitowe' },
-        { id: 'oagb', name: 'Jednozespoleniowe (OAGB)', title: 'Wyłączenie żołądkowe na pętli omega — jedno zespolenie (OAGB / MGB)' },
+        { id: 'oagb', name: 'Jednozespoleniowe (OAGB)', title: 'Wyłączenie żołądkowo-jelitowe na pętli omega (OAGB / MGB)' },
         { id: 'sadis', name: 'SADI-S', title: 'Przełączenie dwunastnicze: rękaw, jedno zespolenie' }] }];
       var AX_DYW = [{ id: 'rodzaj', name: 'Rodzaj', vals: [{ id: 'scop', name: 'Scopinaro', title: 'Resekcja dystalna żołądka, pętla Roux' },
         { id: 'bpdds', name: 'BPD-DS', title: 'Przełączenie dwunastnicze: rękaw, pętla Roux' }] }];
