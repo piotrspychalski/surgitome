@@ -1450,7 +1450,7 @@
       { label: second[0], sub: second[1], steps: second[2], endText: second[3] } ] };
     return an;
   }
-  var BIL = ['Pętla biliopankreatyczna', 'do brodawki Vatera'], AFFB = ['Pętla doprowadzająca', 'biliopankreatyczna, do brodawki'];
+  var BIL = ['Pętla biliopankreatyczna', 'do brodawki Vatera'], AFFB = ['Pętla doprowadzająca', 'żółciowo-trzustkowa, do brodawki'];
   var CCB = function (id) { return ['Kanał wspólny', 'dalej z treścią pokarmową', [{ obj: id, note: 'Kanał wspólny — dalej w dół' }], 'Kanał wspólny — dalej poza zakresem modelu']; };
   var EFFB = function (id) { return ['Pętla odprowadzająca', 'pokarm z żółcią, dalej w dół', [{ obj: id, note: 'Pętla odprowadzająca' }], 'Pętla odprowadzająca — dalej poza zakresem modelu']; };
   var B2 = b2(false), B2BR = b2(true);

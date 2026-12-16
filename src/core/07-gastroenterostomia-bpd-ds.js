@@ -45,7 +45,8 @@
         { obj: 'aff', from: 1, to: 0, note: 'Pętla doprowadzająca wstecznie do więzadła Treitza' }, { obj: 'duo', from: 1, to: 'papilla', note: 'Dwunastnica od strony dystalnej — brodawka' }]
     };
     branchify(an, 2, AFFB, EFFB('eff'));
-    an.routePost.branches[1].endText = 'Pętla odprowadzająca — dalej poza zakresem modelu';   // drogi „dalej w dół” z napisem końcowym (decyzja autora 11.12.2026)
+    an.routePost.branches[1].endText = 'Pętla odprowadzająca — dalej poza zakresem modelu';
+    an.routePost.branches[1].label = 'Pętla odprowadzająca (common limb)';   // uwaga z formularza 15.12.2026   // drogi „dalej w dół” z napisem końcowym (decyzja autora 11.12.2026)
     return an;
   })();
 
