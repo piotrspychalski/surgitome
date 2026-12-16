@@ -30,9 +30,9 @@
           { at: [9.4, -2.4], mm: 5, name: '5 mm — asystent', sub: 'lewy bok' }] };
     }
     function openAbd(long) {
-      var c = long ? midCut(8.4, -9.4, 'Laparotomia pośrodkowa', 'od wyrostka mieczykowatego do poniżej pępka', 0.9) : midCut(8.4, -4.6, 'Laparotomia pośrodkowa górna', 'od wyrostka mieczykowatego do pępka', 0.9);
+      var c = long ? midCut(8.4, -14.4, 'Laparotomia pośrodkowa', 'od wyrostka mieczykowatego do spojenia łonowego', 0.9) : midCut(8.4, -4.6, 'Laparotomia pośrodkowa górna', 'od wyrostka mieczykowatego do pępka', 0.9);
       return { part: 'abd', name: 'etap brzuszny', title: long ? 'laparotomia pośrodkowa' : 'laparotomia pośrodkowa górna',
-        text: long ? 'Laparotomia pośrodkowa od wyrostka mieczykowatego do poniżej pępka (pępek omijany łukiem): mobilizacja okrężnicy poprzecznej i zagięcia śledzionowego na szypule naczyniowej, dostęp do żołądka i rozworu przełykowego.'
+        text: long ? 'Laparotomia pośrodkowa od wyrostka mieczykowatego do spojenia łonowego (pępek omijany łukiem): mobilizacja okrężnicy poprzecznej i zagięcia śledzionowego na szypule naczyniowej, dostęp do żołądka i rozworu przełykowego.'
           : 'Laparotomia pośrodkowa górna, od wyrostka mieczykowatego do pępka: mobilizacja żołądka z zachowaniem naczyń żołądkowo-sieciowych prawych, limfadenektomia wokół pnia trzewnego, rozwór przełykowy poszerzony.',
         cuts: [{ pts: F(c.pts), name: c.name, sub: c.sub, w: c.w }] };
     }
