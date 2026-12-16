@@ -231,7 +231,7 @@
         { id: 'odtw', name: 'Odtworzenie', vals: [{ id: 'b1', name: 'Billroth I', title: 'Zespolenie żołądkowo-dwunastnicze' }, { id: 'b2', name: 'Billroth II', title: 'Zespolenie żołądkowo-jelitowe na pętli' },
           { id: 'b2br', name: 'Billroth II + Braun', title: 'Billroth II z zespoleniem Brauna' }, { id: 'ry', name: 'Roux-en-Y', title: 'Rekonstrukcja Roux-en-Y' }] }];
       // bariatria (7.12.2026): 3 karty zamiast 5 — „Bypass żołądkowy” (dawne rygb + oagb) i „Dywersja żółciowo-trzustkowa” (dawne ds + bpd); ANAT.ALIAS niżej
-      // 16.12.2026: SADI-S przeniesiony z „Dywersji” do „Bypassu” (oś „Zespolenie”)
+      // 16.12.2026: karta „Bypass” (bez „żołądkowy”); SADI-S przeniesiony z „Dywersji” do „Bypassu” (oś „Zespolenie”)
       var AX_BYP = [{ id: 'zesp', name: 'Zespolenie', vals: [{ id: 'ry', name: 'Roux-en-Y (RYGB)', title: 'Dwa zespolenia: żołądkowo-jelitowe i jelitowo-jelitowe' },
         { id: 'oagb', name: 'Jednozespoleniowe (OAGB)', title: 'Jedno zespolenie z pętlą jelita czczego (MGB)' },
         { id: 'sadis', name: 'SADI-S', title: 'Przełączenie dwunastnicze: rękaw, jedno zespolenie' }] }];
@@ -254,7 +254,7 @@
           P(B2, 'Dystalna, Billroth II', { zakres: 'dyst', odtw: 'b2' }, 'dg'), P(B2BR, 'Dystalna, Billroth II + Braun', { zakres: 'dyst', odtw: 'b2br' }, 'dg'),
           P(DGRY, 'Dystalna, Roux-en-Y', { zakres: 'dyst', odtw: 'ry' }, 'dg'), P(TG, 'Całkowita, Roux-en-Y', { zakres: 'calk', odtw: 'ry' }, 'tg')], AX_GAS, true),
         one(SLV, 'Rękawowa resekcja (sleeve)', 'Rękawowa resekcja żołądka (sleeve gastrectomy)'),
-        multi('upper', 'rygb', 'Bypass żołądkowy', 'Pomostowanie żołądkowe (bypass) — rodzaj zespolenia', [P(RYGB, 'Roux-en-Y (RYGB)', { zesp: 'ry' }),
+        multi('upper', 'rygb', 'Bypass', 'Pomostowanie (bypass) — rodzaj zespolenia', [P(RYGB, 'Roux-en-Y (RYGB)', { zesp: 'ry' }),
           P(OAGB, 'Jednozespoleniowy (OAGB)', { zesp: 'oagb' }), P(SADIS, 'SADI-S', { zesp: 'sadis' }, 'ds')], AX_BYP, true),
         one(GEBP, 'Gastroenterostomia omijająca', 'Gastroenterostomia omijająca'),
         multi('upper', 'gstom', 'Gastrostomia', 'Gastrostomia — warianty', [P(gstomAnat(true), 'PEG'), P(gstomAnat(false), 'Stamm')]),

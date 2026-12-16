@@ -31,7 +31,7 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   // --- karty: 3 zamiast 5, osie, identyfikatory wariantów, dawne id kart
   const BAR=A.PROCS.filter(p=>p.cat==='bar');
   ok(BAR.map(p=>p.id).join()==='sleeve,rygb,ds','kategoria Bariatria: '+BAR.map(p=>p.id));
-  ok(BAR.map(p=>p.short).join('|')==='Rękawowa resekcja (sleeve)|Bypass żołądkowy|Dywersja żółciowo-trzustkowa','nazwy kart: '+BAR.map(p=>p.short).join('|'));
+  ok(BAR.map(p=>p.short).join('|')==='Rękawowa resekcja (sleeve)|Bypass|Dywersja żółciowo-trzustkowa','nazwy kart: '+BAR.map(p=>p.short).join('|'));
   ok(!P('oagb')&&!P('bpd'),'dawne karty oagb/bpd nadal są na liście');
   ok(JSON.stringify(A.ALIAS.oagb)==='["rygb","oagb"]'&&JSON.stringify(A.ALIAS.bpd)==='["ds","bpd"]','ANAT.ALIAS: '+JSON.stringify(A.ALIAS));
   const BY=P('rygb'), DY=P('ds');
@@ -84,8 +84,8 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   $('accChange').click(); await sleep(100); key(w,'2'); await sleep(200); ok(w.localStorage.getItem('surgitome-dostep')==='rob','rękaw: klawisz 2 nie wybiera robota (drugiego widocznego przycisku)');
   key(w,'3'); await sleep(100); ok(w.localStorage.getItem('surgitome-dostep')==='rob','rękaw: klawisz 3 wybiera nieoferowany dostęp');
 
-  // --- „Bypass żołądkowy”: jedna oś „Zespolenie”; zmiana osi zmienia wariant, kadr „Dostęp” — zestaw wariantu
-  let lbl=await search(w,'bypass żołądkowy'); ok(card()==='rygb'&&vid()==='rygb','wyszukanie „bypass żołądkowy”: '+card()+'/'+vid()+' ('+lbl+')');
+  // --- „Bypass” (16.12.2026 bez „żołądkowy”): jedna oś „Zespolenie”; zmiana osi zmienia wariant, kadr „Dostęp” — zestaw wariantu
+  let lbl=await search(w,'Pomostowanie (bypass)'); ok(card()==='rygb'&&vid()==='rygb','wyszukanie „Pomostowanie (bypass)”: '+card()+'/'+vid()+' ('+lbl+')');
   ok(set()==='olr','RYGB: zły zestaw przycisków '+set());
   key(w,'1'); await sleep(300); await toFrame(4);
   ok($('variants').classList.contains('axes')&&groups().length===1&&groups()[0].querySelector('.vlabel').textContent==='Zespolenie','bypass: brak osi „Zespolenie”');
@@ -145,14 +145,14 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   w=boot({fav:['oagb','bpd','sleeve']}); await sleep(300);
   w.document.querySelector('#cats .catfav').click(); await sleep(450);
   const favTabs=[...w.document.querySelectorAll('#tabs .tab span:first-child')].map(s=>s.textContent);
-  ok(favTabs.join('|')==='Bypass żołądkowy|Dywersja żółciowo-trzustkowa|Rękawowa resekcja (sleeve)','ulubione po scaleniu kart: '+favTabs.join('|'));
+  ok(favTabs.join('|')==='Bypass|Dywersja żółciowo-trzustkowa|Rękawowa resekcja (sleeve)','ulubione po scaleniu kart: '+favTabs.join('|'));
 
   // --- EN
   w=boot({lang:'en'}); await sleep(300); await search(w,'sleeve gastrectomy'); key(w,'1'); await sleep(200);
   const te=w.document.getElementById('capTitle').textContent, tx=w.document.getElementById('capText').textContent;
   console.log('EN:',te,'|',tx.slice(0,60)); ok(te==='Laparoscopic approach'&&!/[ąćęłńóśźż]/i.test(tx),'EN: opis dostępu nieprzetłumaczony');
   const tabsEn=[...w.document.querySelectorAll('#tabs .tab span:first-child')].map(s=>s.textContent);
-  ok(tabsEn.includes('Gastric bypass')&&tabsEn.includes('Biliopancreatic diversion'),'EN: nazwy kart '+tabsEn.join('|'));
+  ok(tabsEn.includes('Bypass')&&tabsEn.includes('Biliopancreatic diversion'),'EN: nazwy kart '+tabsEn.join('|'));
   await search(w,'SADI-S'); { const st=w.document.querySelector('.step[data-i="4"]'); if(st) st.click(); await sleep(450); }
   const lab=[...w.document.querySelectorAll('#variants .vlabel')].map(x=>x.textContent).join('|'), vb=[...w.document.querySelectorAll('#variants .vbtn')].map(x=>x.textContent+(x.title?' ('+x.title+')':'')).join('|');
   console.log('EN oś:',lab,'|',vb); ok(lab==='Anastomosis'&&!/[ąćęłńóśźż]/i.test(vb),'EN: oś bypassu (SADI-S) nieprzetłumaczona: '+lab+' '+vb);
