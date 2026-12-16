@@ -99,10 +99,10 @@
     col: { short: 'Interpozycja okrężnicy', title: 'Esofagektomia z interpozycją okrężnicy', sub: 'Odcinek okrężnicy poprzecznej i zagięcia śledzionowego na naczyniach okrężniczych lewych, zamostkowo, izoperystaltycznie',
       notes: ['Gdy żołądek nie nadaje się do rekonstrukcji (np. po wcześniejszej częściowej resekcji żołądka lub oparzeniu).',
         'Trzy zespolenia: przełykowo-okrężnicze na szyi, okrężniczo-żołądkowe w jamie brzusznej i okrężniczo-okrężnicze przywracające ciągłość jelita grubego.',
-        'W endoskopii fałdy okrężnicy w klatce piersiowej; z czasem możliwe wydłużenie i zagięcia przeszczepu.'],
+        'W endoskopii fałdy okrężnicy w klatce piersiowej; z czasem możliwe wydłużenie i zagięcia graftu z okrężnicy.'],
       resect: 'Przełyk od szyi do wpustu, wpust zamknięty staplerem; odcinek okrężnicy poprzecznej i zagięcia śledzionowego wyosobniony na szypule naczyniowej.',
-      recon: ['Interpozycja okrężnicy', 'Przeszczep okrężniczy zamostkowo do szyi (izoperystaltycznie): zespolenie szyjne, okrężniczo-żołądkowe i okrężniczo-okrężnicze.'],
-      post: 'Przeszczep okrężniczy za mostkiem od szyi do żołądka; ciągłość okrężnicy odtworzona.', endo: 'Z przełyku szyjnego przez zespolenie do początku przeszczepu okrężniczego.' }
+      recon: ['Interpozycja okrężnicy', 'Graft z okrężnicy zamostkowo do szyi (izoperystaltycznie): zespolenie szyjne, okrężniczo-żołądkowe i okrężniczo-okrężnicze.'],
+      post: 'Graft z okrężnicy za mostkiem od szyi do żołądka; ciągłość okrężnicy odtworzona.', endo: 'Z przełyku szyjnego przez zespolenie do początku graftu z okrężnicy.' }
   };
   function esoAnat(kind, ss) {
     var T = ESO_TXT[kind], neck = kind !== 'il', colon = kind === 'col', S2 = ss ? SS[kind] : null, tc = S2 ? nearestT(C_ESOF, S2.cut) : neck ? tNeckE : tIL;
@@ -137,8 +137,8 @@
     } else {
       objs.push({ id: 'stom', name: 'Żołądek', pre: { path: STOMACH, r: STOMACH_R }, color: COL.stomach, mucosa: 'rugae', tint: MUC.stomach, labels: [L('Żołądek', 0.4, ALL)] });
       objs.push({ id: 'colR', name: 'Okrężnica', pre: sub(C_COLE, COLE_R, 0, tC0, 40), color: '#c98f6b', mucosa: 'haustra', tint: '#eab9a3', labels: [L('Okrężnica wstępująca', 0.4, ALL)] });
-      objs.push({ id: 'graft', name: 'Okrężnica poprzeczna', postName: 'Przeszczep okrężniczy', pre: sub(C_COLE, COLE_R, tC0, tC1, 30), post: { path: GRAFT, r: GRAFT_R }, morph: [2.35, 3],
-        colors: [[2.35, '#c98f6b'], [2.95, '#d9a43c']], mucosa: 'haustra', tint: '#eab9a3', labels: [L('Okrężnica poprzeczna', 0.4, PRE), L('Przeszczep okrężniczy', 0.4, POST)] });
+      objs.push({ id: 'graft', name: 'Okrężnica poprzeczna', postName: 'Graft z okrężnicy', pre: sub(C_COLE, COLE_R, tC0, tC1, 30), post: { path: GRAFT, r: GRAFT_R }, morph: [2.35, 3],
+        colors: [[2.35, '#c98f6b'], [2.95, '#d9a43c']], mucosa: 'haustra', tint: '#eab9a3', labels: [L('Okrężnica poprzeczna', 0.4, PRE), L('Graft z okrężnicy', 0.4, POST)] });
       objs.push({ id: 'colL', name: 'Okrężnica zstępująca', pre: sub(C_COLE, COLE_R, tC1, 1, 50), post: { path: COL_L_POST, r: profile([[0, 1.3], [0.1, 1.2], [0.85, 1.05], [1, 1.4]]) }, morph: [2.35, 3],
         lift: { dir: [0, -1, 0], k: 0.35, max: 2.5 },   // w drodze do zespolenia okrężniczo-okrężniczego omija żołądek od dołu
         color: '#c98f6b', mucosa: 'haustra', tint: '#eab9a3', labels: [L('Okrężnica zstępująca', 0.5, ALL)] });
@@ -152,9 +152,9 @@
     // endoskopia kończy się ok. 4 cm za zespoleniem (początek rury żołądkowej / przeszczepu)
     var tAfter = function (path, from) { var cc = curveOf(path); return Math.min(0.98, nearestT(cc, from) + 4 / cc.getLength()); };
     // napis końca trasy (decyzja autora 11.12.2026: trasa krótka, koniec za zespoleniem, wzór „<miejsce> — koniec modelu”)
-    var END_TXT = colon ? 'Początek przeszczepu okrężniczego za zespoleniem — koniec modelu'
+    var END_TXT = colon ? 'Początek graftu z okrężnicy za zespoleniem — koniec modelu'
       : kind === 'aki' ? 'Początek wąskiej rury żołądkowej za zespoleniem — koniec modelu' : 'Początek rury żołądkowej za zespoleniem — koniec modelu';
-    var route = colon ? [{ obj: 'esoStump', note: 'Przełyk szyjny' }, { obj: 'graft', to: tAfter(GRAFT, GRAFT[0]), note: 'Za zespoleniem szyjnym — przeszczep okrężniczy (fałdy okrężnicy)' }]
+    var route = colon ? [{ obj: 'esoStump', note: 'Przełyk szyjny' }, { obj: 'graft', to: tAfter(GRAFT, GRAFT[0]), note: 'Za zespoleniem szyjnym — graft z okrężnicy (fałdy okrężnicy)' }]
       : S2 ? { prefix: [{ obj: 'esoStump', to: [0.02, (S2.ov[0] + S2.ov[1]) / 2, -3.1], note: 'Przełyk — zespolenie bok-do-boku z rurą żołądkową' }], branches: [
           { label: 'Rura żołądkowa', sub: 'przez zespolenie, w bok', steps: [{ obj: 'stom', from: S2.at, to: tAfter(conP, S2.at), note: 'Przez zespolenie — początek rury żołądkowej' }], endText: END_TXT },
           { label: 'Kikut przełyku', sub: 'na wprost — ślepy', steps: [{ obj: 'esoStump', from: [0.02, (S2.ov[0] + S2.ov[1]) / 2, -3.1], to: 0.985, note: 'Ślepy kikut przełyku za zespoleniem' }],
@@ -173,7 +173,7 @@
       text: { normal: ['Anatomia prawidłowa', 'Przełyk od szyi do wpustu, za tchawicą i sercem, obok aorty; żołądek w jamie brzusznej.'] },
       frames: {
         resect: ['Zakres resekcji', T.resect, 'Zakres resekcji'],
-        remove: ['Usunięcie preparatu', colon ? 'Przełyk usunięty; przeszczep okrężniczy przygotowany na szypule naczyniowej.' : 'Preparat usunięty; żołądek uformowany w rurę.', 'Usunięcie'],
+        remove: ['Usunięcie preparatu', colon ? 'Przełyk usunięty; graft z okrężnicy przygotowany na szypule naczyniowej.' : 'Preparat usunięty; żołądek uformowany w rurę.', 'Usunięcie'],
         recon: S2 ? [T.recon[0], 'Rura żołądkowa podciągnięta tylnym śródpiersiem; przełyk zamknięty staplerem i ułożony wzdłuż jej prawej ściany.', 'Rekonstrukcja'] : [T.recon[0], T.recon[1], 'Rekonstrukcja'],
         post: S2 ? 'Zespolenie bok-do-boku: obok wejścia do rury żołądkowej ślepy kikut przełyku.' : T.post,
         endoPost: S2 ? 'Od przełyku do zespolenia: na wprost ślepy kikut przełyku, z boku wejście do rury żołądkowej — wybierz drogę.' : T.endo

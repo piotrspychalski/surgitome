@@ -238,7 +238,7 @@
       /* przełyk (autor 7.12.2026): jedna karta „Esofagektomia” z osiami „Operacja” × „Zespolenie”; zespolenie (koniec-do-boku / bok-do-boku)
          tylko w Ivorze Lewisie i McKeownie — przy pozostałych operacjach oś ukryta (nie dotyczy); identyfikatory wariantów bez zmian */
       var AX_ESO = [{ id: 'op', name: 'Operacja', vals: [{ id: 'il', name: 'Ivor Lewis', title: 'Zespolenie w klatce piersiowej' }, { id: 'mck', name: 'McKeown', title: 'Z trzech dostępów, zespolenie na szyi' },
-          { id: 'the', name: 'Przezrozworowa (Orringer)', title: 'Bez torakotomii, zespolenie na szyi' }, { id: 'aki', name: 'Akiyama', title: 'Wąska rura żołądkowa za mostkiem' }, { id: 'col', name: 'Interpozycja okrężnicy', title: 'Przeszczep okrężniczy za mostkiem' }] },
+          { id: 'the', name: 'Przezrozworowa (Orringer)', title: 'Bez torakotomii, zespolenie na szyi' }, { id: 'aki', name: 'Akiyama', title: 'Wąska rura żołądkowa za mostkiem' }, { id: 'col', name: 'Interpozycja okrężnicy', title: 'Graft z okrężnicy za mostkiem' }] },
         { id: 'zesp', name: 'Zespolenie', vals: [{ id: 'kdb', name: 'Koniec-do-boku' }, { id: 'bdb', name: 'Bok-do-boku', title: 'Stapler liniowy; ślepy kikut przełyku' }] }];
       var esoP = multi('eso', 'esoph', 'Esofagektomia', 'Esofagektomia — operacja i zespolenie', [P(esoAnat('il'), 'Ivor Lewis, koniec-do-boku', { op: 'il', zesp: 'kdb' }),
         P(esoAnat('il', true), 'Ivor Lewis, bok-do-boku', { op: 'il', zesp: 'bdb' }), P(esoAnat('mck'), 'McKeown, koniec-do-boku', { op: 'mck', zesp: 'kdb' }),
