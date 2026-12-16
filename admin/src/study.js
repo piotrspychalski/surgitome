@@ -4,6 +4,7 @@
  * Pliki (eksport CSV z Web3Forms, JSON z „Pobierz odpowiedzi”) czyta tylko ta przeglądarka — nic nie jest nigdzie wysyłane.
  *
  * Reguły (jak w analiza_ankiety.py):
+ *  - wersje atlasu w badaniu (v1.1.0 — pilotaż, 31 pozycji; v1.2.0 — 42 pozycje) liczone osobno (opcja wersja), jak --wersja w Pythonie;
  *  - każdy kod liczy się raz — ostatnie zgłoszenie (submitted, przy remisie numer zgłoszenia); identyczne zgłoszenia = duplikaty;
  *  - kody z zaproszeń sprawdzane ze skrótami PBKDF2 (STUDY_CODES z src/app/12-badanie-kody.js); kody otwarte E-… przyjmowane z postaci;
  *  - CVI w grupie eksperckiej (domyślnie chirurdzy: specjaliści i rezydenci) i tylko z zaproszonych (domyślnie), tylko oceny trafności;
@@ -11,13 +12,27 @@
  *  - S-CVI/Ave = średnia I-CVI, S-CVI/UA = odsetek pozycji z I-CVI = 1; SUS wg Brooke 1996; kwartyle metodą „inclusive”. */
 (function (root) {
   'use strict';
-  var ITEMS = [['esoph', 'Esofagektomia'], ['dg', 'Resekcja dystalna'], ['tg', 'Gastrektomia całkowita'], ['gebp', 'Gastroenterostomia omijająca'],
+  // atlas v1.1.0 (schemat 1–2, pilotaż)
+  var ITEMS_V110 = [['esoph', 'Esofagektomia'], ['dg', 'Resekcja dystalna'], ['tg', 'Gastrektomia całkowita'], ['gebp', 'Gastroenterostomia omijająca'],
     ['sleeve', 'Rękawowa resekcja (sleeve)'], ['rygb', 'Bypass Roux-en-Y (RYGB)'], ['oagb', 'Bypass jednozespoleniowy (OAGB)'], ['ds', 'Przełączenie dwunastnicze'],
     ['bpd', 'BPD (Scopinaro)'], ['whip', 'Whipple (klasyczny)'], ['pppd', 'Traverso-Longmire (PPPD)'], ['dp', 'Pankreatektomia dystalna'],
     ['hj', 'Hepatikojejunostomia (Roux-en-Y)'], ['cdd', 'Choledochoduodenostomia'], ['drain', 'Operacje drenujące (Puestow, Frey)'], ['liver', 'Anatomia wątroby'],
     ['lv-guz', 'Guz: zakres resekcji'], ['lv-b23', 'Bisegmentektomia II/III'], ['lv-rh', 'Prawa hemihepatektomia'], ['lv-lh', 'Lewa hemihepatektomia'], ['lv-alpps', 'ALPPS'],
     ['oltx', 'Przeszczepienie wątroby'], ['sb', 'Resekcja jelita cienkiego'], ['zakres', 'Wybór zakresu resekcji'], ['rh', 'Hemikolektomia prawa'],
     ['lh', 'Hemikolektomia lewa'], ['ar', 'Resekcja odbytnicy'], ['ira', 'Kolektomia całkowita (IRA)'], ['ipaa', 'Zbiornik J (IPAA)'], ['hartmann', 'Hartmann'], ['ileo', 'Ileostomia']];
+  // atlas v1.2.0 (schemat 3): 40 kart zabiegów + 2 moduły w kolejności nawigacji — jak ST_IDS w surgitome-study (src/app/12-badanie.js) i ITEMS_V120 w analiza_ankiety.py
+  var ITEMS_V120 = [['esoph', 'Esofagektomia'], ['dg', 'Gastrektomia'], ['gebp', 'Gastroenterostomia omijająca'], ['gstom', 'Gastrostomia'],
+    ['sleeve', 'Rękawowa resekcja (sleeve)'], ['rygb', 'Bypass żołądkowy'], ['ds', 'Dywersja żółciowo-trzustkowa'], ['chole', 'Cholecystektomia'],
+    ['whip', 'Pankreatoduodenektomia'], ['dp', 'Pankreatektomia dystalna'], ['hj', 'Zespolenie żółciowo-jelitowe'], ['drain', 'Operacje drenujące (Puestow, Frey)'],
+    ['liver', 'Anatomia wątroby'], ['lv-guz', 'Guz: zakres resekcji'], ['lv-rh', 'Resekcja wątroby'], ['sb', 'Resekcja jelita cienkiego'], ['witzel', 'Jejunostomia odżywcza (Witzel)'],
+    ['zakres', 'Wybór zakresu resekcji'], ['rh', 'Hemikolektomia prawa'], ['sf', 'Resekcja zagięcia śledzionowego'], ['lh', 'Hemikolektomia lewa'], ['sig', 'Resekcja esicy'],
+    ['ira', 'Kolektomia'], ['ar', 'Resekcja odbytnicy'], ['apr', 'Amputacja brzuszno-kroczowa (APR)'], ['hartmann', 'Hartmann'], ['hrev', 'Odtworzenie ciągłości po Hartmannie'],
+    ['ileo', 'Ileostomia'], ['iclo', 'Zamknięcie ileostomii'], ['appy', 'Appendektomia'], ['lich', 'Przepuklina pachwinowa'], ['umb', 'Przepuklina pępkowa'],
+    ['tar', 'Rozdzielenie komponentów'], ['thyr', 'Tyreoidektomia'], ['ptx', 'Paratyreoidektomia'], ['adr', 'Adrenalektomia'],
+    ['bcs', 'Leczenie oszczędzające'], ['mast', 'Mastektomia'], ['ibr', 'Rekonstrukcja natychmiastowa'], ['axilla', 'Operacje w pasze'], ['ktx', 'Przeszczepienie nerki'],
+    ['oltx', 'Przeszczepienie wątroby']];
+  // wersje atlasu w badaniu analizuje się osobno (te same id mają w wersjach inny zakres): v1.1.0 = schemat 1–2 (pilotaż, 31 pozycji), v1.2.0 = schemat 3
+  var ITEMS_BY_BASE = { 'v1.1.0': ITEMS_V110, 'v1.2.0': ITEMS_V120 }, CURRENT_BASE = 'v1.2.0', ITEMS = ITEMS_V120;
   var MODULES = { liver: 1, zakres: 1 };
   var ROLES = [['surgeon', 'chirurg — specjalista'], ['resident', 'rezydent chirurgii'], ['physician', 'lekarz innej specjalności'],
     ['student', 'student medycyny'], ['professional', 'inny profesjonalista medyczny'], ['patient', 'pacjent']];
@@ -142,6 +157,10 @@
     });
     return out;
   }
+  function baseOf(p) {  // wersja atlasu, przy której wypełniono ankietę (jak base_of w analiza_ankiety.py)
+    var b = (p.version || {}).base;
+    return ITEMS_BY_BASE[b] ? b : ((p.schema || 1) <= 2 ? 'v1.1.0' : String(b));
+  }
   function accessOf(p) { return p.access || (OPEN_CODE.test(p.code || '') ? 'open' : 'invited'); }
   function measureOf(p) { return p.ratingMeasure || 'accuracy'; }
   function roleOf(p) {
@@ -194,7 +213,8 @@
   }
 
   /* ---------- analiza ---------- */
-  function analyse(parts, cviRoles, cviAccess) {
+  function analyse(parts, cviRoles, cviAccess, items) {
+    items = items || ITEMS;
     var res = { items: [], roles: {}, n_group: 0, comments: [] };
     var rows = parts.map(function (p) { return { p: p, role: roleOf(p), its: itemRows(p) }; });
     var acc = rows.filter(function (x) { return measureOf(x.p) === 'accuracy'; });
@@ -212,7 +232,7 @@
       });
     });
     var compr = [];
-    ITEMS.forEach(function (item, n) {
+    items.forEach(function (item, n) {
       var iid = item[0];
       var g = group.map(function (x) { return rowOf(x.its, iid); });
       var ratings = g.filter(function (r) { return r[1] !== null; }).map(function (r) { return r[1]; });
@@ -254,14 +274,17 @@
     return res;
   }
 
-  /* pliki: [{name, text}]; opcje: pomin (napis z kodami), grupa (chirurdzy | specjalisci | wszyscy), dostep (zaproszeni | wszyscy), kody (STUDY_CODES albo null) */
+  /* pliki: [{name, text}]; opcje: wersja (wersja atlasu w badaniu, domyślnie bieżąca v1.2.0; v1.1.0 = pilotaż), pomin (napis z kodami), grupa (chirurdzy | specjalisci | wszyscy), dostep (zaproszeni | wszyscy), kody (STUDY_CODES albo null) */
   async function analizuj(pliki, o) {
     o = o || {};
     var entries = [], bledy = [];
     pliki.forEach(function (f) {
       try { entries = entries.concat(loadFile(f.name, f.text)); } catch (e) { bledy.push(f.name + ': ' + e.message); }
     });
-    var meta = { loaded: entries.length, invalid: [], skipped: [], bledy: bledy, weryfikacja: !!o.kody };
+    var wersja = o.wersja || CURRENT_BASE, items = ITEMS_BY_BASE[wersja];
+    if (!items) throw new Error('nieznana wersja atlasu ' + wersja);
+    var meta = { loaded: entries.length, invalid: [], skipped: [], bledy: bledy, weryfikacja: !!o.kody, wersja: wersja, inne_wersje: {} };
+    entries = entries.filter(function (e) { var b = baseOf(e.p); if (b === wersja) return true; meta.inne_wersje[b] = (meta.inne_wersje[b] || 0) + 1; return false; });
     var skip = {};
     String(o.pomin || '').split(/[\s,;]+/).forEach(function (x) { if (x.trim()) skip[x.trim().toUpperCase()] = 1; });
     var keep = [], cache = {};
@@ -275,11 +298,11 @@
     meta.superseded = sel.superseded; meta.duplicates = sel.duplicates;
     var parts = sel.chosen.map(function (e) { return e.p; });
     meta.recoded = recodeFields(parts);
-    var res = analyse(parts, CVI_GROUPS[o.grupa || 'chirurdzy'], (o.dostep || 'zaproszeni') === 'zaproszeni' ? ['invited'] : ['invited', 'open']);
-    return { meta: meta, res: res, parts: parts };  // parts (w kolejności res.participants) — do eksportu (src/eksport.js)
+    var res = analyse(parts, CVI_GROUPS[o.grupa || 'chirurdzy'], (o.dostep || 'zaproszeni') === 'zaproszeni' ? ['invited'] : ['invited', 'open'], items);
+    return { meta: meta, res: res, parts: parts, items: items, wersja: wersja };  // parts (w kolejności res.participants) — do eksportu (src/eksport.js)
   }
 
-  var API = { ITEMS: ITEMS, ROLES: ROLES, CVI_GROUPS: CVI_GROUPS, parseCSV: parseCSV, loadFile: loadFile, payloadsFromText: payloadsFromText,
+  var API = { ITEMS: ITEMS, ITEMS_BY_BASE: ITEMS_BY_BASE, CURRENT_BASE: CURRENT_BASE, baseOf: baseOf, ROLES: ROLES, CVI_GROUPS: CVI_GROUPS, parseCSV: parseCSV, loadFile: loadFile, payloadsFromText: payloadsFromText,
     icvi: icvi, scvi: scvi, susScore: susScore, describe: describe, analyse: analyse, analizuj: analizuj, accessOf: accessOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Study = API;
 })(typeof window !== 'undefined' ? window : globalThis);
