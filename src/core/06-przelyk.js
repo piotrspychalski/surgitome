@@ -173,7 +173,7 @@
       text: { normal: ['Anatomia prawidłowa', 'Przełyk od szyi do wpustu, za tchawicą i sercem, obok aorty; żołądek w jamie brzusznej.'] },
       frames: {
         resect: ['Zakres resekcji', T.resect, 'Zakres resekcji'],
-        remove: ['Usunięcie preparatu', colon ? 'Przełyk usunięty; graft z okrężnicy przygotowany na szypule naczyniowej.' : 'Preparat usunięty; żołądek uformowany w rurę.', 'Usunięcie'],
+        remove: ['Usunięcie preparatu', colon ? 'Przełyk usunięty; graft z okrężnicy przygotowany na szypule naczyniowej.' : kind === 'il' ? 'Preparat usunięty przez torakotomię lub torakofrenolaparotomię; żołądek uformowany w rurę.' : 'Preparat usunięty; żołądek uformowany w rurę.', 'Usunięcie'],
         recon: S2 ? [T.recon[0], 'Rura żołądkowa podciągnięta tylnym śródpiersiem; przełyk zamknięty staplerem i ułożony wzdłuż jej prawej ściany.', 'Rekonstrukcja'] : [T.recon[0], T.recon[1], 'Rekonstrukcja'],
         post: S2 ? 'Zespolenie bok-do-boku: obok wejścia do rury żołądkowej ślepy kikut przełyku.' : T.post,
         endoPost: S2 ? 'Od przełyku do zespolenia: na wprost ślepy kikut przełyku, z boku wejście do rury żołądkowej — wybierz drogę.' : T.endo
