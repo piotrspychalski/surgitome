@@ -231,10 +231,12 @@
         { id: 'odtw', name: 'Odtworzenie', vals: [{ id: 'b1', name: 'Billroth I', title: 'Zespolenie żołądkowo-dwunastnicze' }, { id: 'b2', name: 'Billroth II', title: 'Zespolenie żołądkowo-jelitowe na pętli' },
           { id: 'b2br', name: 'Billroth II + Braun', title: 'Billroth II z zespoleniem Brauna' }, { id: 'ry', name: 'Roux-en-Y', title: 'Rekonstrukcja Roux-en-Y' }] }];
       // bariatria (7.12.2026): 3 karty zamiast 5 — „Bypass żołądkowy” (dawne rygb + oagb) i „Dywersja żółciowo-trzustkowa” (dawne ds + bpd); ANAT.ALIAS niżej
+      // 16.12.2026: SADI-S przeniesiony z „Dywersji” do „Bypassu” (oś „Zespolenie”)
       var AX_BYP = [{ id: 'zesp', name: 'Zespolenie', vals: [{ id: 'ry', name: 'Roux-en-Y (RYGB)', title: 'Dwa zespolenia: żołądkowo-jelitowe i jelitowo-jelitowe' },
-        { id: 'oagb', name: 'Jednozespoleniowe (OAGB)', title: 'Jedno zespolenie z pętlą jelita czczego (MGB)' }] }];
+        { id: 'oagb', name: 'Jednozespoleniowe (OAGB)', title: 'Jedno zespolenie z pętlą jelita czczego (MGB)' },
+        { id: 'sadis', name: 'SADI-S', title: 'Przełączenie dwunastnicze: rękaw, jedno zespolenie' }] }];
       var AX_DYW = [{ id: 'rodzaj', name: 'Rodzaj', vals: [{ id: 'scop', name: 'Scopinaro', title: 'Resekcja dystalna żołądka, pętla Roux' },
-        { id: 'bpdds', name: 'BPD-DS', title: 'Przełączenie dwunastnicze: rękaw, pętla Roux' }, { id: 'sadis', name: 'SADI-S', title: 'Przełączenie dwunastnicze: rękaw, jedno zespolenie' }] }];
+        { id: 'bpdds', name: 'BPD-DS', title: 'Przełączenie dwunastnicze: rękaw, pętla Roux' }] }];
       /* przełyk (autor 7.12.2026): jedna karta „Esofagektomia” z osiami „Operacja” × „Zespolenie”; zespolenie (koniec-do-boku / bok-do-boku)
          tylko w Ivorze Lewisie i McKeownie — przy pozostałych operacjach oś ukryta (nie dotyczy); identyfikatory wariantów bez zmian */
       var AX_ESO = [{ id: 'op', name: 'Operacja', vals: [{ id: 'il', name: 'Ivor Lewis', title: 'Zespolenie w klatce piersiowej' }, { id: 'mck', name: 'McKeown', title: 'Z trzech dostępów, zespolenie na szyi' },
@@ -253,12 +255,13 @@
           P(DGRY, 'Dystalna, Roux-en-Y', { zakres: 'dyst', odtw: 'ry' }, 'dg'), P(TG, 'Całkowita, Roux-en-Y', { zakres: 'calk', odtw: 'ry' }, 'tg')], AX_GAS, true),
         one(SLV, 'Rękawowa resekcja (sleeve)', 'Rękawowa resekcja żołądka (sleeve gastrectomy)'),
         multi('upper', 'rygb', 'Bypass żołądkowy', 'Pomostowanie żołądkowe (bypass) — rodzaj zespolenia', [P(RYGB, 'Roux-en-Y (RYGB)', { zesp: 'ry' }),
-          P(OAGB, 'Jednozespoleniowy (OAGB)', { zesp: 'oagb' })], AX_BYP, true),
+          P(OAGB, 'Jednozespoleniowy (OAGB)', { zesp: 'oagb' }), P(SADIS, 'SADI-S', { zesp: 'sadis' }, 'ds')], AX_BYP, true),
         one(GEBP, 'Gastroenterostomia omijająca', 'Gastroenterostomia omijająca'),
         multi('upper', 'gstom', 'Gastrostomia', 'Gastrostomia — warianty', [P(gstomAnat(true), 'PEG'), P(gstomAnat(false), 'Stamm')]),
         multi('upper', 'ds', 'Dywersja żółciowo-trzustkowa', 'Dywersja żółciowo-trzustkowa — rodzaj operacji', [P(SCOP, 'Scopinaro (BPD)', { rodzaj: 'scop' }),
-          P(BPDDS, 'BPD-DS', { rodzaj: 'bpdds' }, 'ds'), P(SADIS, 'SADI-S', { rodzaj: 'sadis' }, 'ds')], AX_DYW, true),
-          // piśmiennictwo: wariantu i dawnej karty „ds” (v.base — wspólne pozycje przełączenia dwunastniczego tylko przy BPD-DS i SADI-S; Scopinaro: tylko „bpd”)
+          P(BPDDS, 'BPD-DS', { rodzaj: 'bpdds' }, 'ds')], AX_DYW, true),
+          // piśmiennictwo: wariantu i dawnej karty „ds” (v.base — wspólne pozycje przełączenia dwunastniczego przy BPD-DS i SADI-S; Scopinaro: tylko „bpd”)
+          // SADI-S od 16.12.2026 w karcie „Bypass” (standard wytycznych), v.base 'ds' zostaje
         // jedna karta zamiast dawnych whip i pppd, jedna zamiast hj i cdd (ANAT.ALIAS niżej, docs/TECHNICAL.md); 4. argument P — dawna karta wariantu (v.base)
         multi('hpb', 'whip', 'Pankreatoduodenektomia', 'Pankreatoduodenektomia — zakres i zespolenie trzustkowe', [P(whipple(false, false), 'Whipple, PJ + HJ + GJ', { zakres: 'klas', zesp: 'pj' }, 'whip'),
           P(whipple(false, true), 'Whipple, PG + HJ + GJ', { zakres: 'klas', zesp: 'pg' }, 'whip'), P(whipple(true, false), 'PPPD, PJ + HJ + DJ', { zakres: 'ppd', zesp: 'pj' }, 'pppd'),

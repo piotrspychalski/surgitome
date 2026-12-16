@@ -36,12 +36,13 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   ok(JSON.stringify(A.ALIAS.oagb)==='["rygb","oagb"]'&&JSON.stringify(A.ALIAS.bpd)==='["ds","bpd"]','ANAT.ALIAS: '+JSON.stringify(A.ALIAS));
   const BY=P('rygb'), DY=P('ds');
   ok(!P('sleeve').axes&&P('sleeve').variants.length===1,'rękaw: karta bez zmian');
-  ok(BY.axes.map(a=>a.id+':'+a.vals.map(q=>q.id).join('/')).join(' ')==='zesp:ry/oagb'&&BY.axes[0].name==='Zespolenie','bypass: oś '+JSON.stringify(BY.axes));
-  ok(BY.variants.map(v=>v.id+'='+v.ax.zesp).join()==='rygb=ry,oagb=oagb'&&BY.refsByVariant,'bypass: warianty '+BY.variants.map(v=>v.id));
-  ok(DY.axes.map(a=>a.id+':'+a.vals.map(q=>q.id).join('/')).join(' ')==='rodzaj:scop/bpdds/sadis'&&DY.axes[0].name==='Rodzaj','dywersja: oś '+JSON.stringify(DY.axes));
-  ok(DY.variants.map(v=>v.id+'='+v.ax.rodzaj).join()==='bpd=scop,bpdds=bpdds,sadis=sadis','dywersja: warianty '+DY.variants.map(v=>v.id));
-  // v.base: wspólne piśmiennictwo przełączenia dwunastniczego (BIB.P.ds) tylko przy BPD-DS i SADI-S, Scopinaro — tylko własne (BIB.P.bpd)
-  ok(DY.refsByVariant&&DY.variants.map(v=>v.id+'='+(v.base||'-')).join()==='bpd=-,bpdds=ds,sadis=ds','dywersja: v.base '+DY.variants.map(v=>v.id+'='+v.base));
+  ok(BY.axes.map(a=>a.id+':'+a.vals.map(q=>q.id).join('/')).join(' ')==='zesp:ry/oagb/sadis'&&BY.axes[0].name==='Zespolenie','bypass: oś '+JSON.stringify(BY.axes));
+  ok(BY.variants.map(v=>v.id+'='+v.ax.zesp).join()==='rygb=ry,oagb=oagb,sadis=sadis'&&BY.refsByVariant,'bypass: warianty '+BY.variants.map(v=>v.id));
+  ok(DY.axes.map(a=>a.id+':'+a.vals.map(q=>q.id).join('/')).join(' ')==='rodzaj:scop/bpdds'&&DY.axes[0].name==='Rodzaj','dywersja: oś '+JSON.stringify(DY.axes));
+  ok(DY.variants.map(v=>v.id+'='+v.ax.rodzaj).join()==='bpd=scop,bpdds=bpdds','dywersja: warianty '+DY.variants.map(v=>v.id));
+  // v.base: wspólne piśmiennictwo przełączenia dwunastniczego (BIB.P.ds) przy BPD-DS i SADI-S (od 16.12.2026 w karcie „Bypass”), Scopinaro — tylko własne (BIB.P.bpd)
+  ok(BY.variants.find(v=>v.id==='sadis').base==='ds'&&!BY.variants.find(v=>v.id==='rygb').base,'bypass: v.base SADI-S '+BY.variants.map(v=>v.id+'='+v.base));
+  ok(DY.refsByVariant&&DY.variants.map(v=>v.id+'='+(v.base||'-')).join()==='bpd=-,bpdds=ds','dywersja: v.base '+DY.variants.map(v=>v.id+'='+v.base));
   // dostęp: każdy wariant ma slajd „Dostęp” z własnym zestawem (przełączenie dwunastnicze — wspólny ACCESS.ds)
   const ACCV={sleeve:'sleeve',rygb:'rygb',oagb:'oagb',bpd:'bpd',bpdds:'ds',sadis:'ds'};
   BAR.forEach(p=>p.variants.forEach(v=>ok(v.access===ACCV[v.id],v.id+': klucz dostępu '+v.access)));
@@ -88,7 +89,7 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   ok(set()==='olr','RYGB: zły zestaw przycisków '+set());
   key(w,'1'); await sleep(300); await toFrame(4);
   ok($('variants').classList.contains('axes')&&groups().length===1&&groups()[0].querySelector('.vlabel').textContent==='Zespolenie','bypass: brak osi „Zespolenie”');
-  ok(groups()[0].querySelectorAll('.vbtn').length===2&&pressed()==='ry','bypass: przyciski osi '+pressed());
+  ok(groups()[0].querySelectorAll('.vbtn').length===3&&pressed()==='ry','bypass: przyciski osi '+pressed());
   const gc=[]; w.goatcounter={count:o=>gc.push(o.path)};
   await click(vbtn('zesp','oagb')); ok(vid()==='oagb'&&pressed()==='oagb','bypass → OAGB: '+vid()+' '+pressed());
   await sleep(2200); ok(gc.pop()==='zabieg/rygb/oagb','ścieżka statystyk OAGB: '+gc);
@@ -107,8 +108,10 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   ok(/Scopinaro N/.test(refs())&&/Parrott/.test(refs())&&!DS1993.test(refs())&&!/Sánchez-Pernaute|Hess DS/.test(refs()),'piśmiennictwo Scopinaro (tylko własne): '+refs().slice(0,240));
   key(w,'1'); await sleep(300); w.__sgTest.at(-0.02); const s2=w.__sgTest.model().access.sets.open;
   ok(s2.g.visible&&s2.cuts.length===1&&s2.cuts[0].wm.visible,'BPD: brak cięcia pośrodkowego');
-  await toFrame(4); ok(groups().length===1&&groups()[0].querySelector('.vlabel').textContent==='Rodzaj'&&groups()[0].querySelectorAll('.vbtn').length===3&&pressed()==='scop','dywersja: oś „Rodzaj” '+pressed());
-  await click(vbtn('rodzaj','sadis')); ok(vid()==='sadis'&&pressed()==='sadis','dywersja → SADI-S: '+vid());
+  await toFrame(4); ok(groups().length===1&&groups()[0].querySelector('.vlabel').textContent==='Rodzaj'&&groups()[0].querySelectorAll('.vbtn').length===2&&pressed()==='scop','dywersja: oś „Rodzaj” '+pressed());
+  // SADI-S (16.12.2026) w karcie „Bypass”, oś „Zespolenie”
+  lbl=await search(w,'SADI-S'); await sleep(300); ok(card()==='rygb'&&vid()==='sadis','wyszukanie „SADI-S”: '+card()+'/'+vid()+' ('+lbl+')');
+  await toFrame(4); ok(pressed()==='sadis','bypass → SADI-S: '+pressed());
   ok(/Sánchez-Pernaute/.test(refs())&&/Parrott/.test(refs())&&DS1993.test(refs())&&!/Scopinaro N|Hess DS/.test(refs()),'piśmiennictwo SADI-S (wspólne DS + wariantu)');
   await toFrame(0); ok(set()==='olr','SADI-S: zły zestaw przycisków w kadrze „Dostęp” '+set());
   key(w,'3'); await sleep(300); w.__sgTest.at(-0.02); let s3=w.__sgTest.model().access.sets.rob;
@@ -152,6 +155,6 @@ const key=(w,k)=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,b
   ok(tabsEn.includes('Gastric bypass')&&tabsEn.includes('Biliopancreatic diversion'),'EN: nazwy kart '+tabsEn.join('|'));
   await search(w,'SADI-S'); { const st=w.document.querySelector('.step[data-i="4"]'); if(st) st.click(); await sleep(450); }
   const lab=[...w.document.querySelectorAll('#variants .vlabel')].map(x=>x.textContent).join('|'), vb=[...w.document.querySelectorAll('#variants .vbtn')].map(x=>x.textContent+(x.title?' ('+x.title+')':'')).join('|');
-  console.log('EN oś:',lab,'|',vb); ok(lab==='Type'&&!/[ąćęłńóśźż]/i.test(vb),'EN: oś dywersji nieprzetłumaczona: '+lab+' '+vb);
+  console.log('EN oś:',lab,'|',vb); ok(lab==='Anastomosis'&&!/[ąćęłńóśźż]/i.test(vb),'EN: oś bypassu (SADI-S) nieprzetłumaczona: '+lab+' '+vb);
   console.log('errors',JSON.stringify(errs.concat(fails))); process.exit(0);
 })();
