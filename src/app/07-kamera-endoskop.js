@@ -12,7 +12,7 @@
       case 'upper': return { t: c.clone().add(new V3(0.8, 2.2, 0)), az: 16, el: 8, d: D * 0.85 };
       case 'focus': return { t: new V3().fromArray(M.an.focus.t), az: M.an.focus.az != null ? M.an.focus.az : 16, el: M.an.focus.el != null ? M.an.focus.el : 8, d: D * M.an.focus.k };
       case 'focusVar': return { t: new V3().fromArray(M.an.focusVar.t), az: 16, el: 8, d: D * M.an.focusVar.k };
-      case 'stomach': return { t: new V3(1.8, 3.0, 0.5), az: 18, el: 8, d: D * 0.55 };
+      case 'stomach': return { t: new V3().fromArray(A.UPPER ? A.UPPER.stomachT : [1.8, 3.0, 0.5]), az: 18, el: 8, d: D * 0.55 };   // rękaw; ANAT.UPPER — poprawki globalne (08p)
       case 'full': return { t: c, az: 18, el: 8, d: D };
       case 'custom': var q = FR[S.frame] && FR[S.frame].camP, pv = (aspect || orbitCam.aspect) < 1; if (q) return { t: new V3().fromArray(pv && q.tp ? q.tp : q.t), az: q.az, el: q.el, d: (q.box ? fitDist(aspect || orbitCam.aspect, q.box) : D) * (pv && q.kp ? q.kp : q.k) }; // tp, kp — cel i odległość na ekranie pionowym return { t: c, az: 10, el: 5, d: D }; // kadr z własnym ujęciem (wątroba)
       case 'lao': return { t: c, az: 58, el: 12, d: D * 1.02 };
