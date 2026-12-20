@@ -1,5 +1,5 @@
 /*!
- * SURGITOME — interactive 3D postoperative gastrointestinal anatomy
+ * SURGITOME: interactive 3D atlas of postoperative anatomy
  * Author: Piotr Spychalski, MD, PhD — colorectal surgeon and clinical researcher,
  *         Department of Oncological, Transplant and General Surgery,
  *         Medical University of Gdańsk (Gdański Uniwersytet Medyczny), Gdańsk, Poland

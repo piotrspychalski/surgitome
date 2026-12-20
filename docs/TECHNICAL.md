@@ -1,6 +1,6 @@
 # SURGITOME — kod źródłowy
 
-Interaktywna anatomia pooperacyjna 3D: widok z zewnątrz, animacja zabiegu, endoskopia wirtualna, schematyczne TK.
+Interaktywny atlas 3D anatomii pooperacyjnej: widok z zewnątrz, animacja zabiegu, endoskopia wirtualna, schematyczne TK.
 Autor: Spychalski P MD PhD | piotr.spychalski@gumed.edu.pl · wersja online: https://bit.ly/surgitome
 
 ## Budowa
@@ -134,8 +134,8 @@ Jeden model endoskopii wirtualnej dla wszystkich zabiegów z kadrem „Endoskopi
 - **Testy:** `tests/endo_trasy.js` (każda trasa: dziury w ścianie, przejścia przez ścianę), `tests/ui_72.js` (kule, pasek i okno wyboru, końce tras,
   stożki i kopuły, gładkie cięcie na sztucznym styku T). Przegląd zrzutami wszystkich tras (komputer i telefon) w prywatnym repozytorium narzędzi.
 
-## GAM — wspólny model powłok (od 12.12.2026)
-GAM (general augment model, nazwa autora z 12.12.2026) — jeden model przedniej ściany tułowia dla wszystkich anatomii, spójny między nimi.
+## GAM — wspólny model powłok (General Augment Model; od 12.12.2026)
+GAM (General Augment Model, nazwa autora z 12.12.2026) — jeden model przedniej ściany tułowia dla wszystkich anatomii, spójny między nimi.
 Decyzje autora (ankieta 12.12.2026): GAM widoczny do końca zabiegu tam, gdzie ściana jest polem operacyjnym (przepukliny, nerka, pierś, szyja,
 stomie — z oknem w miejscu cięcia), a w operacjach na narządach jamy tylko na slajdzie „Dostęp”; ułożenie chorego w 3D (na boku, litotomia)
 ze szkicem 2D; przenoszenie etapami, każdy etap publikowany osobno.
