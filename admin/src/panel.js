@@ -448,8 +448,8 @@
   function studyAutomat() {
     var a = DANE && DANE.study && DANE.study.odpowiedzi, el = $('studyAuto');
     STUDY_PLIKI = STUDY_PLIKI.filter(function (f) { return !f.auto; });
-    if (!a) el.textContent = 'Automat ankiet: brak odpowiedzi w tej publikacji panelu. Możesz wczytać eksport z Web3Forms.';
-    else if (a.blad) el.textContent = 'Automat ankiet: publikacja nie odczytała odpowiedzi (' + a.blad + '). Możesz wczytać eksport z Web3Forms.';
+    if (!a) el.textContent = 'Automat ankiet: brak odpowiedzi w tej publikacji panelu. Możesz wczytać pliki JSON z „Pobierz odpowiedzi”.';
+    else if (a.blad) el.textContent = 'Automat ankiet: publikacja nie odczytała odpowiedzi (' + a.blad + '). Możesz wczytać pliki JSON z „Pobierz odpowiedzi”.';
     else {
       var kiedy = a.zebrano ? new Date(a.zebrano).toLocaleString('pl-PL', { dateStyle: 'medium', timeStyle: 'short' }) : '';
       el.textContent = 'Automat ankiet (Gmail, co tydzień): ' + a.lista.length + ' ' + odmiana(a.lista.length, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń') +
