@@ -5,7 +5,7 @@ Prywatny panel statystyk SURGITOME pod adresem **https://piotrspychalski.pl/surg
 - **Role** — ile osób wybrało w oknie „Kim jesteś?” rolę student / pacjent / lekarz (albo pominęło wybór) i ile jest wizyt w każdej roli, dzień po dniu lub tydzień po tygodniu.
 - **Ruch na stronie** — odwiedziny SURGITOME, źródła wejść (np. kod QR), urządzenia, kraje, przeglądarki.
 - **Zabiegi** — najczęściej oglądane operacje i ich warianty (zdarzenia `zabieg/…`, które strona wysyła przy otwarciu zabiegu), otwarcia w czasie; osobno kopia badawcza STUDY.
-- **SURGITOME-STUDY** — wyniki ankiety ekspertów (CVI, SUS, role), liczone w przeglądarce: odpowiedzi zbiera co tydzień automat z Gmaila, można też dołożyć eksport z Web3Forms. Eksport do statystyki: Excel albo CSV (ZIP).
+- **SURGITOME-STUDY** — wyniki ankiety ekspertów (CVI, SUS, role), liczone w przeglądarce: odpowiedzi zbiera co tydzień automat z Gmaila, można też dołożyć pliki JSON z „Pobierz odpowiedzi” albo eksport CSV dawnych zgłoszeń z Web3Forms. Eksport do statystyki: Excel albo CSV (ZIP).
 
 ## Jak to chroni dane
 
@@ -39,7 +39,7 @@ Hasło musi mieć co najmniej 12 znaków. Najlepsze są 4–5 przypadkowych sł�
 
 Jeśli publikacja nie dostanie ankiet (brak sekretu `ANKIETY_KLUCZ`, usunięty klucz w surgitome-ankiety → Settings → Deploy keys), panel działa jak dawniej — z plikami wskazanymi ręcznie:
 
-1. W panelu Web3Forms otwórz zgłoszenia i pobierz **eksport CSV**. Możesz też użyć plików JSON z „Pobierz odpowiedzi”.
+1. Przygotuj pliki JSON z „Pobierz odpowiedzi”. Panel czyta też **eksport CSV** dawnych zgłoszeń z Web3Forms.
 2. W zakładce **SURGITOME-STUDY** kliknij „Wybierz pliki” (albo przeciągnij pliki).
 3. **„Wersja atlasu”** (od v1.2.0 badania): ankiety z atlasu v1.2.0 (42 pozycje, schemat 3) i z pilotażu na v1.1.0 (31 pozycji, schemat 1–2) liczą się osobno — te same id pozycji mają w wersjach inny zakres. Domyślnie v1.2.0; pasek stanu podaje, ile zgłoszeń jest z drugiej wersji. Eksport do statystyki dotyczy wybranej wersji (arkusz „opis”: `wersja_atlasu`).
    W polu **„Pomiń kody (pilotaż)”** wpisz kody pilotażowe. Pole jest zapamiętywane tylko w tej przeglądarce.
