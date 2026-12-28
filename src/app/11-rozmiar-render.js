@@ -288,7 +288,7 @@
   document.querySelectorAll('#panel h3, #panel .hint, .tog span, #btnPanel, #btnLabels, #btnFs, #btnPrev, #btnNext, .cthead b, .ctwin, .choicehint, #choiceTitle, #speed option, .qrhint').forEach(function (el) { el.dataset.pl = el.textContent.trim(); });
   function setLang(l) {
     LANG = l; try { localStorage.setItem('surgitome-lang', l); } catch (e) {}
-    root.lang = l; $('btnLang').setAttribute('aria-checked', l === 'en' ? 'true' : 'false');
+    root.lang = l; tytul(); $('btnLang').setAttribute('aria-checked', l === 'en' ? 'true' : 'false');
     [].forEach.call(labelsEl.children, function (e) { e._sw = 0; e._nw = 0; }); $('fLang').textContent = l.toUpperCase();
     $('fbBtn').setAttribute('aria-label', tr('Zgłoś uwagę')); $('fbBtn').title = tr('Zgłoś uwagę'); if (!$('fb').hidden) $('fbCtx').textContent = fbContext().whereUi;
     $('fInfo').setAttribute('aria-label', tr('Opis zabiegu')); $('mQrBtn').setAttribute('aria-label', tr('Kod QR — udostępnij')); $('fLbl').setAttribute('aria-label', tr('Etykiety')); $('fLn').setAttribute('aria-label', tr('Grupy węzłów chłonnych')); $('fLn').title = tr('Grupy węzłów chłonnych'); $('fLang').setAttribute('aria-label', tr('Język'));
