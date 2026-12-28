@@ -65,6 +65,7 @@
   function lblDot(el) {
     var box = el.parentNode; if (!box) return null;
     if (!box._dots || box._dots.parentNode !== box) { box._dots = document.createElement('div'); box._dots.className = 'lbldots'; box.insertBefore(box._dots, box.firstChild); }
+    if (el._noDot) return null;
     if (!el._dot || el._dot.parentNode !== box._dots) {
       var i0 = el.querySelector('i'); if (!i0) return null;
       el._dot = document.createElement('i'); el._dot.className = 'lbldot'; el._dot.style.background = i0.style.background; box._dots.appendChild(el._dot); i0.style.visibility = 'hidden';

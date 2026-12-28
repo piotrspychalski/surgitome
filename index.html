@@ -3846,15 +3846,16 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     var slit = duct.map(function (p, i) {
       var c0 = V([p[0], p[1] + 0.1, p[2] - 0.95]), tr = nearestT(rCur, [p[0], p[1], p[2] + 0.35]), c = rCur.getPointAt(tr), tg = rCur.getTangentAt(tr);
       var d = c0.sub(c); d.sub(tg.clone().multiplyScalar(d.dot(tg))).normalize();
-      var sd = new THREE.Vector3().crossVectors(tg, d).normalize(), h = i === 0 || i === duct.length - 1 ? 0.06 : 0.24, w = c.clone().addScaledVector(d, ROUXP_R(tr) - 0.03);
+      var sd = new THREE.Vector3().crossVectors(tg, d).normalize(), h = i === 0 || i === duct.length - 1 ? 0.06 : 0.24, rw = ROUXP_R(tr) - 0.05;
+      function wall(a) { return c.clone().addScaledVector(d, rw * Math.cos(a)).addScaledVector(sd, rw * Math.sin(a)).toArray(); }
       return { mid: [p[0], p[1] - 0.05, p[2] + 0.35], up: [p[0], p[1] - 0.05 + h, p[2] + 0.35], dn: [p[0], p[1] - 0.05 - h, p[2] + 0.35],
-        wall: w.toArray(), eUp: w.clone().addScaledVector(sd, h * 0.9).toArray(), eDn: w.clone().addScaledVector(sd, -h * 0.9).toArray() };
+        wall: wall(0), eUp: wall(h / rw), eDn: wall(-h / rw) };
     });
     function lips(a, b) { var u = slit.map(function (q) { return q[a]; }); return u.concat(slit.map(function (q) { return q[b]; }).reverse(), [u[0]]); }
     var marks = [
       { kind: 'line', name: 'Otwarcie przewodu trzustkowego' + (frey ? ' (z wydrążeniem głowy)' : ''), noStapler: true, color: COL.cut, opacity: [[0.05, 0], [0.55, 1], [2.3, 1], [2.6, 0]], pts: duct },
       ringOn(C.JEJ, flat(1.0), sp.cuts[0], { name: 'Przecięcie jelita czczego', color: COL.cut, opacity: CUT_OP_JEJ }),
-      { kind: 'line', solid: true, w: 0.17, over: true, color: '#5a1512', opacity: ANAST_OP, pts: slit.map(function (q) { return q.mid; }), endo: true, endoPts: slit.map(function (q) { return q.wall; }) },
+      { kind: 'line', solid: true, w: 0.17, over: true, color: '#5a1512', opacity: ANAST_OP, pts: slit.map(function (q) { return q.mid; }), endo: true, endoStrip: ['eUp', 'wall', 'eDn'].map(function (k) { return slit.map(function (q) { return q[k]; }); }) },
       { kind: 'line', name: 'Zespolenie trzustkowo-jelitowe bok-do-boku', w: 0.07, over: true, color: SUT, opacity: ANAST_OP, pts: lips('up', 'dn'), endo: true, endoPts: lips('eUp', 'eDn') },
       ringAt(CC, flat(1.0), [3.6, -9.9, 1.2], { name: 'Zespolenie jelitowo-jelitowe (JJ)', color: COL.anast, opacity: ANAST_OP })
     ];
@@ -10114,9 +10115,17 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       mk.mesh = new THREE.Mesh(track(new THREE.TubeGeometry(curve, closed ? 144 : 120, d.w || (solidLook ? 0.075 : 0.1), 6, closed)), lm);
       mk.mesh.renderOrder = d.solid ? 5 : 6; mk.mat = lm;
       var sum = new V3(); d.pts.forEach(function (p) { sum.add(new V3().fromArray(p)); }); mk.anchor = closed ? sum.multiplyScalar(1 / d.pts.length) : curve.getPointAt(0.5);
-      if (d.endo && d.endoPts) {
+      if (d.endoStrip) {   // otwarta szczelina na ścianie światła: ciemny środek, czerwone brzegi
+        var sP = [], sC = [], sI = [], sN = 160, sCol = [d.edge || '#a5463d', d.color, d.edge || '#a5463d'].map(function (h) { return new THREE.Color(h); });
+        d.endoStrip.forEach(function (ln, a) {
+          var q = new THREE.CatmullRomCurve3(ln.map(function (p) { return new V3().fromArray(p); }), false, 'centripetal').getPoints(sN);
+          q.forEach(function (v, i) { sP.push(v.x, v.y, v.z); sC.push(sCol[a].r, sCol[a].g, sCol[a].b); if (a < 2 && i < sN) { var u = a * (sN + 1) + i, w = u + sN + 1; sI.push(u, w, u + 1, u + 1, w, w + 1); } });
+        });
+        var sg = track(new THREE.BufferGeometry()); sg.setAttribute('position', new THREE.Float32BufferAttribute(sP, 3)); sg.setAttribute('color', new THREE.Float32BufferAttribute(sC, 3)); sg.setIndex(sI);
+        mk.endoMesh = new THREE.Mesh(sg, track(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+      } else if (d.endo && d.endoPts) {
         var ec = new THREE.CatmullRomCurve3(d.endoPts.map(function (p) { return new V3().fromArray(p); }), closed, 'centripetal');
-        mk.endoMesh = new THREE.Mesh(track(new THREE.TubeGeometry(ec, closed ? 144 : 120, d.solid ? d.w : 0.05, 6, closed)), d.solid ? track(new THREE.MeshBasicMaterial({ color: d.color })) : dashMat(d.color || '#8f99a3', ec.getLength(), d.dash || 0.14, true));
+        mk.endoMesh = new THREE.Mesh(track(new THREE.TubeGeometry(ec, closed ? 144 : 120, 0.05, 6, closed)), dashMat(d.color || '#8f99a3', ec.getLength(), d.dash || 0.14, true));
       }
     } else if (d.kind === 'body') { // powłoki brzucha (wspólny model ANAT.BODY, 12-dostep): skóra i mięśnie proste z otworami stomii
       var bg = track(bodySkinGeo(0, d.holes)), bmat = track(new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.85, transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide }));
@@ -10404,7 +10413,10 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       var bump = new THREE.Mesh(track(new THREE.SphereGeometry(0.34, 28, 18)), bumpMat);
       bump.position.copy(pp.axis).add(pp.dir.clone().multiplyScalar(pp.r - 0.06)); bump.lookAt(pp.axis); bump.scale.set(1, 1, 0.62);
       // dwa ujścia tuż obok siebie: przewód żółciowy wspólny i przewód trzustkowy (w świetle ciemne otwory, z zewnątrz dwie kropki)
-      var ptan = pst.curve.getTangentAt(pp.t), holeGeo = track(new THREE.SphereGeometry(0.06, 14, 10)), holeMat = track(new THREE.MeshBasicMaterial({ color: '#3a0d0b' }));
+      var ptan = pst.curve.getTangentAt(pp.t), holeGeo = track(new THREE.SphereGeometry(0.05, 14, 10)), holeMat = track(new THREE.MeshBasicMaterial({ color: '#3a0d0b' }));
+      var hood = new THREE.Mesh(track(new THREE.TorusGeometry(0.17, 0.075, 12, 40, Math.PI)), bumpMat), hy = ptan.clone().negate(), hz = pp.dir.clone().negate();   // fałd (kapturek) nad ujściami
+      hood.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3().crossVectors(hy, hz), hy, hz));
+      hood.position.copy(pp.axis).add(pp.dir.clone().multiplyScalar(pp.r - 0.2)); po.grp.add(hood);
       extPap = new THREE.Group();
       extPap.position.copy(pp.wall).add(pp.dir.clone().multiplyScalar(0.12));
       var mound = new THREE.Mesh(track(new THREE.SphereGeometry(0.36, 24, 16)), track(new THREE.MeshStandardMaterial({ color: '#e08a80', roughness: 0.5 })));
@@ -10412,12 +10424,12 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       var dotGeo = track(new THREE.SphereGeometry(0.13, 16, 12));
       [[-1, '#5f8f1e'], [1, '#f1dfa0']].forEach(function (d) {
         var hole = new THREE.Mesh(holeGeo, holeMat);
-        hole.position.copy(pp.axis).add(pp.dir.clone().multiplyScalar(pp.r - 0.25)).add(ptan.clone().multiplyScalar(0.065 * d[0])); po.grp.add(hole);
+        hole.position.copy(pp.axis).add(pp.dir.clone().multiplyScalar(pp.r - 0.25)).add(ptan.clone().multiplyScalar(0.055 * d[0])); po.grp.add(hole);
         var dot = new THREE.Mesh(dotGeo, track(new THREE.MeshStandardMaterial({ color: d[1], emissive: d[1], emissiveIntensity: 0.3, roughness: 0.4 })));
         dot.position.copy(pp.dir.clone().multiplyScalar(0.17)).add(ptan.clone().multiplyScalar(0.135 * d[0])); extPap.add(dot);
       });
       po.grp.add(bump, extPap);
-      papLbl = mkLabel('Brodawka Vatera', '', '#d63b35', 'pap'); papLbl.querySelector('i').style.visibility = 'hidden';   // kropka etykiety zasłaniałaby oba ujścia
+      papLbl = mkLabel('Brodawka Vatera', '', '#d63b35', 'pap'); papLbl.querySelector('i').style.visibility = 'hidden'; papLbl._noDot = true;   // kropka etykiety zasłaniałaby oba ujścia
     }
 
     var scope = new THREE.Group();
@@ -11545,6 +11557,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   function lblDot(el) {
     var box = el.parentNode; if (!box) return null;
     if (!box._dots || box._dots.parentNode !== box) { box._dots = document.createElement('div'); box._dots.className = 'lbldots'; box.insertBefore(box._dots, box.firstChild); }
+    if (el._noDot) return null;
     if (!el._dot || el._dot.parentNode !== box._dots) {
       var i0 = el.querySelector('i'); if (!i0) return null;
       el._dot = document.createElement('i'); el._dot.className = 'lbldot'; el._dot.style.background = i0.style.background; box._dots.appendChild(el._dot); i0.style.visibility = 'hidden';

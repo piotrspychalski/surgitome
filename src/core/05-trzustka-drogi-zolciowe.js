@@ -200,11 +200,11 @@
   function drainAnat(frey) {
     var tail = (frey ? [0.37] : [0.94, 0.8, 0.65, 0.5, 0.38]).map(function (t) { return pancOn(t, 0, 1.3); });
     // Puestow (Partington–Rochelle): przewód otwarty od ogona do głowy, bez wydrążenia; Frey: wydrążenie i zespolenie tylko w obrębie głowy
-    var ROUXP = tail.concat([pancOn(0.26, -0.3, 1.35), pancOn(0.14, -0.3, 1.45), pancOn(0.05, -0.4, 1.55), [-1.6, -5.6, 1.9], [0.0, -6.9, 2.9], [0.8, -8.2, 2.6], [2.6, -9.4, 1.9], [3.4, -9.9, 1.4]]);
+    var ROUXP = tail.concat([pancOn(0.26, -0.3, 1.35), pancOn(0.14, -0.4, 1.5), pancOn(0.05, -0.25, 2.15), [-1.85, -5.55, 2.4], [0.0, -6.9, 2.9], [0.8, -8.2, 2.6], [2.6, -9.4, 1.9], [3.4, -9.9, 1.4]]);
     var sp = jejSplit([BP, ROUXP, CC]);
-    var tEnd = nearestT(curveOf(ROUXP), pancOn(0.05, -0.4, 1.55));
-    var rCur = curveOf(ROUXP), rLen = rCur.getLength();
-    var ROUXP_R = function (t) { var r = t < tEnd ? 0.8 : t < tEnd + 0.08 ? 0.8 + 0.2 * sm01((t - tEnd) / 0.08) : 1.0, x = t * rLen; return x < 0.8 ? Math.max(0.02, r * Math.sqrt(1 - (1 - x / 0.8) * (1 - x / 0.8))) : r; };   // ślepy koniec: gładka półkula
+    var tEnd = nearestT(curveOf(ROUXP), pancOn(0.05, -0.25, 2.15));
+    var rCur = curveOf(ROUXP);
+    var ROUXP_R = function (t) { var r = t < tEnd ? 0.8 : t < tEnd + 0.08 ? 0.8 + 0.2 * sm01((t - tEnd) / 0.08) : 1.0; return r; };   // ślepy koniec: gładka półkula (kopuła z buildTube)
     // żołądek uniesiony (dostęp przez torbę sieciową), połączenia z przełykiem i odźwiernikiem bez zmian
     var STOM_UP = STOMACH.map(function (p, i) { var k = [0, 0.3, 0.8, 1, 1, 0.7, 0.2, 0][i] || 0; return [p[0], p[1] + 0.9 * k, p[2] + 0.5 * k]; });
     var duct = []; for (var t = frey ? 0.04 : 0.08; t <= (frey ? 0.3 : 0.945); t += 0.05) duct.push(pancOn(t, -0.1, frey && t < 0.3 ? 1.2 : 0.95));
@@ -212,16 +212,17 @@
     var slit = duct.map(function (p, i) {
       var c0 = V([p[0], p[1] + 0.1, p[2] - 0.95]), tr = nearestT(rCur, [p[0], p[1], p[2] + 0.35]), c = rCur.getPointAt(tr), tg = rCur.getTangentAt(tr);
       var d = c0.sub(c); d.sub(tg.clone().multiplyScalar(d.dot(tg))).normalize();
-      var sd = new THREE.Vector3().crossVectors(tg, d).normalize(), h = i === 0 || i === duct.length - 1 ? 0.06 : 0.24, w = c.clone().addScaledVector(d, ROUXP_R(tr) - 0.03);
+      var sd = new THREE.Vector3().crossVectors(tg, d).normalize(), h = i === 0 || i === duct.length - 1 ? 0.06 : 0.24, rw = ROUXP_R(tr) - 0.05;
+      function wall(a) { return c.clone().addScaledVector(d, rw * Math.cos(a)).addScaledVector(sd, rw * Math.sin(a)).toArray(); }
       return { mid: [p[0], p[1] - 0.05, p[2] + 0.35], up: [p[0], p[1] - 0.05 + h, p[2] + 0.35], dn: [p[0], p[1] - 0.05 - h, p[2] + 0.35],
-        wall: w.toArray(), eUp: w.clone().addScaledVector(sd, h * 0.9).toArray(), eDn: w.clone().addScaledVector(sd, -h * 0.9).toArray() };
+        wall: wall(0), eUp: wall(h / rw), eDn: wall(-h / rw) };
     });
     function lips(a, b) { var u = slit.map(function (q) { return q[a]; }); return u.concat(slit.map(function (q) { return q[b]; }).reverse(), [u[0]]); }
     var marks = [
       { kind: 'line', name: 'Otwarcie przewodu trzustkowego' + (frey ? ' (z wydrążeniem głowy)' : ''), noStapler: true, color: COL.cut, opacity: [[0.05, 0], [0.55, 1], [2.3, 1], [2.6, 0]], pts: duct },
       ringOn(C.JEJ, flat(1.0), sp.cuts[0], { name: 'Przecięcie jelita czczego', color: COL.cut, opacity: CUT_OP_JEJ }),
-      { kind: 'line', solid: true, w: 0.17, over: true, color: '#5a1512', opacity: ANAST_OP, pts: slit.map(function (q) { return q.mid; }), endo: true, endoPts: slit.map(function (q) { return q.wall; }) },
-      { kind: 'line', name: 'Zespolenie trzustkowo-jelitowe bok-do-boku', w: 0.07, over: true, color: SUT, opacity: ANAST_OP, pts: lips('up', 'dn'), endo: true, endoPts: lips('eUp', 'eDn') },
+      { kind: 'line', solid: true, w: 0.17, over: true, color: '#5a1512', opacity: ANAST_OP, pts: slit.map(function (q) { return q.mid; }), endo: true, endoOn: 'roux', endoStrip: ['eUp', 'wall', 'eDn'].map(function (k) { return slit.map(function (q) { return q[k]; }); }) },
+      { kind: 'line', name: 'Zespolenie trzustkowo-jelitowe bok-do-boku', w: 0.07, over: true, color: SUT, opacity: ANAST_OP, pts: lips('up', 'dn'), endo: true, endoOn: 'roux', endoPts: lips('eUp', 'eDn') },
       ringAt(CC, flat(1.0), [3.6, -9.9, 1.2], { name: 'Zespolenie jelitowo-jelitowe (JJ)', color: COL.anast, opacity: ANAST_OP })
     ];
     if (frey) { var hc = C_PANC.getPointAt(0.12), core = []; for (var i = 0; i < 40; i++) { var a = i / 40 * Math.PI * 2; core.push([hc.x + 1.0 * Math.cos(a), hc.y + 0.8 * Math.sin(a), hc.z + 1.25]); }

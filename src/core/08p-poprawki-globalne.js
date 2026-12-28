@@ -64,7 +64,7 @@
   /* ---------- rodzaje pól w danych zabiegu (trójki liczb) ---------- */
   // punkty i listy punktów; kierunki; pominięte (przesunięcia w czasie). Inne klucze z trójkami liczb — błąd w teście ui_75.
   var KEYS = U.KEYS = {
-    point: ['path', 'pts', 'rows', 'segs', 'segsPost', 'endoPts', 'pos', 'at', 'near', 'from', 'to', 'target', 'center', 'anchor', 'p', 'c', 't', 'tp', 'pre', 'post', 'face'],
+    point: ['path', 'pts', 'rows', 'segs', 'segsPost', 'endoPts', 'endoStrip', 'pos', 'at', 'near', 'from', 'to', 'target', 'center', 'anchor', 'p', 'c', 't', 'tp', 'pre', 'post', 'face'],
     dir: ['tan', 'dir', 'j', 's', 'n', 'out'],   // face / out — stapler okrężny w przełyku (e2sEea: czoło głowicy, kierunek do operatora)
     skip: ['offset']
   };
