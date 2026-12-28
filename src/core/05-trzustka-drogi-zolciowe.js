@@ -198,8 +198,8 @@
   /* ---------- Operacje drenujące przewód trzustkowy: Puestow (Partington–Rochelle) i Frey ---------- */
   function pancOn(t, dy, dz) { var p = C_PANC.getPointAt(t); return [p.x, p.y + dy, p.z + dz]; }
   function drainAnat(frey) {
-    var tail = [0.94, 0.8, 0.65, 0.5, 0.38].map(function (t) { return pancOn(t, 0, 1.3); });
-    // w obu operacjach przewód otwarty aż do głowy (Partington–Rochelle: bez wydrążenia), więc pętla Roux sięga głowy
+    var tail = (frey ? [0.37] : [0.94, 0.8, 0.65, 0.5, 0.38]).map(function (t) { return pancOn(t, 0, 1.3); });
+    // Puestow (Partington–Rochelle): przewód otwarty od ogona do głowy, bez wydrążenia; Frey: wydrążenie i zespolenie tylko w obrębie głowy
     var ROUXP = tail.concat([pancOn(0.26, -0.3, 1.35), pancOn(0.14, -0.3, 1.45), pancOn(0.05, -0.4, 1.55), [-1.6, -5.6, 1.9], [0.0, -6.9, 2.9], [0.8, -8.2, 2.6], [2.6, -9.4, 1.9], [3.4, -9.9, 1.4]]);
     var sp = jejSplit([BP, ROUXP, CC]);
     var tEnd = nearestT(curveOf(ROUXP), pancOn(0.05, -0.4, 1.55));
@@ -207,7 +207,7 @@
     var ROUXP_R = function (t) { var r = t < tEnd ? 0.8 : t < tEnd + 0.08 ? 0.8 + 0.2 * sm01((t - tEnd) / 0.08) : 1.0, x = t * rLen; return x < 0.8 ? Math.max(0.02, r * Math.sqrt(1 - (1 - x / 0.8) * (1 - x / 0.8))) : r; };   // ślepy koniec: gładka półkula
     // żołądek uniesiony (dostęp przez torbę sieciową), połączenia z przełykiem i odźwiernikiem bez zmian
     var STOM_UP = STOMACH.map(function (p, i) { var k = [0, 0.3, 0.8, 1, 1, 0.7, 0.2, 0][i] || 0; return [p[0], p[1] + 0.9 * k, p[2] + 0.5 * k]; });
-    var duct = []; for (var t = frey ? 0.04 : 0.08; t <= 0.945; t += 0.05) duct.push(pancOn(t, -0.1, frey && t < 0.3 ? 1.2 : 0.95));
+    var duct = []; for (var t = frey ? 0.04 : 0.08; t <= (frey ? 0.3 : 0.945); t += 0.05) duct.push(pancOn(t, -0.1, frey && t < 0.3 ? 1.2 : 0.95));
     // zespolenie bok-do-boku jako otwarta szczelina: ciemne światło przewodu i szew na obu brzegach; to samo na tylnej ścianie pętli w endoskopii
     var slit = duct.map(function (p, i) {
       var c0 = V([p[0], p[1] + 0.1, p[2] - 0.95]), tr = nearestT(rCur, [p[0], p[1], p[2] + 0.35]), c = rCur.getPointAt(tr), tg = rCur.getTangentAt(tr);
@@ -229,19 +229,19 @@
     var an = {
       ctOverride: { stom: 'contrast', duo: 'contrast', bp: 'contrast', roux: 'fluid' },   // pętla Roux niesie tylko sok trzustkowy
       cat: 'hpb', id: frey ? 'frey' : 'puestow', short: frey ? 'Frey' : 'Puestow (Partington–Rochelle)',
-      title: frey ? 'Operacja Freya: wydrążenie głowy trzustki i podłużne zespolenie trzustkowo-jelitowe' : 'Operacja Puestowa (modyfikacja Partingtona–Rochelle’a): podłużne zespolenie trzustkowo-jelitowe',
+      title: frey ? 'Operacja Freya: wydrążenie głowy trzustki i zespolenie trzustkowo-jelitowe w obrębie głowy' : 'Operacja Puestowa (modyfikacja Partingtona–Rochelle’a): podłużne zespolenie trzustkowo-jelitowe',
       sub: 'Przewlekłe zapalenie trzustki z poszerzonym przewodem trzustkowym; zespolenie bok-do-boku z pętlą Roux',
-      notes: [frey ? 'Frey: miejscowe wydrążenie głowy trzustki (usunięcie zwapnień i tkanki zapalnej) i otwarcie przewodu na całej długości; jedno zespolenie z pętlą Roux obejmujące głowę, trzon i ogon.'
+      notes: [frey ? 'Frey: miejscowe wydrążenie głowy trzustki (usunięcie zwapnień i tkanki zapalnej) z otwarciem przewodu w głowie; krótkie zespolenie z pętlą Roux tylko w obrębie głowy — w operacji Puestowa zespolenie sięga ogona.'
           : 'Puestow w modyfikacji Partingtona–Rochelle’a: przewód trzustkowy otwarty podłużnie od ogona przez trzon do głowy (do ok. 1 cm od dwunastnicy) i zespolony bok-do-boku z pętlą Roux; bez wydrążenia głowy i bez resekcji miąższu.',
         frey ? 'Leczy też ból z głowy trzustki (zwykle „rozrusznik” zapalenia), przy mniejszym zakresie niż resekcja głowy.' : 'Warunek: poszerzony przewód trzustkowy (zwykle ≥ 7 mm); nie usuwa zmian w głowie trzustki.',
         'Przewód pokarmowy do brodawki bez zmian; pętla Roux dostępna endoskopowo tylko wstecznie od zespolenia jelitowo-jelitowego (JJ).'],
       text: { normal: ['Przewlekłe zapalenie trzustki', 'Trzustka z poszerzonym przewodem trzustkowym (schemat); żołądek, dwunastnica, drogi żółciowe i jelito czcze.'] },
       frames: {
-        resect: [frey ? 'Wydrążenie głowy i otwarcie przewodu' : 'Otwarcie przewodu', frey ? 'Przewód trzustkowy otwarty podłużnie od głowy do ogona, głowa trzustki miejscowo wydrążona; jelito czcze przecięte na pętlę Roux.' : 'Przewód trzustkowy otwarty podłużnie od ogona do głowy; jelito czcze przecięte na pętlę Roux.', 'Otwarcie'],
-        remove: ['Ułożenie pętli Roux', 'Pętla Roux przeprowadzona zaokrężniczo i ułożona wzdłuż otwartego przewodu.', 'Ułożenie'],
+        resect: [frey ? 'Wydrążenie głowy i otwarcie przewodu' : 'Otwarcie przewodu', frey ? 'Głowa trzustki miejscowo wydrążona, przewód trzustkowy otwarty w obrębie głowy; jelito czcze przecięte na pętlę Roux.' : 'Przewód trzustkowy otwarty podłużnie od ogona do głowy; jelito czcze przecięte na pętlę Roux.', 'Otwarcie'],
+        remove: ['Ułożenie pętli Roux', frey ? 'Pętla Roux przeprowadzona zaokrężniczo i ułożona na wydrążonej głowie trzustki.' : 'Pętla Roux przeprowadzona zaokrężniczo i ułożona wzdłuż otwartego przewodu.', 'Ułożenie'],
         recon: ['Zespolenie bok-do-boku', 'Pętla otwarta na tej samej długości i zespolona z brzegami otwartej trzustki; niżej zespolenie jelitowo-jelitowe.', 'Zespolenie'],
-        post: 'Zielona pętla Roux wzdłuż trzustki (ślepy koniec przy ogonie), żółta pętla doprowadzająca (dwunastniczo-czcza), niebieski kanał wspólny.',
-        endoPost: 'Przez żołądek i dwunastnicę do zespolenia JJ: wybór pętli Roux (wstecznie wzdłuż trzustki) albo kanału wspólnego.'
+        post: frey ? 'Zielona pętla Roux na głowie trzustki (ślepy koniec przy szyi trzustki), żółta pętla doprowadzająca (dwunastniczo-czcza), niebieski kanał wspólny.' : 'Zielona pętla Roux wzdłuż trzustki (ślepy koniec przy ogonie), żółta pętla doprowadzająca (dwunastniczo-czcza), niebieski kanał wspólny.',
+        endoPost: frey ? 'Przez żołądek i dwunastnicę do zespolenia JJ: wybór pętli Roux (wstecznie do głowy trzustki) albo kanału wspólnego.' : 'Przez żołądek i dwunastnicę do zespolenia JJ: wybór pętli Roux (wstecznie wzdłuż trzustki) albo kanału wspólnego.'
       },
       objects: [eso(),
         { id: 'stom', name: 'Żołądek', pre: { path: STOMACH, r: STOMACH_R }, post: { path: STOM_UP, r: STOMACH_R }, morph: [1.2, 1.9], color: COL.stomach, mucosa: 'rugae', tint: MUC.stomach, labels: [L('Żołądek', 0.35, ALL)] },
@@ -252,12 +252,12 @@
         { id: 'bp', name: 'Jelito czcze', postName: 'Pętla doprowadzająca (dwunastniczo-czcza)', pre: sp.parts[0], post: { path: BP, r: flat(1.0) }, morph: [2.0, 3],
           colors: [[2.35, COL.bowel], [2.95, COL.bp]], mucosa: 'circular', tint: MUC.bowel, labels: [L('Pętla doprowadzająca (dwunastniczo-czcza)', 0.45, POST)] },
         { id: 'roux', name: 'Jelito czcze', postName: 'Pętla Roux', lenPost: 'typowo 40–60 cm', pre: sp.parts[1], post: { path: ROUXP, r: ROUXP_R }, morph: [2.0, 3],
-          colors: [[2.35, COL.bowel], [2.95, COL.roux]], mucosa: 'circular', tint: MUC.bowel, labels: [L('Jelito czcze', 0.5, PRE), L('Pętla Roux', 0.3, POST, 'wzdłuż otwartego przewodu')] },
+          colors: [[2.35, COL.bowel], [2.95, COL.roux]], mucosa: 'circular', tint: MUC.bowel, labels: [L('Jelito czcze', 0.5, PRE), L('Pętla Roux', 0.3, POST, frey ? 'na głowie trzustki' : 'wzdłuż otwartego przewodu')] },
         { id: 'cc', name: 'Jelito czcze', postName: 'Kanał wspólny', pre: sp.parts[2], post: { path: CC, r: flat(1.0) }, morph: [2.0, 3],
           colors: [[2.35, COL.bowel], [2.95, COL.common]], mucosa: 'circular', tint: MUC.bowel, labels: [L('Kanał wspólny', 0.5, POST)] }],
       marks: marks, papilla: { obj: 'duo', near: PAP.near, dir: PAP.dir },
       routePost: { prefix: [{ obj: 'eso' }, { obj: 'stom', from: GEJ_IN, note: 'Żołądek' }, { obj: 'duo', note: 'Dwunastnica — brodawka bez zmian' }, { obj: 'bp', note: 'Jelito czcze do zespolenia jelitowo-jelitowego' }], branches: [
-        { label: 'Pętla Roux', sub: 'wstecznie wzdłuż trzustki', steps: [{ obj: 'roux', from: 1, to: 0.04, note: 'Pętla Roux wstecznie — wzdłuż zespolenia z otwartym przewodem trzustkowym' }], target: ROUXP[0], endText: 'Ślepy koniec pętli przy ogonie trzustki' },
+        { label: 'Pętla Roux', sub: frey ? 'wstecznie do głowy trzustki' : 'wstecznie wzdłuż trzustki', steps: [{ obj: 'roux', from: 1, to: 0.04, note: 'Pętla Roux wstecznie — wzdłuż zespolenia z otwartym przewodem trzustkowym' }], target: ROUXP[0], endText: frey ? 'Ślepy koniec pętli przy szyi trzustki' : 'Ślepy koniec pętli przy ogonie trzustki' },
         { label: 'Kanał wspólny', sub: 'dalej w dół', steps: [{ obj: 'cc', note: 'Kanał wspólny' }], endText: 'Kanał wspólny — dalej poza zakresem modelu' }
       ] }
     };
