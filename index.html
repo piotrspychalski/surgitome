@@ -3837,14 +3837,25 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     var ROUXP = tail.concat([pancOn(0.26, -0.3, 1.35), pancOn(0.14, -0.3, 1.45), pancOn(0.05, -0.4, 1.55), [-1.6, -5.6, 1.9], [0.0, -6.9, 2.9], [0.8, -8.2, 2.6], [2.6, -9.4, 1.9], [3.4, -9.9, 1.4]]);
     var sp = jejSplit([BP, ROUXP, CC]);
     var tEnd = nearestT(curveOf(ROUXP), pancOn(0.05, -0.4, 1.55));
-    var ROUXP_R = function (t) { var r = t < tEnd ? 0.8 : t < tEnd + 0.08 ? 0.8 + 0.2 * sm01((t - tEnd) / 0.08) : 1.0; return t < 0.03 ? Math.max(0.06, r * sm01(t / 0.03)) : r; };
+    var rCur = curveOf(ROUXP), rLen = rCur.getLength();
+    var ROUXP_R = function (t) { var r = t < tEnd ? 0.8 : t < tEnd + 0.08 ? 0.8 + 0.2 * sm01((t - tEnd) / 0.08) : 1.0, x = t * rLen; return x < 0.8 ? Math.max(0.02, r * Math.sqrt(1 - (1 - x / 0.8) * (1 - x / 0.8))) : r; };   // ślepy koniec: gładka półkula
     // żołądek uniesiony (dostęp przez torbę sieciową), połączenia z przełykiem i odźwiernikiem bez zmian
     var STOM_UP = STOMACH.map(function (p, i) { var k = [0, 0.3, 0.8, 1, 1, 0.7, 0.2, 0][i] || 0; return [p[0], p[1] + 0.9 * k, p[2] + 0.5 * k]; });
     var duct = []; for (var t = frey ? 0.04 : 0.08; t <= 0.945; t += 0.05) duct.push(pancOn(t, -0.1, frey && t < 0.3 ? 1.2 : 0.95));
+    // zespolenie bok-do-boku jako otwarta szczelina: ciemne światło przewodu i szew na obu brzegach; to samo na tylnej ścianie pętli w endoskopii
+    var slit = duct.map(function (p, i) {
+      var c0 = V([p[0], p[1] + 0.1, p[2] - 0.95]), tr = nearestT(rCur, [p[0], p[1], p[2] + 0.35]), c = rCur.getPointAt(tr), tg = rCur.getTangentAt(tr);
+      var d = c0.sub(c); d.sub(tg.clone().multiplyScalar(d.dot(tg))).normalize();
+      var sd = new THREE.Vector3().crossVectors(tg, d).normalize(), h = i === 0 || i === duct.length - 1 ? 0.06 : 0.24, w = c.clone().addScaledVector(d, ROUXP_R(tr) - 0.03);
+      return { mid: [p[0], p[1] - 0.05, p[2] + 0.35], up: [p[0], p[1] - 0.05 + h, p[2] + 0.35], dn: [p[0], p[1] - 0.05 - h, p[2] + 0.35],
+        wall: w.toArray(), eUp: w.clone().addScaledVector(sd, h * 0.9).toArray(), eDn: w.clone().addScaledVector(sd, -h * 0.9).toArray() };
+    });
+    function lips(a, b) { var u = slit.map(function (q) { return q[a]; }); return u.concat(slit.map(function (q) { return q[b]; }).reverse(), [u[0]]); }
     var marks = [
       { kind: 'line', name: 'Otwarcie przewodu trzustkowego' + (frey ? ' (z wydrążeniem głowy)' : ''), noStapler: true, color: COL.cut, opacity: [[0.05, 0], [0.55, 1], [2.3, 1], [2.6, 0]], pts: duct },
       ringOn(C.JEJ, flat(1.0), sp.cuts[0], { name: 'Przecięcie jelita czczego', color: COL.cut, opacity: CUT_OP_JEJ }),
-      { kind: 'line', name: 'Zespolenie trzustkowo-jelitowe bok-do-boku', color: SUT, opacity: ANAST_OP, pts: duct.map(function (p) { return [p[0], p[1] - 0.15, p[2] + 0.35]; }) },
+      { kind: 'line', solid: true, w: 0.17, over: true, color: '#5a1512', opacity: ANAST_OP, pts: slit.map(function (q) { return q.mid; }), endo: true, endoPts: slit.map(function (q) { return q.wall; }) },
+      { kind: 'line', name: 'Zespolenie trzustkowo-jelitowe bok-do-boku', w: 0.07, over: true, color: SUT, opacity: ANAST_OP, pts: lips('up', 'dn'), endo: true, endoPts: lips('eUp', 'eDn') },
       ringAt(CC, flat(1.0), [3.6, -9.9, 1.2], { name: 'Zespolenie jelitowo-jelitowe (JJ)', color: COL.anast, opacity: ANAST_OP })
     ];
     if (frey) { var hc = C_PANC.getPointAt(0.12), core = []; for (var i = 0; i < 40; i++) { var a = i / 40 * Math.PI * 2; core.push([hc.x + 1.0 * Math.cos(a), hc.y + 0.8 * Math.sin(a), hc.z + 1.25]); }
@@ -10097,15 +10108,15 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       }
     } else if (d.kind === 'line' || d.kind === 'loop') {
       var closed = d.kind === 'loop', curve = new THREE.CatmullRomCurve3(d.pts.map(function (p) { return new V3().fromArray(p); }), closed, 'centripetal'), len = curve.getLength();
-      var solidLook = d.kind === 'loop' || d.endo;
-      var lm = solidLook ? dashMat(mk.cols[0][1], len, d.dash || 0.3, true) : track(new THREE.MeshBasicMaterial({ color: mk.cols[0][1], alphaMap: dashMat(null, len, 0.55), transparent: true, depthTest: false, depthWrite: false }));
+      var solidLook = d.kind === 'loop' || (d.endo && !d.over);   // over: linia widoczna przez narządy, solid: bez kresek, w: grubość
+      var lm = solidLook ? dashMat(mk.cols[0][1], len, d.dash || 0.3, true) : track(new THREE.MeshBasicMaterial({ color: mk.cols[0][1], alphaMap: d.solid ? null : dashMat(null, len, d.over ? 0.35 : 0.55), transparent: true, depthTest: false, depthWrite: false }));
       if (solidLook) { lm.transparent = true; }
-      mk.mesh = new THREE.Mesh(track(new THREE.TubeGeometry(curve, closed ? 144 : 120, solidLook ? 0.075 : 0.1, 6, closed)), lm);
-      mk.mesh.renderOrder = 6; mk.mat = lm;
+      mk.mesh = new THREE.Mesh(track(new THREE.TubeGeometry(curve, closed ? 144 : 120, d.w || (solidLook ? 0.075 : 0.1), 6, closed)), lm);
+      mk.mesh.renderOrder = d.solid ? 5 : 6; mk.mat = lm;
       var sum = new V3(); d.pts.forEach(function (p) { sum.add(new V3().fromArray(p)); }); mk.anchor = closed ? sum.multiplyScalar(1 / d.pts.length) : curve.getPointAt(0.5);
       if (d.endo && d.endoPts) {
         var ec = new THREE.CatmullRomCurve3(d.endoPts.map(function (p) { return new V3().fromArray(p); }), closed, 'centripetal');
-        mk.endoMesh = new THREE.Mesh(track(new THREE.TubeGeometry(ec, closed ? 144 : 120, 0.05, 6, closed)), dashMat(d.color || '#8f99a3', ec.getLength(), d.dash || 0.14, true));
+        mk.endoMesh = new THREE.Mesh(track(new THREE.TubeGeometry(ec, closed ? 144 : 120, d.solid ? d.w : 0.05, 6, closed)), d.solid ? track(new THREE.MeshBasicMaterial({ color: d.color })) : dashMat(d.color || '#8f99a3', ec.getLength(), d.dash || 0.14, true));
       }
     } else if (d.kind === 'body') { // powłoki brzucha (wspólny model ANAT.BODY, 12-dostep): skóra i mięśnie proste z otworami stomii
       var bg = track(bodySkinGeo(0, d.holes)), bmat = track(new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.85, transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide }));
@@ -10392,12 +10403,21 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       var bumpMat = track(new THREE.MeshStandardMaterial({ color: '#c9574d', roughness: 0.28 }));
       var bump = new THREE.Mesh(track(new THREE.SphereGeometry(0.34, 28, 18)), bumpMat);
       bump.position.copy(pp.axis).add(pp.dir.clone().multiplyScalar(pp.r - 0.06)); bump.lookAt(pp.axis); bump.scale.set(1, 1, 0.62);
-      var hole = new THREE.Mesh(track(new THREE.SphereGeometry(0.075, 12, 8)), track(new THREE.MeshBasicMaterial({ color: '#3a0d0b' })));
-      hole.position.copy(pp.axis).add(pp.dir.clone().multiplyScalar(pp.r - 0.27));
-      extPap = new THREE.Mesh(track(new THREE.SphereGeometry(0.34, 20, 14)), track(new THREE.MeshStandardMaterial({ color: '#d63b35', emissive: '#5a0a08', roughness: 0.35 })));
-      extPap.position.copy(pp.wall).add(pp.dir.clone().multiplyScalar(0.2));
-      po.grp.add(bump, hole, extPap);
-      papLbl = mkLabel('Brodawka Vatera', '', '#d63b35', 'pap');
+      // dwa ujścia tuż obok siebie: przewód żółciowy wspólny i przewód trzustkowy (w świetle ciemne otwory, z zewnątrz dwie kropki)
+      var ptan = pst.curve.getTangentAt(pp.t), holeGeo = track(new THREE.SphereGeometry(0.06, 14, 10)), holeMat = track(new THREE.MeshBasicMaterial({ color: '#3a0d0b' }));
+      extPap = new THREE.Group();
+      extPap.position.copy(pp.wall).add(pp.dir.clone().multiplyScalar(0.12));
+      var mound = new THREE.Mesh(track(new THREE.SphereGeometry(0.36, 24, 16)), track(new THREE.MeshStandardMaterial({ color: '#e08a80', roughness: 0.5 })));
+      mound.lookAt(pp.dir); mound.scale.set(1, 1, 0.6); extPap.add(mound);
+      var dotGeo = track(new THREE.SphereGeometry(0.13, 16, 12));
+      [[-1, '#5f8f1e'], [1, '#f1dfa0']].forEach(function (d) {
+        var hole = new THREE.Mesh(holeGeo, holeMat);
+        hole.position.copy(pp.axis).add(pp.dir.clone().multiplyScalar(pp.r - 0.25)).add(ptan.clone().multiplyScalar(0.065 * d[0])); po.grp.add(hole);
+        var dot = new THREE.Mesh(dotGeo, track(new THREE.MeshStandardMaterial({ color: d[1], emissive: d[1], emissiveIntensity: 0.3, roughness: 0.4 })));
+        dot.position.copy(pp.dir.clone().multiplyScalar(0.17)).add(ptan.clone().multiplyScalar(0.135 * d[0])); extPap.add(dot);
+      });
+      po.grp.add(bump, extPap);
+      papLbl = mkLabel('Brodawka Vatera', '', '#d63b35', 'pap'); papLbl.querySelector('i').style.visibility = 'hidden';   // kropka etykiety zasłaniałaby oba ujścia
     }
 
     var scope = new THREE.Group();

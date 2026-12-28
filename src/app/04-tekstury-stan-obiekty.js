@@ -128,15 +128,15 @@
       }
     } else if (d.kind === 'line' || d.kind === 'loop') {
       var closed = d.kind === 'loop', curve = new THREE.CatmullRomCurve3(d.pts.map(function (p) { return new V3().fromArray(p); }), closed, 'centripetal'), len = curve.getLength();
-      var solidLook = d.kind === 'loop' || d.endo;
-      var lm = solidLook ? dashMat(mk.cols[0][1], len, d.dash || 0.3, true) : track(new THREE.MeshBasicMaterial({ color: mk.cols[0][1], alphaMap: dashMat(null, len, 0.55), transparent: true, depthTest: false, depthWrite: false }));
+      var solidLook = d.kind === 'loop' || (d.endo && !d.over);   // over: linia widoczna przez narządy, solid: bez kresek, w: grubość
+      var lm = solidLook ? dashMat(mk.cols[0][1], len, d.dash || 0.3, true) : track(new THREE.MeshBasicMaterial({ color: mk.cols[0][1], alphaMap: d.solid ? null : dashMat(null, len, d.over ? 0.35 : 0.55), transparent: true, depthTest: false, depthWrite: false }));
       if (solidLook) { lm.transparent = true; }
-      mk.mesh = new THREE.Mesh(track(new THREE.TubeGeometry(curve, closed ? 144 : 120, solidLook ? 0.075 : 0.1, 6, closed)), lm);
-      mk.mesh.renderOrder = 6; mk.mat = lm;
+      mk.mesh = new THREE.Mesh(track(new THREE.TubeGeometry(curve, closed ? 144 : 120, d.w || (solidLook ? 0.075 : 0.1), 6, closed)), lm);
+      mk.mesh.renderOrder = d.solid ? 5 : 6; mk.mat = lm;
       var sum = new V3(); d.pts.forEach(function (p) { sum.add(new V3().fromArray(p)); }); mk.anchor = closed ? sum.multiplyScalar(1 / d.pts.length) : curve.getPointAt(0.5);
       if (d.endo && d.endoPts) {
         var ec = new THREE.CatmullRomCurve3(d.endoPts.map(function (p) { return new V3().fromArray(p); }), closed, 'centripetal');
-        mk.endoMesh = new THREE.Mesh(track(new THREE.TubeGeometry(ec, closed ? 144 : 120, 0.05, 6, closed)), dashMat(d.color || '#8f99a3', ec.getLength(), d.dash || 0.14, true));
+        mk.endoMesh = new THREE.Mesh(track(new THREE.TubeGeometry(ec, closed ? 144 : 120, d.solid ? d.w : 0.05, 6, closed)), d.solid ? track(new THREE.MeshBasicMaterial({ color: d.color })) : dashMat(d.color || '#8f99a3', ec.getLength(), d.dash || 0.14, true));
       }
     } else if (d.kind === 'body') { // powłoki brzucha (wspólny model ANAT.BODY, 12-dostep): skóra i mięśnie proste z otworami stomii
       var bg = track(bodySkinGeo(0, d.holes)), bmat = track(new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.85, transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide }));
