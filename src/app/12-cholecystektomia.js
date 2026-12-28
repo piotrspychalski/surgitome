@@ -64,7 +64,7 @@
       H.VES[kv[0]].forEach(function (v) {
         var T = tubeG(v.pts, v.r), m = new THREE.Mesh(track(T.g), mat(kv[1], 1)); m.renderOrder = 2; grp.add(m); if (v.intra) intra.push(m);
         var nm = { pv: ['Żyła wrotna', 0.35], pha: ['Tętnica wątrobowa właściwa', 0.45], rha: ['Tętnica wątrobowa prawa', 0.45] }[v.id];
-        if (nm) fixedL.push({ L: lab(nm[0], '', kv[1]), p: T.c.getPointAt(nm[1]), ext: true });
+        if (nm) fixedL.push({ L: lab(nm[0], '', kv[1]), p: T.c.getPointAt(nm[1]), ext: true, rha: v.id === 'rha' });
         if (v.id === 'bd') { fixedL.push({ L: lab('Przewód żółciowy wspólny', '', kv[1]), p: T.c.getPointAt(0.28) }); fixedL.push({ L: lab('Przewód wątrobowy wspólny', '', kv[1]), p: T.c.getPointAt(H.tCYJ + 0.17) }); }
       });
     });
@@ -265,7 +265,7 @@
           if (W) { W.g.visible = true; placeI(W, PORTS[1], tip, op); }
         }
         // podpisy
-        fixedL.forEach(function (F) { put(F.L, F.p, !acc && (!F.ext || !lap)); });
+        fixedL.forEach(function (F) { put(F.L, F.p, !acc && (!F.ext || !lap || (F.rha && m >= 0.97 && m < 2))); });
         put(Lrv, X3(H.retLiver(H.ROUV[1], st.ret)), lap && m > 0.32 && m < 0.97);
         put(Lgb, gbP(axisRest(0.25).toArray(), 0.25), !acc && so > 0.5 && !(m > 0.97 && m < 1.04));
         put(Lhp, gbP(REST.hart, 0.86), lap && m < 0.97);
