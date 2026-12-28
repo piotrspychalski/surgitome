@@ -371,12 +371,13 @@
         { at: [0.9, 6.0], mm: 5, name: '5 mm — odciągnięcie żołądka', sub: 'pod wyrostkiem mieczykowatym' }],
       ext: PFANN_X },
     rob: { title: 'Dostęp robotyczny (da Vinci Xi)', short: 'da Vinci Xi, porty w linii poprzecznej', side: 0,
-      text: 'Chory na plecach, w pozycji anty-Trendelenburga z przechyleniem na prawy bok. Cztery porty robota 8 mm w linii poprzecznej tuż nad pępkiem, co 6–10 cm, od prawej linii środkowo-obojczykowej do lewej linii pachowej przedniej; optyka w drugim porcie od prawej. Port asystenta 12 mm w prawym dolnym kwadrancie (stapler do przecięcia trzustki, klipsy, ssak). Trzon i ogon trzustki ze śledzioną w worku wydobyte przez cięcie Pfannenstiela.',
-      first: 1, insuf: [-0.76, -0.62], robot: true, line: [[-9.0, -3.6], [9.4, -3.6]],
+      text: 'Chory na plecach, w pozycji anty-Trendelenburga z przechyleniem na prawy bok. Cztery porty robota 8 mm w linii poprzecznej tuż nad pępkiem, co 6–10 cm, od prawej linii środkowo-obojczykowej do lewej linii pachowej przedniej (ostatni port nieco wyżej); optyka w drugim porcie od prawej. Port asystenta 12 mm podżebrowo po prawej (stapler do przecięcia trzustki, klipsy, ssak). Opcjonalnie port 5 mm pod wyrostkiem mieczykowatym na hak odciągający żołądek. Trzon i ogon trzustki ze śledzioną w worku wydobyte przez cięcie Pfannenstiela.',
+      first: 1, insuf: [-0.76, -0.62], robot: true, line: [[-9.0, -3.6], [4.6, -3.6], [9.4, -2.3]],
       ports: [{ at: [-6.6, -3.6], mm: 8, name: '8 mm — ramię robota', sub: 'prawa linia środkowo-obojczykowa' },
         { at: [-1.4, -3.6], mm: 8, name: '8 mm — optyka (kamera)', sub: 'nad pępkiem' },
         { at: [3.8, -3.6], mm: 8, name: '8 mm — ramię robota', sub: '' },
-        { at: [9.0, -3.6], mm: 8, name: '8 mm — ramię robota', sub: 'lewa linia pachowa przednia' },
-        { at: [-4.4, -9.4], mm: 12, name: '12 mm — port asystenta', sub: 'prawy dolny kwadrant', assist: true }],
+        { at: [9.0, -2.4], mm: 8, name: '8 mm — ramię robota', sub: 'lewa linia pachowa przednia, nieco wyżej' },
+        { at: [-4.6, 1.6], mm: 12, name: '12 mm — port asystenta', sub: 'podżebrowo po prawej', assist: true },
+        { at: [0.9, 6.0], mm: 5, name: '5 mm — hak (opcjonalnie)', sub: 'pod wyrostkiem mieczykowatym, odciągnięcie żołądka', assist: true }],
       ext: PFANN_X } };
   // cholecystektomia: dostęp w 11c-cholecystektomia.js (model wątroby, powłoki przeniesione xf), cięcie Kochera z ACCESS.hj

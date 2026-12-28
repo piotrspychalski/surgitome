@@ -88,8 +88,8 @@
         set.ports.push({ p: p, g: tg, ent: ent, mats: [cm, hm], w: w, L: Lp });
       });
       if (D.line) { // robot: linia portów (od linii środkowo-obojczykowej na łuku żebrowym do spojenia łonowego), przerywana
-        var lg = new THREE.Group(), L0 = D.line[0], L1 = D.line[1], lpts = [];
-        for (var lu = 0; lu <= 24; lu++) { var fu = lu / 24; lpts.push(skinP(L0[0] + (L1[0] - L0[0]) * fu, L0[1] + (L1[1] - L0[1]) * fu, -0.04, 1)); }
+        var lg = new THREE.Group(), L0, L1, lpts = [], ln = D.line.length - 1;   // także łamana (3 punkty: ostatni port poza linią)
+        for (var lu = 0; lu <= 24; lu++) { var li = Math.min(ln - 1, Math.floor(lu / 24 * ln)), fu = lu / 24 * ln - li; L0 = D.line[li]; L1 = D.line[li + 1]; lpts.push(skinP(L0[0] + (L1[0] - L0[0]) * fu, L0[1] + (L1[1] - L0[1]) * fu, -0.04, 1)); }
         var lc = new THREE.CatmullRomCurve3(lpts), lm2 = mat('#2f78c4', 0.55, { depthWrite: true });
         for (var ls = 0; ls < 24; ls += 2) { var lp = []; for (var lt = 0; lt <= 4; lt++) lp.push(lc.getPointAt((ls + lt / 4) / 24)); lg.add(new THREE.Mesh(track(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lp), 6, 0.045, 5, false)), lm2)); }
         g.add(lg); set.line = lg;
