@@ -307,7 +307,7 @@
         // jedna karta zamiast dawnych whip i pppd, jedna zamiast hj i cdd (ANAT.ALIAS niżej, docs/TECHNICAL.md); 4. argument P — dawna karta wariantu (v.base)
         multi('hpb', 'whip', 'Pankreatoduodenektomia', 'Pankreatoduodenektomia — zakres i zespolenie trzustkowe', [P(whipple(false, false), 'Whipple, PJ + HJ + GJ', { zakres: 'klas', zesp: 'pj' }, 'whip'),
           P(whipple(false, true), 'Whipple, PG + HJ + GJ', { zakres: 'klas', zesp: 'pg' }, 'whip'), P(whipple(true, false), 'PPPD, PJ + HJ + DJ', { zakres: 'ppd', zesp: 'pj' }, 'pppd'),
-          P(whipple(true, true), 'PPPD, PG + HJ + DJ', { zakres: 'ppd', zesp: 'pg' }, 'pppd')], AX_PD, true),
+          P(whipple(true, true), 'PPPD, PG + HJ + DJ', { zakres: 'ppd', zesp: 'pg' }, 'pppd')], AX_PD, { refsByVariant: true, vdef: 'pppd-pj' }),
         multi('hpb', 'hj', 'Zespolenie żółciowo-jelitowe', 'Zespolenie żółciowo-jelitowe — hepatikojejunostomia albo choledochoduodenostomia', [P(HJ, 'Hepatikojejunostomia (Roux-en-Y)', { zesp: 'hj' }, 'hj'),
           P(CDD, 'Choledochoduodenostomia', { zesp: 'cdd' }, 'cdd')], AX_BIL, true),
         one(DP, 'Pankreatektomia dystalna', 'Pankreatektomia dystalna ze splenektomią'),
