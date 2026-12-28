@@ -21,12 +21,21 @@
       var bumpMat = track(new THREE.MeshStandardMaterial({ color: '#c9574d', roughness: 0.28 }));
       var bump = new THREE.Mesh(track(new THREE.SphereGeometry(0.34, 28, 18)), bumpMat);
       bump.position.copy(pp.axis).add(pp.dir.clone().multiplyScalar(pp.r - 0.06)); bump.lookAt(pp.axis); bump.scale.set(1, 1, 0.62);
-      var hole = new THREE.Mesh(track(new THREE.SphereGeometry(0.075, 12, 8)), track(new THREE.MeshBasicMaterial({ color: '#3a0d0b' })));
-      hole.position.copy(pp.axis).add(pp.dir.clone().multiplyScalar(pp.r - 0.27));
-      extPap = new THREE.Mesh(track(new THREE.SphereGeometry(0.34, 20, 14)), track(new THREE.MeshStandardMaterial({ color: '#d63b35', emissive: '#5a0a08', roughness: 0.35 })));
-      extPap.position.copy(pp.wall).add(pp.dir.clone().multiplyScalar(0.2));
-      po.grp.add(bump, hole, extPap);
-      papLbl = mkLabel('Brodawka Vatera', '', '#d63b35', 'pap');
+      // dwa ujścia tuż obok siebie: przewód żółciowy wspólny i przewód trzustkowy (w świetle ciemne otwory, z zewnątrz dwie kropki)
+      var ptan = pst.curve.getTangentAt(pp.t), holeGeo = track(new THREE.SphereGeometry(0.06, 14, 10)), holeMat = track(new THREE.MeshBasicMaterial({ color: '#3a0d0b' }));
+      extPap = new THREE.Group();
+      extPap.position.copy(pp.wall).add(pp.dir.clone().multiplyScalar(0.12));
+      var mound = new THREE.Mesh(track(new THREE.SphereGeometry(0.36, 24, 16)), track(new THREE.MeshStandardMaterial({ color: '#e08a80', roughness: 0.5 })));
+      mound.lookAt(pp.dir); mound.scale.set(1, 1, 0.6); extPap.add(mound);
+      var dotGeo = track(new THREE.SphereGeometry(0.13, 16, 12));
+      [[-1, '#5f8f1e'], [1, '#f1dfa0']].forEach(function (d) {
+        var hole = new THREE.Mesh(holeGeo, holeMat);
+        hole.position.copy(pp.axis).add(pp.dir.clone().multiplyScalar(pp.r - 0.25)).add(ptan.clone().multiplyScalar(0.065 * d[0])); po.grp.add(hole);
+        var dot = new THREE.Mesh(dotGeo, track(new THREE.MeshStandardMaterial({ color: d[1], emissive: d[1], emissiveIntensity: 0.3, roughness: 0.4 })));
+        dot.position.copy(pp.dir.clone().multiplyScalar(0.17)).add(ptan.clone().multiplyScalar(0.135 * d[0])); extPap.add(dot);
+      });
+      po.grp.add(bump, extPap);
+      papLbl = mkLabel('Brodawka Vatera', '', '#d63b35', 'pap'); papLbl.querySelector('i').style.visibility = 'hidden';   // kropka etykiety zasłaniałaby oba ujścia
     }
 
     var scope = new THREE.Group();
