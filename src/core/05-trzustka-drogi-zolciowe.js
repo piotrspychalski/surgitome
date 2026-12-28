@@ -11,6 +11,8 @@
   var tNeck = nearestT(C_PANC, [-0.6, -2.4, -1.5]), tCHD = nearestT(C_CBD, [-3.25, 5.0, -1.5]), tLow = nearestT(C_CBD, [-3.8, 0.6, -1.8]);
   var tWJ = nearestT(C.JEJ, [5.0, -7.8, 0.6]), tCuff = nearestT(C.DUO, [-3.5, 0.55, 0.6]);
   var CHD_END = C_CBD.getPointAt(tCHD).toArray();
+  // przewód wątrobowy wspólny do zespolenia HJ: dochodzi do wnęki; koniec otwarty — w endoskopii widać drożne światło (HJ_IN — punkt w głębi, na który patrzy kamera)
+  var CHD_PRE = (function () { var q = sub(C_CBD, CBD_R, 0, tCHD, 12); return { path: [[-2.85, 8.9, -1.6]].concat(q.path), r: CBD_R }; })(), HJ_IN = C_CBD.getPointAt(0.01).toArray();
   var COL_H = { panc: '#e3bf73', bile: '#6fae3f', gb: '#5f9e3a' };
   var HPB_OFF = [[1.15, [0, 0, 0]], [1.9, [-6, -3, 6]]];
   function specOf(o) { o.colors = [[0, o.color || COL.bowel], [0.7, COL.spec]]; o.opacity = SPEC_OP; o.offset = HPB_OFF; delete o.color; return o; }
@@ -28,7 +30,7 @@
       specOf({ id: 'duoSpec', name: 'Dwunastnica', pre: pppd ? sub(C.DUO, DUO_R, tCuff, 1, 50) : { path: DUO, r: DUO_R }, color: COL.bowel, mucosa: 'circular', tint: MUC.bowel, labels: [L('Dwunastnica', 0.35, PRE)] }),
       specOf({ id: 'pancHead', name: 'Głowa trzustki', organ: true, pre: sub(C_PANC, PANC_R, 0, tNeck + 0.01, 16), color: COL_H.panc, labels: [L('Głowa trzustki', 0.4, PRE)] }),
       pancKeep(null),
-      { id: 'chd', name: 'Przewód wątrobowy wspólny', pre: sub(C_CBD, CBD_R, 0, tCHD, 12), color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a', labels: [L('Przewód wątrobowy wspólny', 0.3, ALL)] },
+      { id: 'chd', name: 'Przewód wątrobowy wspólny', pre: CHD_PRE, open: [false, true], endoFade: true, endoMatt: true, color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a', labels: [L('Przewód wątrobowy wspólny', 0.55, ALL)] },
       specOf({ id: 'cbd', name: 'Przewód żółciowy wspólny', pre: sub(C_CBD, CBD_R, tCHD - 0.005, 1, 24), color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a', labels: [L('Przewód żółciowy wspólny', 0.5, PRE)] }),
       specOf(gbObj()),
       specOf({ id: 'jejSpec', name: 'Początek jelita czczego', pre: sub(C.JEJ, flat(1.0), 0, tWJ + 0.005, 14), color: COL.bowel, mucosa: 'circular', tint: MUC.bowel })
@@ -58,7 +60,7 @@
       ringOn(C.JEJ, flat(1.0), tWJ, { name: 'Przecięcie jelita czczego', color: COL.cut, opacity: CUT_OP }),
       ringOn(C_PANC, PANC_R, tNeck, { name: 'Przecięcie szyi trzustki', color: COL.cut, opacity: CUT_OP, noStapler: true }),
       ringOn(C_CBD, CBD_R, tCHD, { name: 'Przecięcie przewodu wątrobowego wspólnego', color: COL.cut, opacity: CUT_OP, noStapler: true }),
-      ringOn(C_CBD, CBD_R, tCHD, { name: 'Zespolenie żółciowo-jelitowe (HJ)', color: COL.anast, opacity: ANAST_OP }),
+      ringOn(C_CBD, CBD_R, tCHD, { name: 'Zespolenie żółciowo-jelitowe (HJ)', color: COL.anast, opacity: ANAST_OP, endo: true, endoOn: 'bpl', endoDuct: 'chd' }),
       ringAt(effP, flat(1.0), gjAt, { name: gjName, color: COL.anast, opacity: ANAST_OP }),
       pg ? ringAt(PANC_PG, profile([[0, 0.75], [1, 0.3]]), [3.9, 0.9, -2.0], { name: 'Zespolenie trzustkowo-żołądkowe (PG)', color: COL.anast, opacity: ANAST_OP })
         : ringAt(BPL_PJ, BLIND, [-1.3, -2.2, -1.45], { name: 'Zespolenie trzustkowo-jelitowe (PJ)', color: COL.anast, opacity: ANAST_OP })
@@ -96,7 +98,7 @@
       marks: marks,
       papilla: { obj: 'duoSpec', near: PAP.near, dir: PAP.dir },
       routePost: { prefix: pre, branches: [
-        { label: 'Pętla doprowadzająca', sub: 'do zespolenia żółciowo-jelitowego (HJ)', steps: [{ obj: 'bpl', from: 1, to: HJ_AT, note: 'Pętla doprowadzająca w górę — do HJ' }], target: CHD_END, endText: 'Zespolenie żółciowo-jelitowe (HJ) w polu widzenia' },
+        { label: 'Pętla doprowadzająca', sub: 'do zespolenia żółciowo-jelitowego (HJ)', steps: [{ obj: 'bpl', from: 1, to: HJ_AT, note: 'Pętla doprowadzająca w górę — do HJ' }], target: HJ_IN, endText: 'Zespolenie żółciowo-jelitowe (HJ) w polu widzenia' },
         { label: 'Pętla odprowadzająca', sub: 'dalej treść pokarmowa', steps: [{ obj: 'eff', to: pppd ? [1.0, -5.4, 2.6] : [1.2, -6.4, 2.6], note: 'Pętla odprowadzająca' }],
           endText: pppd ? 'Pętla odprowadzająca za DJ — koniec modelu' : 'Pętla odprowadzająca za GJ — koniec modelu' }
       ] }
@@ -129,7 +131,7 @@
         stomObj(),
         { id: 'duo', name: 'Dwunastnica', pre: { path: DUO, r: DUO_R }, colors: [[2.35, COL.bowel], [2.95, COL.bp]], mucosa: 'circular', tint: MUC.bowel, labels: [L('Dwunastnica', 0.35, ALL)] },
         pancAllObj(),
-        { id: 'chd', name: 'Przewód wątrobowy wspólny', pre: sub(C_CBD, CBD_R, 0, tCHD, 12), color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a', labels: [L('Przewód wątrobowy wspólny', 0.3, ALL)] },
+        { id: 'chd', name: 'Przewód wątrobowy wspólny', pre: CHD_PRE, open: [false, true], endoFade: true, endoMatt: true, color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a', labels: [L('Przewód wątrobowy wspólny', 0.55, ALL)] },
         specOf({ id: 'cbd', name: 'Przewód żółciowy wspólny', pre: sub(C_CBD, CBD_R, tCHD - 0.005, tLow + 0.005, 16), color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a', labels: [L('Przewód żółciowy wspólny', 0.5, PRE)] }),
         { id: 'cbdLow', name: 'Kikut przewodu żółciowego', pre: sub(C_CBD, CBD_R, tLow, 1, 12), post: { path: sub(C_CBD, CBD_R, tLow, 1, 12).path, r: profile([[0, 0.05], [0.12, 0.4], [1, 0.4]]) }, morph: [2.0, 2.3],
           color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a' },
@@ -145,13 +147,13 @@
         ringOn(C_CBD, CBD_R, tCHD, { name: 'Przecięcie przewodu wątrobowego wspólnego', color: COL.cut, opacity: CUT_OP, noStapler: true }),
         ringOn(C_CBD, CBD_R, tLow, { name: 'Przecięcie przewodu nad trzustką', color: COL.cut, opacity: CUT_OP, noStapler: true }),
         ringOn(C.JEJ, flat(1.0), sp.cuts[0], { name: 'Przecięcie jelita czczego', color: COL.cut, opacity: CUT_OP_JEJ }),
-        ringOn(C_CBD, CBD_R, tCHD, { name: 'Zespolenie żółciowo-jelitowe (HJ)', color: COL.anast, opacity: ANAST_OP }),
+        ringOn(C_CBD, CBD_R, tCHD, { name: 'Zespolenie żółciowo-jelitowe (HJ)', color: COL.anast, opacity: ANAST_OP, endo: true, endoOn: 'roux', endoDuct: 'chd' }),
         ringAt(CC, flat(1.0), [3.6, -9.9, 1.2], { name: 'Zespolenie jelitowo-jelitowe (JJ)', color: COL.anast, opacity: ANAST_OP })
       ],
       papilla: { obj: 'duo', near: PAP.near, dir: PAP.dir },
       routePost: { prefix: [{ obj: 'eso' }, { obj: 'stom', from: GEJ_IN, note: 'Żołądek' }, { obj: 'duo', note: 'Dwunastnica — brodawka pozostaje, kikut przewodu nad nią zamknięty' },
         { obj: 'bp', note: 'Jelito czcze do zespolenia jelitowo-jelitowego' }], branches: [
-        { label: 'Pętla Roux', sub: 'wstecznie do HJ', steps: [{ obj: 'roux', from: 1, to: [-2.95, 5.0, -0.6], note: 'Pętla Roux wstecznie — do zespolenia żółciowo-jelitowego' }], target: CHD_END, endText: 'Zespolenie żółciowo-jelitowe (HJ) w polu widzenia' },
+        { label: 'Pętla Roux', sub: 'wstecznie do HJ', steps: [{ obj: 'roux', from: 1, to: [-2.95, 5.0, -0.6], note: 'Pętla Roux wstecznie — do zespolenia żółciowo-jelitowego' }], target: HJ_IN, endText: 'Zespolenie żółciowo-jelitowe (HJ) w polu widzenia' },
         { label: 'Kanał wspólny', sub: 'dalej w dół', steps: [{ obj: 'cc', note: 'Kanał wspólny' }], endText: 'Kanał wspólny — dalej poza zakresem modelu' }
       ] }
     };

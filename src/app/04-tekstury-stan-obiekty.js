@@ -127,7 +127,14 @@
       mesh.position.fromArray(d.pos);
       mesh.quaternion.setFromUnitVectors(new V3(0, 0, 1), new V3().fromArray(d.tan).normalize());
       mk.mesh = mesh; mk.mat = mat; mk.anchor = mesh.position.clone(); mk.cut = d.color === A.COL.cut;
-      if (d.endo) {
+      if (d.endo && d.endoDuct && byId && byId[d.endoDuct]) {   // ujście przewodu w ścianie jelita (HJ): szew wokół otworu tam, gdzie przewód przechodzi przez ścianę
+        var dS = stateAt(byId[d.endoDuct], 1), wS = stateAt(byId[d.endoOn], 1), ut = 1, pc, wt;
+        do { pc = dS.curve.getPointAt(ut); wt = A.nearestT(wS.curve, pc, 1000); ut -= 0.01; } while (ut > 0 && pc.distanceTo(wS.curve.getPointAt(wt)) < wS.r(wt));
+        var ax = dS.curve.getTangentAt(ut), e1 = new V3(1, 0, 0).cross(ax).normalize(), e2 = ax.clone().cross(e1), rr = dS.r(ut) + 0.07, lp = [];
+        for (var li = 0; li < 40; li++) { var la = li / 40 * Math.PI * 2; lp.push(pc.clone().addScaledVector(e1, rr * Math.cos(la)).addScaledVector(e2, rr * Math.sin(la)).toArray()); }
+        var lc = new THREE.CatmullRomCurve3(onWall(lp, 0.04), true, 'centripetal');
+        mk.endoMesh = new THREE.Mesh(track(new THREE.TubeGeometry(lc, 144, 0.045, 6, true)), dashMat(d.endoCol || '#8f7fc0', lc.getLength(), 0.16, true));
+      } else if (d.endo) {
         var ri = d.r - 0.27;
         mk.endoMesh = new THREE.Mesh(track(new THREE.TorusGeometry(ri, 0.06, 8, 96)), dashMat(d.color, 2 * Math.PI * ri, d.dash || 0.2, true));
         mk.endoMesh.position.copy(mesh.position); mk.endoMesh.quaternion.copy(mesh.quaternion);

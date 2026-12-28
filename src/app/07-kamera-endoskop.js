@@ -134,7 +134,8 @@
       var o = objs[i], im = o.inner.material, it = list[i];
       domeDetail(geo, it);
       if (it.ext) fadeTail(geo, it);
-      var mat = new THREE.MeshStandardMaterial({ color: im.color, map: im.map, bumpMap: im.map, bumpScale: 0.05, roughness: 0.3, metalness: 0, side: THREE.DoubleSide, vertexColors: !!it.ext });
+      else if (o.def.endoFade) fadeDeep(geo, it);
+      var mat = new THREE.MeshStandardMaterial({ color: im.color, map: im.map, bumpMap: im.map, bumpScale: 0.05, roughness: o.def.endoMatt ? 0.9 : 0.3, metalness: 0, side: THREE.DoubleSide, vertexColors: !!(it.ext || o.def.endoFade) });
       mat.userData.mean = texMean(im.map); mat.onBeforeCompile = endoShader;
       g.add(new THREE.Mesh(geo, mat)); M.endoTrash.push(geo, mat);
     });
@@ -204,6 +205,12 @@
       col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = c;
     }
     uv.needsUpdate = true; geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  }
+  // przewód wszyty w jelito (endoFade): od ujścia (koniec u = 1) w głąb światło ciemnieje — widać tunel, nie jasne dno
+  function fadeDeep(geo, it) {
+    var uv = geo.attributes.uv, n = uv.count, col = new Float32Array(n * 3);
+    for (var i = 0; i < n; i++) { var c = 1 - 0.97 * sm(clamp01(((1 - uv.getX(i)) * it.len - 0.35) / 1.3)); col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = c; }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   }
   function applyBranchMeta() {
     var an = M.an, which = endo.which, RS = endo.set, et;
