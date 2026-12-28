@@ -247,18 +247,18 @@
       objects: [eso(),
         { id: 'stom', name: 'Żołądek', pre: { path: STOMACH, r: STOMACH_R }, post: { path: STOM_UP, r: STOMACH_R }, morph: [1.2, 1.9], color: COL.stomach, mucosa: 'rugae', tint: MUC.stomach, labels: [L('Żołądek', 0.35, ALL)] },
         { id: 'duo', name: 'Dwunastnica', pre: { path: DUO, r: DUO_R }, colors: [[2.35, COL.bowel], [2.95, COL.bp]], mucosa: 'circular', tint: MUC.bowel, labels: [L('Dwunastnica', 0.35, ALL)] },
-        pancAllObj(),
+        Object.assign(pancAllObj(), { endoHide: true }),
         { id: 'chd', name: 'Drogi żółciowe', pre: { path: CBD, r: CBD_R }, color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a', labels: [L('Przewód żółciowy wspólny', 0.45, ALL)] },
         { id: 'gb', name: 'Pęcherzyk żółciowy', pre: { path: GB, r: GB_R }, color: COL_H.gb, mucosa: 'smooth', tint: '#9fae6a' },
         { id: 'bp', name: 'Jelito czcze', postName: 'Pętla doprowadzająca (dwunastniczo-czcza)', pre: sp.parts[0], post: { path: BP, r: flat(1.0) }, morph: [2.0, 3],
           colors: [[2.35, COL.bowel], [2.95, COL.bp]], mucosa: 'circular', tint: MUC.bowel, labels: [L('Pętla doprowadzająca (dwunastniczo-czcza)', 0.45, POST)] },
-        { id: 'roux', name: 'Jelito czcze', postName: 'Pętla Roux', lenPost: 'typowo 40–60 cm', pre: sp.parts[1], post: { path: ROUXP, r: ROUXP_R }, morph: [2.0, 3],
+        { id: 'roux', name: 'Jelito czcze', postName: 'Pętla Roux', lenPost: 'typowo 40–60 cm', pre: sp.parts[1], post: { path: ROUXP, r: ROUXP_R }, morph: [2.0, 3], endoMatt: true,
           colors: [[2.35, COL.bowel], [2.95, COL.roux]], mucosa: 'circular', tint: MUC.bowel, labels: [L('Jelito czcze', 0.5, PRE), L('Pętla Roux', 0.3, POST, frey ? 'na głowie trzustki' : 'wzdłuż otwartego przewodu')] },
         { id: 'cc', name: 'Jelito czcze', postName: 'Kanał wspólny', pre: sp.parts[2], post: { path: CC, r: flat(1.0) }, morph: [2.0, 3],
           colors: [[2.35, COL.bowel], [2.95, COL.common]], mucosa: 'circular', tint: MUC.bowel, labels: [L('Kanał wspólny', 0.5, POST)] }],
       marks: marks, papilla: { obj: 'duo', near: PAP.near, dir: PAP.dir },
       routePost: { prefix: [{ obj: 'eso' }, { obj: 'stom', from: GEJ_IN, note: 'Żołądek' }, { obj: 'duo', note: 'Dwunastnica — brodawka bez zmian' }, { obj: 'bp', note: 'Jelito czcze do zespolenia jelitowo-jelitowego' }], branches: [
-        { label: 'Pętla Roux', sub: frey ? 'wstecznie do głowy trzustki' : 'wstecznie wzdłuż trzustki', steps: [{ obj: 'roux', from: 1, to: 0.04, note: 'Pętla Roux wstecznie — wzdłuż zespolenia z otwartym przewodem trzustkowym' }], target: ROUXP[0], endText: frey ? 'Ślepy koniec pętli przy szyi trzustki' : 'Ślepy koniec pętli przy ogonie trzustki' },
+        { label: 'Pętla Roux', sub: frey ? 'wstecznie do głowy trzustki' : 'wstecznie wzdłuż trzustki', steps: [{ obj: 'roux', from: 1, to: 0.09, note: 'Pętla Roux wstecznie — wzdłuż zespolenia z otwartym przewodem trzustkowym' }], target: ROUXP[0], endText: frey ? 'Ślepy koniec pętli przy szyi trzustki' : 'Ślepy koniec pętli przy ogonie trzustki' },
         { label: 'Kanał wspólny', sub: 'dalej w dół', steps: [{ obj: 'cc', note: 'Kanał wspólny' }], endText: 'Kanał wspólny — dalej poza zakresem modelu' }
       ] }
     };

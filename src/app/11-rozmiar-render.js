@@ -43,7 +43,7 @@
     hemi.intensity = keyL.intensity = rimL.intensity = 0; endoAmb.intensity = 0.28; headlight.intensity = 1.9;
     fog.near = 0.6; fog.far = 14;
     // kule na stykach odcinków (capJunctions) tylko w widoku z zewnątrz: w świetle jelita zasłaniały rozwidlenia i wejścia przez stomię
-    M.objs.forEach(function (o) { o.outer.visible = !!o.def.organ && o.op > 0.5; o.inner.visible = false; o.grp.visible = o.op > 0.5; showCaps(o, false); });
+    M.objs.forEach(function (o) { o.outer.visible = !!o.def.organ && !o.def.endoHide && o.op > 0.5; o.inner.visible = false; o.grp.visible = o.op > 0.5; showCaps(o, false); });
     if (endo.g) endo.g.visible = true;
     M.endoMarkG.visible = true; M.marks.forEach(function (mk) { if (mk.endoMesh) mk.endoMesh.visible = mk.op > 0.5; });
     M.markG.visible = false; M.routeG.visible = false; M.scope.visible = false; if (M.extPap) M.extPap.visible = false; M.toolG.visible = false; if (M.toolOv) M.toolOv.visible = false;
