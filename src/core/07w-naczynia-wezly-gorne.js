@@ -164,7 +164,15 @@
     '17a': 'przednia powierzchnia głowy trzustki — górne', '17b': 'przednia powierzchnia głowy trzustki — dolne', '18': 'dolny brzeg trzonu trzustki' });
   NG_SYS.jps = 'Numeracja JPS (Japan Pancreas Society); limfadenektomia standardowa wg ISGPS 2014';
   // op: 'whip' (z antrektomią), 'pppd' (z zachowaniem odźwiernika), 'dp' (pankreatektomia dystalna ze splenektomią); off — przesunięcie preparatu
-  function pancMeso(op, off) {
+  function stomFollow(stom) { // punkt przy ścianie żołądka → jego położenie w stanie pośrednim (def.mid); dalej od ściany naczynie zostaje na miejscu
+    var V3 = THREE.Vector3, c0 = curveOf(stom.pre.path), c1 = curveOf(stom.mid.path);
+    return function (p) {
+      var q = new V3().fromArray(p), u = nearestT(c0, p, 400), d = q.clone().sub(c0.getPointAt(u)), r = stom.pre.r(u), w = 1 - sm01((d.length() - r - 0.4) / 1.8);
+      d.multiplyScalar(stom.mid.r(u) / r).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(c0.getTangentAt(u), c1.getTangentAt(u)));
+      return UG.A(q.lerp(c1.getPointAt(u).add(d), w));
+    };
+  }
+  function pancMeso(op, off, stom) {
     var P = UG.P, V = [], dp = op === 'dp', pp = op === 'pppd';
     var ctx = function (id, name, kind, extra) { var o = { id: id, name: name, kind: kind, pts: P[id] }; for (var k in extra) o[k] = extra[k]; return o; };
     function cutV(id, f, name, kind, r, keepFirst, extra) { // naczynie przecięte w f: część pozostająca z podwiązaniem i część z preparatem
@@ -182,6 +190,12 @@
       cutV('lgea', 0.35, '', 'a', 0.08, false);
       P.sg.forEach(function (p, i) { var s = UG.splitV(p, 0.82); V.push({ id: 'sg' + i, name: '', kind: 'a', r: 0.05, pts: s[1], tie: 0.15 }, { id: 'sgR' + i, name: '', kind: 'a', r: 0.05, pts: s[0], removed: true }); });
       V.push(ctx('lgaArc', '', 'm', { r: 0.07 }), { id: 'tw', name: '', kind: 'r', segs: UG.TW.map(function (w) { return w.pts; }) });
+      // naczynia przy ścianie żołądka unoszą się razem z nim i wracają na miejsce
+      var follow = stomFollow(stom);
+      V.forEach(function (v) {
+        if (!/^(sg|lgea|rgea|rga$|lgaArc|tw)/.test(v.id)) return;
+        if (v.segs) v.segsPost = v.segs.map(function (q) { return q.map(follow); }); else v.post = v.pts.map(follow);
+      });
     } else {
       V.push(ctx('spa', 'Tętnica śledzionowa', 'a', { r: 0.14, at: 0.6 }), ctx('sv', '', 'v', { r: 0.15 }), ctx('lgea', '', 'a', { r: 0.08 }));
       P.sg.forEach(function (p, i) { V.push({ id: 'sg' + i, name: '', kind: 'a', r: 0.05, pts: p }); });
@@ -206,7 +220,7 @@
     return { type: 'meso', sag: 0, sheets: sheets, vessels: V, nodes: nodes, groups: nodeGroups(nodes, NG_JPS, 'jps'),
       name: dp ? 'Naczynia i węzły chłonne' : 'Mezopankreas', sub: dp ? 'węzły 10, 11, 18 z preparatem' : 'tkanka między SMA a głową trzustki — z preparatem',
       anchor: dp ? UG.ST['11d'][0] : null, anchorRemoved: dp,
-      offset: [[2.15, [0, 0, 0]], [2.9, off]], opacity: [[2.55, 1], [2.9, 0]], tieT: 1.25 };
+      offset: [[2.15, [0, 0, 0]], [2.9, off]], opacity: [[2.55, 1], [2.9, 0]], tieT: 1.25, morph: dp ? stom.morph : null, morphBack: dp ? stom.morph2 : null };
   }
 
   /* ---------- Przełyk: esofagektomia z rurą żołądkową (Ivor Lewis, McKeown, przezrozworowa, Akiyama) ----------

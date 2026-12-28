@@ -165,6 +165,10 @@
   var DP = (function () {
     var tDP = nearestT(C_PANC, [1.4, -2.4, -2.15]), OFF = [[1.15, [0, 0, 0]], [1.9, [6, 1, 5]]];
     var head = sub(C_PANC, PANC_R, 0, tDP, 24);
+    // żołądek odciągnięty hakiem ku górze i do przodu na czas resekcji (odsłania trzustkę), potem wraca na miejsce
+    // przesunięcia punktów dobrane tak, by ściana nie fałdowała się na zagięciu pod wpustem
+    var HAK = [[0, 0, 0], [0, 0, 0], [-0.43, 0.38, 0.38], [0.12, 1.85, 0.76], [0.69, 2.68, 1.13], [0.24, 1.67, 0.92], [0, 0.57, 0.16], [0, 0, 0]];
+    var STOM_HAK = STOMACH.map(function (p, i) { return p.map(function (x, k) { return x + HAK[i][k]; }); });
     return {
       cat: 'hpb', id: 'dp', short: 'Pankreatektomia dystalna', title: 'Pankreatektomia dystalna ze splenektomią', ctOverride: { stom: 'contrast', duo: 'contrast' }, ctNoSpleen: true,
       sub: 'Resekcja trzonu i ogona trzustki na lewo od żyły krezkowej górnej, ze śledzioną; kikut zamknięty staplerem liniowym',
@@ -173,14 +177,15 @@
         'Najczęstsze powikłanie: przetoka trzustkowa z kikuta; po splenektomii szczepienia przeciw bakteriom otoczkowym.'],
       text: { normal: ['Anatomia prawidłowa', 'Żołądek, dwunastnica z brodawką, drogi żółciowe, trzustka, śledziona i jelito czcze.'] },
       frames: {
-        resect: ['Zakres resekcji', 'Trzon i ogon trzustki ze śledzioną; przecięcie trzustki staplerem liniowym na lewo od żyły krezkowej górnej.', 'Zakres resekcji'],
+        resect: ['Zakres resekcji', 'Trzon i ogon trzustki ze śledzioną; przecięcie trzustki staplerem liniowym na lewo od żyły krezkowej górnej. Żołądek odciągnięty hakiem ku górze.', 'Zakres resekcji'],
         remove: ['Usunięcie preparatu', 'Trzon i ogon trzustki ze śledzioną usunięte; kikut trzustki zamknięty linią zszywek.', 'Usunięcie'],
         post: 'Głowa i szyja trzustki z kikutem zamkniętym staplerem; brak śledziony. Przewód pokarmowy bez zmian.',
         endoPost: 'Anatomia przewodu pokarmowego bez zmian — do brodawki standardowo.'
       },
       skipRecon: true,
       objects: [eso(),
-        stomObj(),
+        { id: 'stom', name: 'Żołądek', pre: { path: STOMACH, r: STOMACH_R }, mid: { path: STOM_HAK, r: function (t) { return STOMACH_R(t) * (1 - 0.2 * Math.sin(Math.PI * Math.max(0, (t - 0.08) / 0.92))); } }, post: { path: STOMACH, r: STOMACH_R },
+          morph: [0.05, 0.5], morph2: [1.5, 1.95], color: COL.stomach, mucosa: 'rugae', tint: MUC.stomach, labels: [L('Żołądek', 0.35, ALL)] },
         duoObj(),
         { id: 'pancHead', name: 'Głowa i szyja trzustki', organ: true, pre: head, post: { path: head.path, r: function (t) { return t > 0.9 ? head.r(t) * (1 - 0.35 * sm01((t - 0.9) / 0.1)) : head.r(t); } }, morph: [1.6, 1.9],
           color: COL_H.panc, labels: [L('Głowa trzustki', 0.3, ALL), L('Kikut trzustki', 0.95, POST)] },

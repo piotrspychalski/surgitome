@@ -256,7 +256,7 @@
       if (sh.post) morphs.push({ g: g, a: Float32Array.from(pos), b: Float32Array.from(gridPos(sh.post)), sheet: true });
       (sh.removed ? mov : sh.mob ? mobG : stay).add(new THREE.Mesh(g, sh.removed ? mSheetR : sh.mob ? mSheetM : mSheet));
     });
-    var labels = [];
+    var labels = [], nodesM = [];
     d.vessels.forEach(function (v) {
       var c = new THREE.CatmullRomCurve3((v.pts || v.segs[0]).map(v3), false, 'centripetal'), r = v.r || (v.kind === 'a' ? (v.id === 'sma' ? 0.16 : 0.085) : v.kind === 'v' ? 0.2 : v.kind === 'r' ? 0.032 : 0.05);
       var g = v.segs ? mesoTubes(v.segs, r) : track(new THREE.TubeGeometry(c, v.pts.length * 12, r, 7, false));
@@ -269,11 +269,11 @@
       if (v.tie != null) {
         var tp = c.getPointAt(v.tie), tie = new THREE.Mesh(track(new THREE.TorusGeometry(r + 0.1, 0.06, 6, 16)), track(new THREE.MeshStandardMaterial({ color: '#2b3036', roughness: 0.4 })));
         tie.position.copy(tp); tie.quaternion.setFromUnitVectors(new V3(0, 0, 1), c.getTangentAt(v.tie)); ties.add(tie);
+        if (v.post && d.morphBack) nodesM.push({ s: tie, a: tp, b: new THREE.CatmullRomCurve3(v.post.map(v3), false, 'centripetal').getPointAt(v.tie) });
       }
       if (v.name) labels.push({ el: mkLabel(v.name, '', MESO_COL[v.kind], 'seg'), p: c.getPointAt(v.at || 0.5), removed: !!v.removed, fade: !!v.fade });
     });
     var sph = track(new THREE.SphereGeometry(0.2, 14, 10));
-    var nodesM = [];
     d.nodes.forEach(function (n) { var s = new THREE.Mesh(sph, n.removed ? mNodeR : mNode); s.position.fromArray(n.p); (n.removed ? mov : stay).add(s); if (n.post) nodesM.push({ s: s, a: v3(n.p), b: v3(n.post) }); });
     function morphTo(f) { // położenie krezki między stanem przed (0) i po zespoleniu (1)
       morphs.forEach(function (q) {
@@ -299,7 +299,7 @@
       update: function (m) {
         var on = (d.always || S.meso) && m > -1e-3, op = kfNum(d.opacity, m, 1); // m < 0 — slajd „Dostęp”: krezka ukryta
         all.visible = on;
-        if (d.morph && (morphs.length || nodesM.length)) { var fm = sm((m - d.morph[0]) / (d.morph[1] - d.morph[0])); if (Math.abs(fm - lastF) > 1e-4 || (fm === 1) !== (lastF === 1) || (fm === 0) !== (lastF === 0)) { lastF = fm; morphTo(fm); } }
+        if (d.morph && (morphs.length || nodesM.length)) { var fm = sm((m - d.morph[0]) / (d.morph[1] - d.morph[0])); if (d.morphBack) fm *= 1 - sm((m - d.morphBack[0]) / (d.morphBack[1] - d.morphBack[0])); if (Math.abs(fm - lastF) > 1e-4 || (fm === 1) !== (lastF === 1) || (fm === 0) !== (lastF === 0)) { lastF = fm; morphTo(fm); } }
         kfVec(d.offset, m, mov.position); mov.visible = op > 0.01;
         removedMats.forEach(function (mm) { mm.opacity = (mm === mSheetR ? 0.45 : 1) * op; });
         if (cutCols) kfCol(cutCols, m, mSheetR.color);
