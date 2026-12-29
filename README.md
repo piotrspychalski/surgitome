@@ -110,6 +110,12 @@ References for every procedure (original descriptions, current guidelines, sourc
 
 Technical documentation (architecture, modules, data conventions, test suite): `docs/TECHNICAL.md`.
 
+## Acknowledgements
+
+- **Michał Szymański, MD, PhD** — critical revision of upper GI surgery
+- **Stanisław Hać, MD, PhD** — critical revision of pancreatic surgery
+- **Adrianna Jażdżewska** — coordination of corrections and revisions
+
 ## How to cite
 
 If you use SURGITOME in teaching, research or publications, please cite the version archived in Zenodo:
@@ -193,6 +199,12 @@ Narzędzie **schematyczne i edukacyjne**: długości pętli skrócone, proporcje
 SURGITOME stworzyłem z pomocą asystenta AI (Claude, Anthropic), który wspierał programowanie modeli i redakcję opisów. Koncepcja, dobór zabiegów i treść medyczna są moje. Wszystkie modele, opisy i dane anatomiczne osobiście sprawdziłem i odpowiadam za ich poprawność. Narzędzie edukacyjne, schematyczne, nie jest wyrobem medycznym.
 
 Piśmiennictwo do każdego zabiegu (opisy oryginalne, aktualne wytyczne, źródła szczegółów pokazanych w modelach, endoskopia po zabiegu; styl Vancouver z odnośnikami do PubMed i DOI): w aplikacji w panelu *Opis → Piśmiennictwo* i pod *Źródła* w stopce panelu; pełna lista z uzasadnieniem każdej pozycji: `docs/BIBLIOGRAFIA.md`.
+
+## Podziękowania
+
+- **Michał Szymański, MD, PhD** — krytyczna rewizja operacji górnego odcinka przewodu pokarmowego
+- **Stanisław Hać, MD, PhD** — krytyczna rewizja operacji trzustki
+- **Adrianna Jażdżewska** — koordynacja poprawek i rewizji
 
 ## Jak cytować
 
