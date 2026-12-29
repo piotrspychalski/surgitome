@@ -120,7 +120,7 @@
     // nerwy międzyżebrowe i podżebrowy: poziom y przy brzegu bocznym mięśnia prostego; biegną między m. skośnym wewnętrznym a poprzecznym, wnikają do pochewki
     var NV = [[5.4, 'T7'], [2.6, 'T8'], [-1.4, 'T9'], [-5.5, 'T10'], [-8.4, 'T11'], [-11.0, 'T12']];
     // położenie GAM w układzie modelu zabiegu (ACCESS[…].xf: skala s, przesunięcie d; wątroba, pęcherzyk, nadnercza ×1,45, jelito cienkie ×1,2)
-    var XF0 = { s: 1, d: [0, 0, 0] };
+    var XF0 = Object.freeze({ s: 1, d: Object.freeze([0, 0, 0]) });   // wspólny dla modeli bez przeniesienia — zamrożony, żeby nikt go nie nadpisał
     function xfOf(X) { return (X && X.xf) || XF0; }
     return { id: 'GAM', xfOf: xfOf, ZC: ZC, W: W, D: D, z: z, at: at, nrm: nrm, lift: lift, Y0: Y0, Y1: Y1, LM: LM, rectLat: rectLat, RECT_MED: RECT_MED, RY: [RY0, RY1], TEND: TEND, EPI_INF: EPI_INF, EPI_SUP: EPI_SUP, MCL: MCL,
       T: T, ARC: ARC, taMed: taMed, eoApo: eoApo, WL: WL, DF: DFo, layer: layer, depth: depth, LAYERS: LAYERS, COL: COL, VESSELS: VESSELS, PERF: PERF, NV: NV };

@@ -112,7 +112,13 @@
     return endoLook ? track(new THREE.MeshStandardMaterial({ color: color, metalness: 0.6, roughness: 0.3, alphaMap: at, alphaTest: 0.5, side: THREE.DoubleSide }))
       : at;
   }
-  function makeMark(d) {
+  function makeMark(d, byId) {
+    // endoOn: punkty śladu w endoskopii kładzione na ścianie światła wskazanego narządu (po wszystkich przesunięciach)
+    function onWall(ln, k) {
+      var o = d.endoOn && byId && byId[d.endoOn]; if (!o) return ln.map(function (p) { return new V3().fromArray(p); });
+      var st = stateAt(o, 1);
+      return ln.map(function (p) { var v = new V3().fromArray(p), t = A.nearestT(st.curve, v, 1000), c = st.curve.getPointAt(t), tg = st.curve.getTangentAt(t); v.sub(c); v.sub(tg.multiplyScalar(v.dot(tg))).normalize(); return c.addScaledVector(v, st.r(t) - k); });
+    }
     var defCol = d.color || (d.kind === 'stoma' ? '#d0555a' : '#ffffff'); // 'body' — barwa skóry w kolorach wierzchołków
     var mk = { def: d, kind: d.kind, baseOp: 1, cols: (d.colors || [[0, defCol]]).map(function (c) { return [c[0], new THREE.Color(c[1])]; }) };
     if (d.kind === 'ring') {
@@ -121,21 +127,36 @@
       mesh.position.fromArray(d.pos);
       mesh.quaternion.setFromUnitVectors(new V3(0, 0, 1), new V3().fromArray(d.tan).normalize());
       mk.mesh = mesh; mk.mat = mat; mk.anchor = mesh.position.clone(); mk.cut = d.color === A.COL.cut;
-      if (d.endo) {
+      if (d.endo && d.endoDuct && byId && byId[d.endoDuct]) {   // ujście przewodu w ścianie jelita (HJ): szew wokół otworu tam, gdzie przewód przechodzi przez ścianę
+        var dS = stateAt(byId[d.endoDuct], 1), wS = stateAt(byId[d.endoOn], 1), ut = 1, pc, wt;
+        do { pc = dS.curve.getPointAt(ut); wt = A.nearestT(wS.curve, pc, 1000); ut -= 0.01; } while (ut > 0 && pc.distanceTo(wS.curve.getPointAt(wt)) < wS.r(wt));
+        var ax = dS.curve.getTangentAt(ut), e1 = new V3(1, 0, 0).cross(ax).normalize(), e2 = ax.clone().cross(e1), rr = dS.r(ut) + 0.07, lp = [];
+        for (var li = 0; li < 40; li++) { var la = li / 40 * Math.PI * 2; lp.push(pc.clone().addScaledVector(e1, rr * Math.cos(la)).addScaledVector(e2, rr * Math.sin(la)).toArray()); }
+        var lc = new THREE.CatmullRomCurve3(onWall(lp, 0.04), true, 'centripetal');
+        mk.endoMesh = new THREE.Mesh(track(new THREE.TubeGeometry(lc, 144, 0.045, 6, true)), dashMat(d.endoCol || '#8f7fc0', lc.getLength(), 0.16, true));
+      } else if (d.endo) {
         var ri = d.r - 0.27;
         mk.endoMesh = new THREE.Mesh(track(new THREE.TorusGeometry(ri, 0.06, 8, 96)), dashMat(d.color, 2 * Math.PI * ri, d.dash || 0.2, true));
         mk.endoMesh.position.copy(mesh.position); mk.endoMesh.quaternion.copy(mesh.quaternion);
       }
     } else if (d.kind === 'line' || d.kind === 'loop') {
       var closed = d.kind === 'loop', curve = new THREE.CatmullRomCurve3(d.pts.map(function (p) { return new V3().fromArray(p); }), closed, 'centripetal'), len = curve.getLength();
-      var solidLook = d.kind === 'loop' || d.endo;
-      var lm = solidLook ? dashMat(mk.cols[0][1], len, d.dash || 0.3, true) : track(new THREE.MeshBasicMaterial({ color: mk.cols[0][1], alphaMap: dashMat(null, len, 0.55), transparent: true, depthTest: false, depthWrite: false }));
+      var solidLook = d.kind === 'loop' || (d.endo && !d.over);   // over: linia widoczna przez narządy, solid: bez kresek, w: grubość
+      var lm = solidLook ? dashMat(mk.cols[0][1], len, d.dash || 0.3, true) : track(new THREE.MeshBasicMaterial({ color: mk.cols[0][1], alphaMap: d.solid ? null : dashMat(null, len, d.over ? 0.35 : 0.55), transparent: true, depthTest: false, depthWrite: false }));
       if (solidLook) { lm.transparent = true; }
-      mk.mesh = new THREE.Mesh(track(new THREE.TubeGeometry(curve, closed ? 144 : 120, solidLook ? 0.075 : 0.1, 6, closed)), lm);
-      mk.mesh.renderOrder = 6; mk.mat = lm;
+      mk.mesh = new THREE.Mesh(track(new THREE.TubeGeometry(curve, closed ? 144 : 120, d.w || (solidLook ? 0.075 : 0.1), 6, closed)), lm);
+      mk.mesh.renderOrder = d.solid ? 5 : 6; mk.mat = lm;
       var sum = new V3(); d.pts.forEach(function (p) { sum.add(new V3().fromArray(p)); }); mk.anchor = closed ? sum.multiplyScalar(1 / d.pts.length) : curve.getPointAt(0.5);
-      if (d.endo && d.endoPts) {
-        var ec = new THREE.CatmullRomCurve3(d.endoPts.map(function (p) { return new V3().fromArray(p); }), closed, 'centripetal');
+      if (d.endoStrip) {   // otwarta szczelina na ścianie światła: ciemny środek, czerwone brzegi
+        var sP = [], sC = [], sI = [], sN = 160, sCol = [d.edge || '#a5463d', d.color, d.edge || '#a5463d'].map(function (h) { return new THREE.Color(h); });
+        d.endoStrip.forEach(function (ln, a) {
+          var q = new THREE.CatmullRomCurve3(onWall(ln, 0.05), false, 'centripetal').getPoints(sN);
+          q.forEach(function (v, i) { sP.push(v.x, v.y, v.z); sC.push(sCol[a].r, sCol[a].g, sCol[a].b); if (a < 2 && i < sN) { var u = a * (sN + 1) + i, w = u + sN + 1; sI.push(u, w, u + 1, u + 1, w, w + 1); } });
+        });
+        var sg = track(new THREE.BufferGeometry()); sg.setAttribute('position', new THREE.Float32BufferAttribute(sP, 3)); sg.setAttribute('color', new THREE.Float32BufferAttribute(sC, 3)); sg.setIndex(sI);
+        mk.endoMesh = new THREE.Mesh(sg, track(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+      } else if (d.endo && d.endoPts) {
+        var ec = new THREE.CatmullRomCurve3(onWall(d.endoPts, 0.05), closed, 'centripetal');
         mk.endoMesh = new THREE.Mesh(track(new THREE.TubeGeometry(ec, closed ? 144 : 120, 0.05, 6, closed)), dashMat(d.color || '#8f99a3', ec.getLength(), d.dash || 0.14, true));
       }
     } else if (d.kind === 'body') { // powłoki brzucha (wspólny model ANAT.BODY, 12-dostep): skóra i mięśnie proste z otworami stomii

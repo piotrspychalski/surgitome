@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SURGITOME: moved to houseofebm.com</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://houseofebm.com/surgitome/">
+<script>
+// Stary adres (piotrspychalski.pl/surgitome/ i github.io): to samo zapytanie (np. ?ref=qr z kodów QR) i kotwica na houseofebm.com.
+// Zapamiętany język przechodzi w ?lang=, bo pamięć przeglądarki nie jest wspólna dla dwóch domen. study/ i admin/ zostają tutaj.
+(function () {
+  var q = new URLSearchParams(location.search), l = null;
+  try { l = localStorage.getItem('surgitome-lang'); } catch (e) {}
+  if (!q.has('lang') && (l === 'pl' || l === 'en')) q.set('lang', l);
+  var s = q.toString();
+  location.replace('https://houseofebm.com/surgitome/' + (s ? '?' + s : '') + location.hash);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://houseofebm.com/surgitome/"></noscript>
+</head>
+<body>
+<p>SURGITOME has moved to <a href="https://houseofebm.com/surgitome/">houseofebm.com/surgitome/</a>.</p>
+<p lang="pl">SURGITOME jest teraz pod adresem <a href="https://houseofebm.com/surgitome/">houseofebm.com/surgitome/</a>.</p>
+</body>
+</html>

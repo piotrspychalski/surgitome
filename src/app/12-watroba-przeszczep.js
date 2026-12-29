@@ -159,8 +159,9 @@
             var op = f * (k === 'par' ? par : 1) * (selSys && selSys !== sysK ? 0.15 : 1); lvSetOp(M[k], op);
           });
         }
-        fade(MR, 1, 1); fade(ME, oe, glass); fade(MG, og, glass);
-        fade(MA, roux ? sm((m - 3) / 0.35) : 1, 1);
+        var acc = m < -1e-3 ? 0.4 : 1;   // slajd „Dostęp” (m < 0, 11b-przeszczep-watroby-dostep.js): wątroba i naczynia przygaszone pod powłokami
+        fade(MR, acc, 1); fade(ME, oe * acc, glass); fade(MG, og, glass);
+        fade(MA, (roux ? sm((m - 3) / 0.35) : 1) * acc, 1);
         roux3.forEach(function (x) { x.visible = m > 3; });
         bridges.forEach(function (b) { b.m.visible = m >= b.on; });
         rings.forEach(function (R) {

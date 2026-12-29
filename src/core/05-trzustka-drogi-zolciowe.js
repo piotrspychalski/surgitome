@@ -11,6 +11,8 @@
   var tNeck = nearestT(C_PANC, [-0.6, -2.4, -1.5]), tCHD = nearestT(C_CBD, [-3.25, 5.0, -1.5]), tLow = nearestT(C_CBD, [-3.8, 0.6, -1.8]);
   var tWJ = nearestT(C.JEJ, [5.0, -7.8, 0.6]), tCuff = nearestT(C.DUO, [-3.5, 0.55, 0.6]);
   var CHD_END = C_CBD.getPointAt(tCHD).toArray();
+  // przewód wątrobowy wspólny do zespolenia HJ: dochodzi do wnęki; koniec otwarty — w endoskopii widać drożne światło (HJ_IN — punkt w głębi, na który patrzy kamera)
+  var CHD_PRE = (function () { var q = sub(C_CBD, CBD_R, 0, tCHD, 12); return { path: [[-2.85, 8.9, -1.6]].concat(q.path), r: CBD_R }; })(), HJ_IN = C_CBD.getPointAt(0.01).toArray();
   var COL_H = { panc: '#e3bf73', bile: '#6fae3f', gb: '#5f9e3a' };
   var HPB_OFF = [[1.15, [0, 0, 0]], [1.9, [-6, -3, 6]]];
   function specOf(o) { o.colors = [[0, o.color || COL.bowel], [0.7, COL.spec]]; o.opacity = SPEC_OP; o.offset = HPB_OFF; delete o.color; return o; }
@@ -28,7 +30,7 @@
       specOf({ id: 'duoSpec', name: 'Dwunastnica', pre: pppd ? sub(C.DUO, DUO_R, tCuff, 1, 50) : { path: DUO, r: DUO_R }, color: COL.bowel, mucosa: 'circular', tint: MUC.bowel, labels: [L('Dwunastnica', 0.35, PRE)] }),
       specOf({ id: 'pancHead', name: 'Głowa trzustki', organ: true, pre: sub(C_PANC, PANC_R, 0, tNeck + 0.01, 16), color: COL_H.panc, labels: [L('Głowa trzustki', 0.4, PRE)] }),
       pancKeep(null),
-      { id: 'chd', name: 'Przewód wątrobowy wspólny', pre: sub(C_CBD, CBD_R, 0, tCHD, 12), color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a', labels: [L('Przewód wątrobowy wspólny', 0.3, ALL)] },
+      { id: 'chd', name: 'Przewód wątrobowy wspólny', pre: CHD_PRE, open: [false, true], endoFade: true, endoMatt: true, color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a', labels: [L('Przewód wątrobowy wspólny', 0.55, ALL)] },
       specOf({ id: 'cbd', name: 'Przewód żółciowy wspólny', pre: sub(C_CBD, CBD_R, tCHD - 0.005, 1, 24), color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a', labels: [L('Przewód żółciowy wspólny', 0.5, PRE)] }),
       specOf(gbObj()),
       specOf({ id: 'jejSpec', name: 'Początek jelita czczego', pre: sub(C.JEJ, flat(1.0), 0, tWJ + 0.005, 14), color: COL.bowel, mucosa: 'circular', tint: MUC.bowel })
@@ -58,7 +60,7 @@
       ringOn(C.JEJ, flat(1.0), tWJ, { name: 'Przecięcie jelita czczego', color: COL.cut, opacity: CUT_OP }),
       ringOn(C_PANC, PANC_R, tNeck, { name: 'Przecięcie szyi trzustki', color: COL.cut, opacity: CUT_OP, noStapler: true }),
       ringOn(C_CBD, CBD_R, tCHD, { name: 'Przecięcie przewodu wątrobowego wspólnego', color: COL.cut, opacity: CUT_OP, noStapler: true }),
-      ringOn(C_CBD, CBD_R, tCHD, { name: 'Zespolenie żółciowo-jelitowe (HJ)', color: COL.anast, opacity: ANAST_OP }),
+      ringOn(C_CBD, CBD_R, tCHD, { name: 'Zespolenie żółciowo-jelitowe (HJ)', color: COL.anast, opacity: ANAST_OP, endo: true, endoOn: 'bpl', endoDuct: 'chd' }),
       ringAt(effP, flat(1.0), gjAt, { name: gjName, color: COL.anast, opacity: ANAST_OP }),
       pg ? ringAt(PANC_PG, profile([[0, 0.75], [1, 0.3]]), [3.9, 0.9, -2.0], { name: 'Zespolenie trzustkowo-żołądkowe (PG)', color: COL.anast, opacity: ANAST_OP })
         : ringAt(BPL_PJ, BLIND, [-1.3, -2.2, -1.45], { name: 'Zespolenie trzustkowo-jelitowe (PJ)', color: COL.anast, opacity: ANAST_OP })
@@ -96,7 +98,7 @@
       marks: marks,
       papilla: { obj: 'duoSpec', near: PAP.near, dir: PAP.dir },
       routePost: { prefix: pre, branches: [
-        { label: 'Pętla doprowadzająca', sub: 'do zespolenia żółciowo-jelitowego (HJ)', steps: [{ obj: 'bpl', from: 1, to: HJ_AT, note: 'Pętla doprowadzająca w górę — do HJ' }], target: CHD_END, endText: 'Zespolenie żółciowo-jelitowe (HJ) w polu widzenia' },
+        { label: 'Pętla doprowadzająca', sub: 'do zespolenia żółciowo-jelitowego (HJ)', steps: [{ obj: 'bpl', from: 1, to: HJ_AT, note: 'Pętla doprowadzająca w górę — do HJ' }], target: HJ_IN, endText: 'Zespolenie żółciowo-jelitowe (HJ) w polu widzenia' },
         { label: 'Pętla odprowadzająca', sub: 'dalej treść pokarmowa', steps: [{ obj: 'eff', to: pppd ? [1.0, -5.4, 2.6] : [1.2, -6.4, 2.6], note: 'Pętla odprowadzająca' }],
           endText: pppd ? 'Pętla odprowadzająca za DJ — koniec modelu' : 'Pętla odprowadzająca za GJ — koniec modelu' }
       ] }
@@ -129,7 +131,7 @@
         stomObj(),
         { id: 'duo', name: 'Dwunastnica', pre: { path: DUO, r: DUO_R }, colors: [[2.35, COL.bowel], [2.95, COL.bp]], mucosa: 'circular', tint: MUC.bowel, labels: [L('Dwunastnica', 0.35, ALL)] },
         pancAllObj(),
-        { id: 'chd', name: 'Przewód wątrobowy wspólny', pre: sub(C_CBD, CBD_R, 0, tCHD, 12), color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a', labels: [L('Przewód wątrobowy wspólny', 0.3, ALL)] },
+        { id: 'chd', name: 'Przewód wątrobowy wspólny', pre: CHD_PRE, open: [false, true], endoFade: true, endoMatt: true, color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a', labels: [L('Przewód wątrobowy wspólny', 0.55, ALL)] },
         specOf({ id: 'cbd', name: 'Przewód żółciowy wspólny', pre: sub(C_CBD, CBD_R, tCHD - 0.005, tLow + 0.005, 16), color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a', labels: [L('Przewód żółciowy wspólny', 0.5, PRE)] }),
         { id: 'cbdLow', name: 'Kikut przewodu żółciowego', pre: sub(C_CBD, CBD_R, tLow, 1, 12), post: { path: sub(C_CBD, CBD_R, tLow, 1, 12).path, r: profile([[0, 0.05], [0.12, 0.4], [1, 0.4]]) }, morph: [2.0, 2.3],
           color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a' },
@@ -145,13 +147,13 @@
         ringOn(C_CBD, CBD_R, tCHD, { name: 'Przecięcie przewodu wątrobowego wspólnego', color: COL.cut, opacity: CUT_OP, noStapler: true }),
         ringOn(C_CBD, CBD_R, tLow, { name: 'Przecięcie przewodu nad trzustką', color: COL.cut, opacity: CUT_OP, noStapler: true }),
         ringOn(C.JEJ, flat(1.0), sp.cuts[0], { name: 'Przecięcie jelita czczego', color: COL.cut, opacity: CUT_OP_JEJ }),
-        ringOn(C_CBD, CBD_R, tCHD, { name: 'Zespolenie żółciowo-jelitowe (HJ)', color: COL.anast, opacity: ANAST_OP }),
+        ringOn(C_CBD, CBD_R, tCHD, { name: 'Zespolenie żółciowo-jelitowe (HJ)', color: COL.anast, opacity: ANAST_OP, endo: true, endoOn: 'roux', endoDuct: 'chd' }),
         ringAt(CC, flat(1.0), [3.6, -9.9, 1.2], { name: 'Zespolenie jelitowo-jelitowe (JJ)', color: COL.anast, opacity: ANAST_OP })
       ],
       papilla: { obj: 'duo', near: PAP.near, dir: PAP.dir },
       routePost: { prefix: [{ obj: 'eso' }, { obj: 'stom', from: GEJ_IN, note: 'Żołądek' }, { obj: 'duo', note: 'Dwunastnica — brodawka pozostaje, kikut przewodu nad nią zamknięty' },
         { obj: 'bp', note: 'Jelito czcze do zespolenia jelitowo-jelitowego' }], branches: [
-        { label: 'Pętla Roux', sub: 'wstecznie do HJ', steps: [{ obj: 'roux', from: 1, to: [-2.95, 5.0, -0.6], note: 'Pętla Roux wstecznie — do zespolenia żółciowo-jelitowego' }], target: CHD_END, endText: 'Zespolenie żółciowo-jelitowe (HJ) w polu widzenia' },
+        { label: 'Pętla Roux', sub: 'wstecznie do HJ', steps: [{ obj: 'roux', from: 1, to: [-2.95, 5.0, -0.6], note: 'Pętla Roux wstecznie — do zespolenia żółciowo-jelitowego' }], target: HJ_IN, endText: 'Zespolenie żółciowo-jelitowe (HJ) w polu widzenia' },
         { label: 'Kanał wspólny', sub: 'dalej w dół', steps: [{ obj: 'cc', note: 'Kanał wspólny' }], endText: 'Kanał wspólny — dalej poza zakresem modelu' }
       ] }
     };
@@ -165,6 +167,10 @@
   var DP = (function () {
     var tDP = nearestT(C_PANC, [1.4, -2.4, -2.15]), OFF = [[1.15, [0, 0, 0]], [1.9, [6, 1, 5]]];
     var head = sub(C_PANC, PANC_R, 0, tDP, 24);
+    // żołądek odciągnięty hakiem ku górze i do przodu na czas resekcji (odsłania trzustkę), potem wraca na miejsce
+    // przesunięcia punktów dobrane tak, by ściana nie fałdowała się na zagięciu pod wpustem
+    var HAK = [[0, 0, 0], [0, 0, 0], [-0.43, 0.38, 0.38], [0.12, 1.85, 0.76], [0.69, 2.68, 1.13], [0.24, 1.67, 0.92], [0, 0.57, 0.16], [0, 0, 0]];
+    var STOM_HAK = STOMACH.map(function (p, i) { return p.map(function (x, k) { return x + HAK[i][k]; }); });
     return {
       cat: 'hpb', id: 'dp', short: 'Pankreatektomia dystalna', title: 'Pankreatektomia dystalna ze splenektomią', ctOverride: { stom: 'contrast', duo: 'contrast' }, ctNoSpleen: true,
       sub: 'Resekcja trzonu i ogona trzustki na lewo od żyły krezkowej górnej, ze śledzioną; kikut zamknięty staplerem liniowym',
@@ -173,14 +179,15 @@
         'Najczęstsze powikłanie: przetoka trzustkowa z kikuta; po splenektomii szczepienia przeciw bakteriom otoczkowym.'],
       text: { normal: ['Anatomia prawidłowa', 'Żołądek, dwunastnica z brodawką, drogi żółciowe, trzustka, śledziona i jelito czcze.'] },
       frames: {
-        resect: ['Zakres resekcji', 'Trzon i ogon trzustki ze śledzioną; przecięcie trzustki staplerem liniowym na lewo od żyły krezkowej górnej.', 'Zakres resekcji'],
+        resect: ['Zakres resekcji', 'Trzon i ogon trzustki ze śledzioną; przecięcie trzustki staplerem liniowym na lewo od żyły krezkowej górnej. Żołądek odciągnięty hakiem ku górze.', 'Zakres resekcji'],
         remove: ['Usunięcie preparatu', 'Trzon i ogon trzustki ze śledzioną usunięte; kikut trzustki zamknięty linią zszywek.', 'Usunięcie'],
         post: 'Głowa i szyja trzustki z kikutem zamkniętym staplerem; brak śledziony. Przewód pokarmowy bez zmian.',
         endoPost: 'Anatomia przewodu pokarmowego bez zmian — do brodawki standardowo.'
       },
       skipRecon: true,
       objects: [eso(),
-        stomObj(),
+        { id: 'stom', name: 'Żołądek', pre: { path: STOMACH, r: STOMACH_R }, mid: { path: STOM_HAK, r: function (t) { return STOMACH_R(t) * (1 - 0.2 * Math.sin(Math.PI * Math.max(0, (t - 0.08) / 0.92))); } }, post: { path: STOMACH, r: STOMACH_R },
+          morph: [0.05, 0.5], morph2: [1.5, 1.95], color: COL.stomach, mucosa: 'rugae', tint: MUC.stomach, labels: [L('Żołądek', 0.35, ALL)] },
         duoObj(),
         { id: 'pancHead', name: 'Głowa i szyja trzustki', organ: true, pre: head, post: { path: head.path, r: function (t) { return t > 0.9 ? head.r(t) * (1 - 0.35 * sm01((t - 0.9) / 0.1)) : head.r(t); } }, morph: [1.6, 1.9],
           color: COL_H.panc, labels: [L('Głowa trzustki', 0.3, ALL), L('Kikut trzustki', 0.95, POST)] },
@@ -198,19 +205,31 @@
   /* ---------- Operacje drenujące przewód trzustkowy: Puestow (Partington–Rochelle) i Frey ---------- */
   function pancOn(t, dy, dz) { var p = C_PANC.getPointAt(t); return [p.x, p.y + dy, p.z + dz]; }
   function drainAnat(frey) {
-    var tail = [0.94, 0.8, 0.65, 0.5, 0.38].map(function (t) { return pancOn(t, 0, 1.3); });
-    // w obu operacjach przewód otwarty aż do głowy (Partington–Rochelle: bez wydrążenia), więc pętla Roux sięga głowy
-    var ROUXP = tail.concat([pancOn(0.26, -0.3, 1.35), pancOn(0.14, -0.3, 1.45), pancOn(0.05, -0.4, 1.55), [-1.6, -5.6, 1.9], [0.0, -6.9, 2.9], [0.8, -8.2, 2.6], [2.6, -9.4, 1.9], [3.4, -9.9, 1.4]]);
+    var tail = (frey ? [0.37] : [0.94, 0.8, 0.65, 0.5, 0.38]).map(function (t) { return pancOn(t, 0, 1.3); });
+    // Puestow (Partington–Rochelle): przewód otwarty od ogona do głowy, bez wydrążenia; Frey: wydrążenie i zespolenie tylko w obrębie głowy
+    var ROUXP = tail.concat([pancOn(0.26, -0.3, 1.35), pancOn(0.14, -0.4, 1.5), pancOn(0.05, -0.25, 2.15), [-1.85, -5.55, 2.4], [0.0, -6.9, 2.9], [0.8, -8.2, 2.6], [2.6, -9.4, 1.9], [3.4, -9.9, 1.4]]);
     var sp = jejSplit([BP, ROUXP, CC]);
-    var tEnd = nearestT(curveOf(ROUXP), pancOn(0.05, -0.4, 1.55));
-    var ROUXP_R = function (t) { var r = t < tEnd ? 0.8 : t < tEnd + 0.08 ? 0.8 + 0.2 * sm01((t - tEnd) / 0.08) : 1.0; return t < 0.03 ? Math.max(0.06, r * sm01(t / 0.03)) : r; };
+    var tEnd = nearestT(curveOf(ROUXP), pancOn(0.05, -0.25, 2.15));
+    var rCur = curveOf(ROUXP);
+    var ROUXP_R = function (t) { var r = t < tEnd ? 0.8 : t < tEnd + 0.08 ? 0.8 + 0.2 * sm01((t - tEnd) / 0.08) : 1.0; return r; };   // ślepy koniec: gładka półkula (kopuła z buildTube)
     // żołądek uniesiony (dostęp przez torbę sieciową), połączenia z przełykiem i odźwiernikiem bez zmian
     var STOM_UP = STOMACH.map(function (p, i) { var k = [0, 0.3, 0.8, 1, 1, 0.7, 0.2, 0][i] || 0; return [p[0], p[1] + 0.9 * k, p[2] + 0.5 * k]; });
-    var duct = []; for (var t = frey ? 0.04 : 0.08; t <= 0.945; t += 0.05) duct.push(pancOn(t, -0.1, frey && t < 0.3 ? 1.2 : 0.95));
+    var duct = []; for (var t = frey ? 0.04 : 0.08; t <= (frey ? 0.3 : 0.945); t += 0.05) duct.push(pancOn(t, -0.1, frey && t < 0.3 ? 1.2 : 0.95));
+    // zespolenie bok-do-boku jako otwarta szczelina: ciemne światło przewodu i szew na obu brzegach; to samo na tylnej ścianie pętli w endoskopii
+    var slit = duct.map(function (p, i) {
+      var c0 = V([p[0], p[1] + 0.1, p[2] - 0.95]), tr = nearestT(rCur, [p[0], p[1], p[2] + 0.35]), c = rCur.getPointAt(tr), tg = rCur.getTangentAt(tr);
+      var d = c0.sub(c); d.sub(tg.clone().multiplyScalar(d.dot(tg))).normalize();
+      var sd = new THREE.Vector3().crossVectors(tg, d).normalize(), h = i === 0 || i === duct.length - 1 ? 0.06 : 0.24, rw = ROUXP_R(tr) - 0.05;
+      function wall(a) { return c.clone().addScaledVector(d, rw * Math.cos(a)).addScaledVector(sd, rw * Math.sin(a)).toArray(); }
+      return { mid: [p[0], p[1] - 0.05, p[2] + 0.35], up: [p[0], p[1] - 0.05 + h, p[2] + 0.35], dn: [p[0], p[1] - 0.05 - h, p[2] + 0.35],
+        wall: wall(0), eUp: wall(h / rw), eDn: wall(-h / rw) };
+    });
+    function lips(a, b) { var u = slit.map(function (q) { return q[a]; }); return u.concat(slit.map(function (q) { return q[b]; }).reverse(), [u[0]]); }
     var marks = [
       { kind: 'line', name: 'Otwarcie przewodu trzustkowego' + (frey ? ' (z wydrążeniem głowy)' : ''), noStapler: true, color: COL.cut, opacity: [[0.05, 0], [0.55, 1], [2.3, 1], [2.6, 0]], pts: duct },
       ringOn(C.JEJ, flat(1.0), sp.cuts[0], { name: 'Przecięcie jelita czczego', color: COL.cut, opacity: CUT_OP_JEJ }),
-      { kind: 'line', name: 'Zespolenie trzustkowo-jelitowe bok-do-boku', color: SUT, opacity: ANAST_OP, pts: duct.map(function (p) { return [p[0], p[1] - 0.15, p[2] + 0.35]; }) },
+      { kind: 'line', solid: true, w: 0.17, over: true, color: '#5a1512', opacity: ANAST_OP, pts: slit.map(function (q) { return q.mid; }), endo: true, endoOn: 'roux', endoStrip: ['eUp', 'wall', 'eDn'].map(function (k) { return slit.map(function (q) { return q[k]; }); }) },
+      { kind: 'line', name: 'Zespolenie trzustkowo-jelitowe bok-do-boku', w: 0.07, over: true, color: SUT, opacity: ANAST_OP, pts: lips('up', 'dn'), endo: true, endoOn: 'roux', endoPts: lips('eUp', 'eDn') },
       ringAt(CC, flat(1.0), [3.6, -9.9, 1.2], { name: 'Zespolenie jelitowo-jelitowe (JJ)', color: COL.anast, opacity: ANAST_OP })
     ];
     if (frey) { var hc = C_PANC.getPointAt(0.12), core = []; for (var i = 0; i < 40; i++) { var a = i / 40 * Math.PI * 2; core.push([hc.x + 1.0 * Math.cos(a), hc.y + 0.8 * Math.sin(a), hc.z + 1.25]); }
@@ -218,35 +237,35 @@
     var an = {
       ctOverride: { stom: 'contrast', duo: 'contrast', bp: 'contrast', roux: 'fluid' },   // pętla Roux niesie tylko sok trzustkowy
       cat: 'hpb', id: frey ? 'frey' : 'puestow', short: frey ? 'Frey' : 'Puestow (Partington–Rochelle)',
-      title: frey ? 'Operacja Freya: wydrążenie głowy trzustki i podłużne zespolenie trzustkowo-jelitowe' : 'Operacja Puestowa (modyfikacja Partingtona–Rochelle’a): podłużne zespolenie trzustkowo-jelitowe',
+      title: frey ? 'Operacja Freya: wydrążenie głowy trzustki i zespolenie trzustkowo-jelitowe w obrębie głowy' : 'Operacja Puestowa (modyfikacja Partingtona–Rochelle’a): podłużne zespolenie trzustkowo-jelitowe',
       sub: 'Przewlekłe zapalenie trzustki z poszerzonym przewodem trzustkowym; zespolenie bok-do-boku z pętlą Roux',
-      notes: [frey ? 'Frey: miejscowe wydrążenie głowy trzustki (usunięcie zwapnień i tkanki zapalnej) i otwarcie przewodu na całej długości; jedno zespolenie z pętlą Roux obejmujące głowę, trzon i ogon.'
+      notes: [frey ? 'Frey: miejscowe wydrążenie głowy trzustki (usunięcie zwapnień i tkanki zapalnej) z otwarciem przewodu w głowie; krótkie zespolenie z pętlą Roux tylko w obrębie głowy — w operacji Puestowa zespolenie sięga ogona.'
           : 'Puestow w modyfikacji Partingtona–Rochelle’a: przewód trzustkowy otwarty podłużnie od ogona przez trzon do głowy (do ok. 1 cm od dwunastnicy) i zespolony bok-do-boku z pętlą Roux; bez wydrążenia głowy i bez resekcji miąższu.',
         frey ? 'Leczy też ból z głowy trzustki (zwykle „rozrusznik” zapalenia), przy mniejszym zakresie niż resekcja głowy.' : 'Warunek: poszerzony przewód trzustkowy (zwykle ≥ 7 mm); nie usuwa zmian w głowie trzustki.',
         'Przewód pokarmowy do brodawki bez zmian; pętla Roux dostępna endoskopowo tylko wstecznie od zespolenia jelitowo-jelitowego (JJ).'],
       text: { normal: ['Przewlekłe zapalenie trzustki', 'Trzustka z poszerzonym przewodem trzustkowym (schemat); żołądek, dwunastnica, drogi żółciowe i jelito czcze.'] },
       frames: {
-        resect: [frey ? 'Wydrążenie głowy i otwarcie przewodu' : 'Otwarcie przewodu', frey ? 'Przewód trzustkowy otwarty podłużnie od głowy do ogona, głowa trzustki miejscowo wydrążona; jelito czcze przecięte na pętlę Roux.' : 'Przewód trzustkowy otwarty podłużnie od ogona do głowy; jelito czcze przecięte na pętlę Roux.', 'Otwarcie'],
-        remove: ['Ułożenie pętli Roux', 'Pętla Roux przeprowadzona zaokrężniczo i ułożona wzdłuż otwartego przewodu.', 'Ułożenie'],
+        resect: [frey ? 'Wydrążenie głowy i otwarcie przewodu' : 'Otwarcie przewodu', frey ? 'Głowa trzustki miejscowo wydrążona, przewód trzustkowy otwarty w obrębie głowy; jelito czcze przecięte na pętlę Roux.' : 'Przewód trzustkowy otwarty podłużnie od ogona do głowy; jelito czcze przecięte na pętlę Roux.', 'Otwarcie'],
+        remove: ['Ułożenie pętli Roux', frey ? 'Pętla Roux przeprowadzona zaokrężniczo i ułożona na wydrążonej głowie trzustki.' : 'Pętla Roux przeprowadzona zaokrężniczo i ułożona wzdłuż otwartego przewodu.', 'Ułożenie'],
         recon: ['Zespolenie bok-do-boku', 'Pętla otwarta na tej samej długości i zespolona z brzegami otwartej trzustki; niżej zespolenie jelitowo-jelitowe.', 'Zespolenie'],
-        post: 'Zielona pętla Roux wzdłuż trzustki (ślepy koniec przy ogonie), żółta pętla doprowadzająca (dwunastniczo-czcza), niebieski kanał wspólny.',
-        endoPost: 'Przez żołądek i dwunastnicę do zespolenia JJ: wybór pętli Roux (wstecznie wzdłuż trzustki) albo kanału wspólnego.'
+        post: frey ? 'Zielona pętla Roux na głowie trzustki (ślepy koniec przy szyi trzustki), żółta pętla doprowadzająca (dwunastniczo-czcza), niebieski kanał wspólny.' : 'Zielona pętla Roux wzdłuż trzustki (ślepy koniec przy ogonie), żółta pętla doprowadzająca (dwunastniczo-czcza), niebieski kanał wspólny.',
+        endoPost: frey ? 'Przez żołądek i dwunastnicę do zespolenia JJ: wybór pętli Roux (wstecznie do głowy trzustki) albo kanału wspólnego.' : 'Przez żołądek i dwunastnicę do zespolenia JJ: wybór pętli Roux (wstecznie wzdłuż trzustki) albo kanału wspólnego.'
       },
       objects: [eso(),
         { id: 'stom', name: 'Żołądek', pre: { path: STOMACH, r: STOMACH_R }, post: { path: STOM_UP, r: STOMACH_R }, morph: [1.2, 1.9], color: COL.stomach, mucosa: 'rugae', tint: MUC.stomach, labels: [L('Żołądek', 0.35, ALL)] },
         { id: 'duo', name: 'Dwunastnica', pre: { path: DUO, r: DUO_R }, colors: [[2.35, COL.bowel], [2.95, COL.bp]], mucosa: 'circular', tint: MUC.bowel, labels: [L('Dwunastnica', 0.35, ALL)] },
-        pancAllObj(),
+        Object.assign(pancAllObj(), { endoHide: true }),
         { id: 'chd', name: 'Drogi żółciowe', pre: { path: CBD, r: CBD_R }, color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a', labels: [L('Przewód żółciowy wspólny', 0.45, ALL)] },
         { id: 'gb', name: 'Pęcherzyk żółciowy', pre: { path: GB, r: GB_R }, color: COL_H.gb, mucosa: 'smooth', tint: '#9fae6a' },
         { id: 'bp', name: 'Jelito czcze', postName: 'Pętla doprowadzająca (dwunastniczo-czcza)', pre: sp.parts[0], post: { path: BP, r: flat(1.0) }, morph: [2.0, 3],
           colors: [[2.35, COL.bowel], [2.95, COL.bp]], mucosa: 'circular', tint: MUC.bowel, labels: [L('Pętla doprowadzająca (dwunastniczo-czcza)', 0.45, POST)] },
-        { id: 'roux', name: 'Jelito czcze', postName: 'Pętla Roux', lenPost: 'typowo 40–60 cm', pre: sp.parts[1], post: { path: ROUXP, r: ROUXP_R }, morph: [2.0, 3],
-          colors: [[2.35, COL.bowel], [2.95, COL.roux]], mucosa: 'circular', tint: MUC.bowel, labels: [L('Jelito czcze', 0.5, PRE), L('Pętla Roux', 0.3, POST, 'wzdłuż otwartego przewodu')] },
+        { id: 'roux', name: 'Jelito czcze', postName: 'Pętla Roux', lenPost: 'typowo 40–60 cm', pre: sp.parts[1], post: { path: ROUXP, r: ROUXP_R }, morph: [2.0, 3], endoMatt: true,
+          colors: [[2.35, COL.bowel], [2.95, COL.roux]], mucosa: 'circular', tint: MUC.bowel, labels: [L('Jelito czcze', 0.5, PRE), L('Pętla Roux', 0.3, POST, frey ? 'na głowie trzustki' : 'wzdłuż otwartego przewodu')] },
         { id: 'cc', name: 'Jelito czcze', postName: 'Kanał wspólny', pre: sp.parts[2], post: { path: CC, r: flat(1.0) }, morph: [2.0, 3],
           colors: [[2.35, COL.bowel], [2.95, COL.common]], mucosa: 'circular', tint: MUC.bowel, labels: [L('Kanał wspólny', 0.5, POST)] }],
       marks: marks, papilla: { obj: 'duo', near: PAP.near, dir: PAP.dir },
       routePost: { prefix: [{ obj: 'eso' }, { obj: 'stom', from: GEJ_IN, note: 'Żołądek' }, { obj: 'duo', note: 'Dwunastnica — brodawka bez zmian' }, { obj: 'bp', note: 'Jelito czcze do zespolenia jelitowo-jelitowego' }], branches: [
-        { label: 'Pętla Roux', sub: 'wstecznie wzdłuż trzustki', steps: [{ obj: 'roux', from: 1, to: 0.04, note: 'Pętla Roux wstecznie — wzdłuż zespolenia z otwartym przewodem trzustkowym' }], target: ROUXP[0], endText: 'Ślepy koniec pętli przy ogonie trzustki' },
+        { label: 'Pętla Roux', sub: frey ? 'wstecznie do głowy trzustki' : 'wstecznie wzdłuż trzustki', steps: [{ obj: 'roux', from: 1, to: 0.09, note: 'Pętla Roux wstecznie — wzdłuż zespolenia z otwartym przewodem trzustkowym' }], target: ROUXP[0], endText: frey ? 'Ślepy koniec pętli przy szyi trzustki' : 'Ślepy koniec pętli przy ogonie trzustki' },
         { label: 'Kanał wspólny', sub: 'dalej w dół', steps: [{ obj: 'cc', note: 'Kanał wspólny' }], endText: 'Kanał wspólny — dalej poza zakresem modelu' }
       ] }
     };
@@ -352,12 +371,13 @@
         { at: [0.9, 6.0], mm: 5, name: '5 mm — odciągnięcie żołądka', sub: 'pod wyrostkiem mieczykowatym' }],
       ext: PFANN_X },
     rob: { title: 'Dostęp robotyczny (da Vinci Xi)', short: 'da Vinci Xi, porty w linii poprzecznej', side: 0,
-      text: 'Chory na plecach, w pozycji anty-Trendelenburga z przechyleniem na prawy bok. Cztery porty robota 8 mm w linii poprzecznej tuż nad pępkiem, co 6–10 cm, od prawej linii środkowo-obojczykowej do lewej linii pachowej przedniej; optyka w drugim porcie od prawej. Port asystenta 12 mm w prawym dolnym kwadrancie (stapler do przecięcia trzustki, klipsy, ssak). Trzon i ogon trzustki ze śledzioną w worku wydobyte przez cięcie Pfannenstiela.',
-      first: 1, insuf: [-0.76, -0.62], robot: true, line: [[-9.0, -3.6], [9.4, -3.6]],
+      text: 'Chory na plecach, w pozycji anty-Trendelenburga z przechyleniem na prawy bok. Cztery porty robota 8 mm w linii poprzecznej tuż nad pępkiem, co 6–10 cm, od prawej linii środkowo-obojczykowej do lewej linii pachowej przedniej (ostatni port nieco wyżej); optyka w drugim porcie od prawej. Port asystenta 12 mm podżebrowo po prawej (stapler do przecięcia trzustki, klipsy, ssak). Opcjonalnie port 5 mm pod wyrostkiem mieczykowatym na hak odciągający żołądek. Trzon i ogon trzustki ze śledzioną w worku wydobyte przez cięcie Pfannenstiela.',
+      first: 1, insuf: [-0.76, -0.62], robot: true, line: [[-9.0, -3.6], [4.6, -3.6], [9.4, -2.3]],
       ports: [{ at: [-6.6, -3.6], mm: 8, name: '8 mm — ramię robota', sub: 'prawa linia środkowo-obojczykowa' },
         { at: [-1.4, -3.6], mm: 8, name: '8 mm — optyka (kamera)', sub: 'nad pępkiem' },
         { at: [3.8, -3.6], mm: 8, name: '8 mm — ramię robota', sub: '' },
-        { at: [9.0, -3.6], mm: 8, name: '8 mm — ramię robota', sub: 'lewa linia pachowa przednia' },
-        { at: [-4.4, -9.4], mm: 12, name: '12 mm — port asystenta', sub: 'prawy dolny kwadrant', assist: true }],
+        { at: [9.0, -2.4], mm: 8, name: '8 mm — ramię robota', sub: 'lewa linia pachowa przednia, nieco wyżej' },
+        { at: [-4.6, 1.6], mm: 12, name: '12 mm — port asystenta', sub: 'podżebrowo po prawej', assist: true },
+        { at: [0.9, 6.0], mm: 5, name: '5 mm — hak (opcjonalnie)', sub: 'pod wyrostkiem mieczykowatym, odciągnięcie żołądka', assist: true }],
       ext: PFANN_X } };
   // cholecystektomia: dostęp w 11c-cholecystektomia.js (model wątroby, powłoki przeniesione xf), cięcie Kochera z ACCESS.hj

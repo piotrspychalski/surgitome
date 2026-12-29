@@ -69,7 +69,7 @@
         for (var q = 0; q < NW; q++) { var a0 = 2 * q; wi.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); }
         var wg = track(new THREE.BufferGeometry()); wg.setAttribute('position', new THREE.BufferAttribute(wp, 3)); wg.setIndex(wi);
         var wm = new THREE.Mesh(wg, track(new THREE.MeshBasicMaterial({ color: '#4a1010', side: THREE.DoubleSide }))); g.add(wm);
-        var L = lab(c.name, c.sub, A.COL.cut, 'cut', function () { return cc.getPointAt(0.5).clone().add(new V3(0, 0.6, 0.3)); });
+        var L = lab(c.name, c.sub, A.COL.cut, 'cut', function () { return cc.getPointAt(c.lt != null ? c.lt : 0.5).clone().add(new V3(0, 0.6, 0.3)); });   // c.lt — miejsce podpisu na cięciu (0–1), np. ramię cięcia „Mercedes”
         set.cuts.push({ c: c, line: line, mesh: lineMesh, cc: cc, wg: wg, wp: wp, wm: wm, NW: NW, L: L });
       });
       var n = (D.ports || []).length, order = [];
@@ -88,8 +88,8 @@
         set.ports.push({ p: p, g: tg, ent: ent, mats: [cm, hm], w: w, L: Lp });
       });
       if (D.line) { // robot: linia portów (od linii środkowo-obojczykowej na łuku żebrowym do spojenia łonowego), przerywana
-        var lg = new THREE.Group(), L0 = D.line[0], L1 = D.line[1], lpts = [];
-        for (var lu = 0; lu <= 24; lu++) { var fu = lu / 24; lpts.push(skinP(L0[0] + (L1[0] - L0[0]) * fu, L0[1] + (L1[1] - L0[1]) * fu, -0.04, 1)); }
+        var lg = new THREE.Group(), L0, L1, lpts = [], ln = D.line.length - 1;   // także łamana (3 punkty: ostatni port poza linią)
+        for (var lu = 0; lu <= 24; lu++) { var li = Math.min(ln - 1, Math.floor(lu / 24 * ln)), fu = lu / 24 * ln - li; L0 = D.line[li]; L1 = D.line[li + 1]; lpts.push(skinP(L0[0] + (L1[0] - L0[0]) * fu, L0[1] + (L1[1] - L0[1]) * fu, -0.04, 1)); }
         var lc = new THREE.CatmullRomCurve3(lpts), lm2 = mat('#2f78c4', 0.55, { depthWrite: true });
         for (var ls = 0; ls < 24; ls += 2) { var lp = []; for (var lt = 0; lt <= 4; lt++) lp.push(lc.getPointAt((ls + lt / 4) / 24)); lg.add(new THREE.Mesh(track(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lp), 6, 0.045, 5, false)), lm2)); }
         g.add(lg); set.line = lg;
@@ -182,8 +182,44 @@
      po zamknięciu okna wyboru; widok od przodu chorego, głowa po lewej, gdy leży na lewym boku (lustrzanie dla prawego) */
   function poseUpdate() {
     var fr = FR[S.frame], X = accX(), P = M && M.access && M.access.torso ? M.access.pose : X && X.pose, el = $('pose'), on = !!(P && fr && fr.k === 'access' && $('acc').hidden);   // esofagektomia: schemat tylko w etapie piersiowym
-    if (on && el._key !== P.key) { el.innerHTML = P.thx ? poseSVGThx(P) : poseSVG(P); el._key = P.key; }
+    if (on && el._key !== P.key) {
+      el.innerHTML = poseChg(P) + (P.thx ? poseSVGThx(P) : P.sup ? poseSVGSup(P) : poseSVG(P)) + poseSeq(P); el._key = P.key;
+      // zmiana ułożenia między etapami (esofagektomia): ramka schematu na chwilę podświetlona
+      el.classList.remove('pz-flash'); if (P.chg) { void el.offsetWidth; el.classList.add('pz-flash'); el.onanimationend = function () { el.classList.remove('pz-flash'); }; }
+    }
     el.hidden = !on;
+  }
+  function poseEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function poseSpan(s, cls) { return '<span' + (cls ? ' class="' + cls + '"' : '') + ' data-pl="' + poseEsc(s) + '">' + poseEsc(tr(s)) + '</span>'; }
+  // „Zmiana ułożenia: z pleców na lewy bok” — nad nagłówkiem schematu, gdy poprzedni etap miał inne ułożenie
+  function poseChg(P) { return P.chg ? '<div class="pz-chg"><span aria-hidden="true">⟳ </span>' + poseSpan(P.chg) + '</div>' : ''; }
+  // pasek kolejności ułożeń w zestawie: „1 Brzuch: na plecach → 2 Klatka piersiowa: na lewym boku” (bieżące wyróżnione)
+  function poseSeq(P) {
+    if (!P.seq) return '';
+    return '<div class="pz-seq">' + P.seq.map(function (q, i) {
+      return (i ? '<span class="pz-arr" aria-hidden="true">→</span>' : '') + '<span class="pz-c' + (q.on ? ' on' : '') + '"><b>' + (i + 1) + '</b> ' +
+        q.parts.map(function (t) { return poseSpan(t); }).join(' + ') + ': ' + poseSpan(q.txt) + '</span>';
+    }).join('') + '</div>';
+  }
+  // na plecach, widok z boku (głowa po lewej): plecy na stole, przednia ściana brzucha ku górze; tilt — stół pochylony, głowa wyżej
+  // (odwrócony Trendelenburg); neck — pole na szyi zamiast na brzuchu
+  function poseSVGSup(P) {
+    var W = 340;
+    function txt(x, y, s, a) { return '<text class="pz-t" x="' + x + '" y="' + y + '" text-anchor="' + (a || 'start') + '" data-pl="' + poseEsc(s) + '">' + poseEsc(tr(s)) + '</text>'; }
+    function limb(d) { return '<path class="pz-limb-o" d="' + d + '"/><path class="pz-limb" d="' + d + '"/>'; }
+    var g = '<g' + (P.tilt ? ' transform="rotate(5 170 128)"' : '') + '>' +
+      '<path class="pz-table" d="M14 128 L326 128"/>' +
+      '<ellipse class="pz-rest" cx="40" cy="120" rx="20" ry="5"/>' +
+      '<path class="pz-skin" d="M62 124 L246 124 Q253 114 248 102 Q232 97 214 99 Q190 101 170 97 Q140 88 112 86 Q84 86 68 95 Q59 104 62 124 Z"/>' +
+      '<rect class="pz-skin" x="50" y="101" width="14" height="13" rx="3"/><circle class="pz-skin" cx="40" cy="106" r="13"/>' +
+      '<path class="pz-skin" d="M43 93.6 L48 87.5 L51 95.4 Z"/>' +
+      limb('M246 114 L316 118 L321 104') + limb('M80 108 L150 114') +
+      (P.neck ? '<path class="pz-margin" d="M51 100 Q58 97 66 99"/>' : '<path class="pz-margin" d="M146 93 Q176 100 210 99"/>') +
+      '</g>' +
+      '<path class="pz-base" d="M158 152 L182 152 L176 ' + (P.tilt ? 131 : 129) + ' L164 ' + (P.tilt ? 130 : 129) + ' Z"/>' +
+      '<path class="pz-lead" d="' + (P.neck ? 'M58 96 L92 44' : 'M178 98 L196 46') + ' M200 125 L210 138"/>';
+    return '<div class="pz-h"><strong data-pl="' + poseEsc(P.title) + '">' + poseEsc(tr(P.title)) + '</strong><span data-pl="' + poseEsc(P.sub) + '">' + poseEsc(tr(P.sub)) + '</span></div>' +
+      '<svg viewBox="0 0 ' + W + ' 160" aria-hidden="true">' + g + txt(P.neck ? 94 : 198, 40, P.field) + txt(212, 150, P.back) + '</svg>';
   }
   function poseSVG(P) {
     var W = 340, mir = P.lie === 'R';

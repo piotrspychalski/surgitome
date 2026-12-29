@@ -13,7 +13,7 @@ SURGITOME is an interactive, schematic 3D atlas of **postoperative anatomy**, cr
 
 SURGITOME was designed by a colorectal surgeon to explain **schematically** how anatomy looks after surgical procedures — a gap that textbooks, operative notes and imaging reports rarely fill. It is intended for:
 
-- **Medical students** learning gastrointestinal surgery and postoperative anatomy.
+- **Medical students** learning surgery and postoperative anatomy.
 - **Physicians of other specialties** who meet operated patients — endoscopists and gastroenterologists (e.g. finding the afferent limb, the papilla or a blind stump), radiologists, internists, oncologists, emergency and ICU physicians.
 - **Surgical trainees** preparing for operations or studying anastomotic configurations (isoperistaltic vs antiperistaltic, end-to-end vs side-to-side, double stapling).
 - **Patients**, with their doctor — to explain the extent of resection and the reconstruction in an understandable, visual way.
@@ -33,6 +33,8 @@ For every procedure and variant a fixed sequence of frames:
 7. Schematic cross-sectional CT with a slice-by-slice sweep.
 
 In oncological resections (small bowel, colon and rectum, stomach, pancreatoduodenal resections and distal pancreatectomy, oesophagectomy) an optional layer shows the mesentery or omentum with the supplying vessels, ligations and lymph nodes; the part removed with the specimen moves away with it. A separate switch (off by default) shows lymph node station numbers — JSCCR for the colon, JGCA for the stomach, JPS/ISGPS for the pancreas, AJCC 8 for the oesophagus — with a list in the description panel.
+
+Three shared models keep the anatomies consistent: **GAM** (General Augment Model) — one model of the body wall (skin, landmarks, rectus muscles, wall vessels, incisions and ports) for the access slide of every anatomy; **GCM** (General CT Model) — schematic CT sections; **GEM** (General Endoscopy Model) — virtual endoscopy.
 
 Other features: rotatable 3D models, labels, Polish/English interface, favourites for teaching sessions, procedure search, mobile version, keyboard and presentation-clicker control, a short guided tour on the first visit.
 
@@ -114,7 +116,7 @@ If you use SURGITOME in teaching, research or publications, please cite the vers
 
 > Spychalski P. *SURGITOME: interactive 3D atlas of postoperative anatomy* [software]. Zenodo; 2026. doi:[10.5281/zenodo.23185125](https://doi.org/10.5281/zenodo.23185125)
 
-Concept DOI (all versions, always resolves to the latest): [10.5281/zenodo.23185125](https://doi.org/10.5281/zenodo.23185125). Version 1.1.0: [10.5281/zenodo.23196737](https://doi.org/10.5281/zenodo.23196737); version 1.0.0: [10.5281/zenodo.23185126](https://doi.org/10.5281/zenodo.23185126). To cite a specific version, use its version DOI from the [Zenodo record](https://doi.org/10.5281/zenodo.23185125). Machine-readable metadata: `CITATION.cff` (GitHub: *Cite this repository*) and `.zenodo.json`.
+Concept DOI (all versions, always resolves to the latest): [10.5281/zenodo.23185125](https://doi.org/10.5281/zenodo.23185125). Version 1.2.1: [10.5281/zenodo.25449662](https://doi.org/10.5281/zenodo.25449662); version 1.2.0: [10.5281/zenodo.25307133](https://doi.org/10.5281/zenodo.25307133); version 1.1.0: [10.5281/zenodo.23196737](https://doi.org/10.5281/zenodo.23196737); version 1.0.0: [10.5281/zenodo.23185126](https://doi.org/10.5281/zenodo.23185126). To cite a specific version, use its version DOI from the [Zenodo record](https://doi.org/10.5281/zenodo.23185125). Machine-readable metadata: `CITATION.cff` (GitHub: *Cite this repository*) and `.zenodo.json`.
 
 ## License
 
@@ -131,11 +133,13 @@ Third-party components keep their own licences and are not part of this reposito
 
 ---
 
-# SURGITOME — interaktywna anatomia pooperacyjna 3D (po polsku)
+# SURGITOME — interaktywny atlas 3D anatomii pooperacyjnej (po polsku)
 
 **Autor:** dr n. med. Piotr Spychalski — chirurg kolorektalny i badacz kliniczny, adiunkt w Katedrze i Klinice Chirurgii Onkologicznej, Transplantacyjnej i Ogólnej Gdańskiego Uniwersytetu Medycznego · ORCID [0000-0001-7111-4660](https://orcid.org/0000-0001-7111-4660) · piotr.spychalski@gumed.edu.pl
 
 SURGITOME to interaktywny, schematyczny atlas 3D **anatomii pooperacyjnej**, stworzony przez dr. Piotra Spychalskiego. Pokazuje krok po kroku zakres resekcji, rekonstrukcję i zespolenia (staplery liniowe i okrężne, szwy), obraz endoskopowy po operacji oraz schematyczne przekroje TK (tomografia komputerowa).
+
+Spójność między anatomiami zapewniają trzy wspólne modele: **GAM** (General Augment Model) — jeden model powłok (skóra, punkty orientacyjne, mięśnie proste, naczynia ściany, cięcia i porty) na slajdzie „Dostęp” każdej anatomii; **GCM** (General CT Model) — schematyczne przekroje TK; **GEM** (General Endoscopy Model) — endoskopia wirtualna.
 
 ## Krezka, naczynia i węzły chłonne
 
@@ -196,7 +200,7 @@ Jeśli korzystasz z SURGITOME w dydaktyce, badaniach lub publikacjach, zacytuj w
 
 > Spychalski P. *SURGITOME: interactive 3D atlas of postoperative anatomy* [software]. Zenodo; 2026. doi:[10.5281/zenodo.23185125](https://doi.org/10.5281/zenodo.23185125)
 
-DOI koncepcyjny (wszystkie wersje, zawsze prowadzi do najnowszej): [10.5281/zenodo.23185125](https://doi.org/10.5281/zenodo.23185125). Wersja 1.1.0: [10.5281/zenodo.23196737](https://doi.org/10.5281/zenodo.23196737); wersja 1.0.0: [10.5281/zenodo.23185126](https://doi.org/10.5281/zenodo.23185126). Aby zacytować konkretną wersję, użyj jej DOI z [rekordu w Zenodo](https://doi.org/10.5281/zenodo.23185125). Metadane: `CITATION.cff` i `.zenodo.json`.
+DOI koncepcyjny (wszystkie wersje, zawsze prowadzi do najnowszej): [10.5281/zenodo.23185125](https://doi.org/10.5281/zenodo.23185125). Wersja 1.2.1: [10.5281/zenodo.25449662](https://doi.org/10.5281/zenodo.25449662); wersja 1.2.0: [10.5281/zenodo.25307133](https://doi.org/10.5281/zenodo.25307133); wersja 1.1.0: [10.5281/zenodo.23196737](https://doi.org/10.5281/zenodo.23196737); wersja 1.0.0: [10.5281/zenodo.23185126](https://doi.org/10.5281/zenodo.23185126). Aby zacytować konkretną wersję, użyj jej DOI z [rekordu w Zenodo](https://doi.org/10.5281/zenodo.23185125). Metadane: `CITATION.cff` i `.zenodo.json`.
 
 ## Licencja
 

@@ -30,8 +30,12 @@ const has=(w,re)=>lblOn(w).some(e=>re.test(e.textContent));
     kinds.forEach(k=>{ const D=X[k]; ok(D.title&&D.text&&D.short,p.id+'/'+k+': brak tytułu, opisu lub podpisu');
       (D.ports||[]).forEach((P,i)=>{ ok(Math.abs(P.at[0])<B.W(P.at[1])*0.9&&P.at[1]<B.LM.xiph[1]&&P.at[1]>B.LM.pubis[1]+1,p.id+'/'+k+': port '+i+' poza powłokami');
         (D.ports||[]).forEach((Q,j)=>{ if(j>i) ok(Math.hypot(P.at[0]-Q.at[0],P.at[1]-Q.at[1])>6*CM,p.id+'/'+k+': porty '+i+' i '+j+' bliżej niż 6 cm'); }); });
-      if(D.line){ const [a,b]=D.line; D.ports.filter(P=>!P.assist).forEach((P,i)=>{ const cr=((b[0]-a[0])*(P.at[1]-a[1])-(b[1]-a[1])*(P.at[0]-a[0]))/Math.hypot(b[0]-a[0],b[1]-a[1]); ok(Math.abs(cr)<0.15,p.id+': port robota '+i+' poza linią'); }); }
+      if(D.line){ const L=D.line, dist=(q,a,b)=>{ const x=b[0]-a[0], y=b[1]-a[1], t=Math.max(0,Math.min(1,((q[0]-a[0])*x+(q[1]-a[1])*y)/(x*x+y*y))); return Math.hypot(q[0]-a[0]-t*x,q[1]-a[1]-t*y); };   // linia portów może być łamana (dp: ostatni port wyżej)
+        D.ports.filter(P=>!P.assist&&P.mm===8).forEach((P,i)=>{ ok(Math.min(...L.slice(1).map((b,k)=>dist(P.at,L[k],b)))<0.15,p.id+': port robota '+i+' poza linią'); }); }
     }); });
+  // 1a. dp: żołądek odciągnięty hakiem na czas resekcji i staplera, po usunięciu preparatu wraca na miejsce (prepare() przesuwa czasy > 1 o kadr staplera)
+  { const an=A.PROCS.findIndex(p=>p.id==='dp'), f=m=>{ w.__sgTest.at(m); return w.__sgTest.model().byId.stom.f; }; w.__sgTest.open(an,0,0); S.playing=false;
+    ok(f(0)===0&&f(1)===0.5&&f(2)===0.5&&f(3)===1,'dp: żołądek nieodciągnięty na czas resekcji albo nie wraca na miejsce'); }
   // 1b. karty z osiami (decyzja autora 2026-12-07): Pankreatoduodenektomia — Zakres × Zespolenie trzustkowe (4 połączenia), Zespolenie żółciowo-jelitowe — HJ / CDD;
   // identyfikatory wariantów bez zmian, dawne karty w ANAT.ALIAS, mezopankreas wg wariantu (RGA zachowana w PPPD — ui_47)
   const pd=A.PROCS.find(p=>p.id==='whip'), bil=A.PROCS.find(p=>p.id==='hj');

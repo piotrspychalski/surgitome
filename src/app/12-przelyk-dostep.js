@@ -2,7 +2,8 @@
      i brzucha, żebra z chrząstkami, mostek, obojczyki, łopatka prawa, mięśnie mostkowo-obojczykowo-sutkowe, linie pachowe; gamWall bez skóry — mięśnie
      proste, naczynia nabrzuszne, łuki żebrowe, pępek, kolce, grzebienie, więzadła pachwinowe).
      Zestaw dostępu składa się z etapów (phases: jama brzuszna, prawa klatka piersiowa, szyja); oś m slajdu (−1 → −0,02) dzielona równo między etapy,
-     na początku etapu kamera przechodzi do jego ujęcia (X.cams[part]), etap piersiowy pokazuje schemat ułożenia na lewym boku (#pose).
+     na początku etapu kamera przechodzi do jego ujęcia (X.cams[part]); schemat ułożenia (#pose): brzuch i szyja na plecach, klatka piersiowa na lewym
+     boku, z paskiem kolejności ułożeń i napisem „Zmiana ułożenia…” przy przejściu.
      W etapie: cięcia rysowane i rany rozchylane, trokary wprowadzane po kolei (oś ku polu operacyjnemu), odma unosi powłoki brzucha, wejście
      przez przestrzeń międzyżebrową (linia przerywana), planowane cięcie do wydobycia preparatu. Elementy etapów wcześniejszych zostają. ---------- */
   var TORSO_TGT = { abd: [0.6, 5.0, -0.5], thx: [-0.4, 15.0, -3.0], neck: [0, 24, -2] };
@@ -89,6 +90,18 @@
       var q = X.cams[part] || X.cam, asp = view.w / view.h, pv = asp < 1, D = fitDist(asp);
       return { t: new V3().fromArray(pv && q.tp ? q.tp : q.t), az: q.az, el: q.el, d: D * (pv && q.kp ? q.kp : q.k) };
     }
+    // schemat ułożenia etapu (#pose, 12-dostep.js) z paskiem kolejności ułożeń w zestawie (kolejne etapy o tym samym ułożeniu w jednym polu)
+    // i napisem „Zmiana ułożenia…”, gdy poprzedni etap miał inne ułożenie (X.poseInfo — 06b)
+    function poseOf(set, i, kind) {
+      var P0 = set.phases[i].ph.pose, PI = X.poseInfo, prev = i > 0 ? set.phases[i - 1].ph.pose : null, seq = [];
+      if (!P0 || !PI) return P0 || null;
+      set.phases.forEach(function (Ph, j) {
+        var Q = Ph.ph.pose, last = seq[seq.length - 1]; if (!Q) return;
+        if (!last || last.lie !== Q.lie) seq.push(last = { lie: Q.lie, txt: PI.lie[Q.lie], parts: [], on: false });
+        last.parts.push(PI.part[Ph.ph.part]); if (j === i) last.on = true;
+      });
+      return Object.assign({}, P0, { key: P0.key + '|' + kind + '|' + i, seq: seq.length > 1 ? seq : null, chg: prev && prev.lie !== P0.lie ? PI.chg[prev.lie + P0.lie] : null });
+    }
     var tool = { d: { type: 'dostep' }, grp: grp, skin: GT.skin, overlay: false, labels: labels, sets: SETS, torso: true, pose: null, ph: -1,
       update: function (m) {
         var on = m < -0.001 && !SPLIT.on; grp.visible = on;
@@ -141,8 +154,8 @@
         });
         // kamera i schemat ułożenia: przy zmianie etapu
         var fr = FR[S.frame], isAcc = fr && fr.k === 'access', ph = set ? cur.i : -1;
-        if (isAcc && ph !== tool.ph) {
-          tool.ph = ph; tool.pose = set ? set.phases[ph].ph.pose || null : null;
+        if (isAcc && (ph !== tool.ph || (set && kind) !== tool.kind)) {   // także przy zmianie dostępu (otwarty: na płasko, laparoskopia: głowa wyżej)
+          tool.ph = ph; tool.kind = set && kind; tool.pose = set ? poseOf(set, ph, kind) : null;
           if (set) camTo(camPh(part), 1.5);
           poseUpdate();
         }

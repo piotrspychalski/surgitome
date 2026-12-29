@@ -63,7 +63,7 @@
     ha: [{ id: 'cha', pts: [[5.6, -9.8, -0.6], [3.9, -9.2, 1.0], [2.5, -8.4, 1.3]], r: 0.26 },
       { id: 'gda', pts: [[2.5, -8.4, 1.3], [2.2, -10.0, 0.4], [1.9, -12.0, 0.0]], r: 0.16 },   // za dwunastnicą
       { id: 'pha', pts: [[2.5, -8.4, 1.3], [1.4, -7.0, 0.9], [0.4, -5.7, 0.5]], r: 0.2 },
-      { id: 'rha', pts: [[0.4, -5.7, 0.5], [-0.6, -5.3, -0.4], [-1.9, -4.95, -0.75], [-3.0, -4.4, -0.95]], r: 0.16 },
+      { id: 'rha', pts: [[0.4, -5.7, 0.5], [-0.6, -5.3, -0.4], [-1.9, -4.95, -0.75], [-3.0, -4.4, -0.95]], r: 0.25 },
       { id: 'lha', pts: [[0.4, -5.7, 0.5], [1.3, -4.9, 0.6], [2.2, -4.0, 0.7]], r: 0.15 }]
   };
   var CA0 = cv(VES.ha[3].pts).getPointAt(A.nearestT(cv(VES.ha[3].pts), [-1.9, -4.95, -0.75])).toArray();   // odejście tętnicy pęcherzykowej od tętnicy wątrobowej prawej (na prawo od przewodu)
@@ -127,8 +127,8 @@
       { k: 'cvs', lap: true, kind: 'orbit', m0: 1, m1: 1, cam: 'custom', camP: CAM_CVS, short: 'CVS', title: 'Krytyczny widok bezpieczeństwa (CVS)',
         cap: 'Trzy warunki: 1) trójkąt oczyszczony — przez „okno” widać wątrobę; 2) dolna 1/3 pęcherzyka oddzielona od łoża (widoczna płytka pęcherzykowa); 3) do pęcherzyka wchodzą dwie i tylko dwie struktury — przewód i tętnica pęcherzykowa. Ocena z przodu i z tyłu; dopiero wtedy klipsy.' },
       { k: 'clip', lap: true, kind: 'orbit', m0: 1, m1: 2, dur: 7, cam: 'custom', camP: CAM_CVS, short: 'Klipsy', title: 'Klipsy i przecięcie',
-        cap: 'Na przewodzie i tętnicy pęcherzykowej po dwa klipsy od strony chorego i jeden od strony pęcherzyka.',
-        caps: [[1, 'Na przewodzie i tętnicy pęcherzykowej po dwa klipsy od strony chorego i jeden od strony pęcherzyka.'], [1.66, 'Przewód i tętnica przecięte nożyczkami między klipsami; na kikutach zostają po dwa klipsy.']] },
+        cap: 'Na przewodzie i tętnicy pęcherzykowej po dwa klipsy od strony chorego i jeden od strony pęcherzyka. Tętnica wątrobowa prawa, biegnąca głębiej, zostaje nienaruszona — jej pomyłkowe zaklipsowanie to groźny błąd.',
+        caps: [[1, 'Na przewodzie i tętnicy pęcherzykowej po dwa klipsy od strony chorego i jeden od strony pęcherzyka. Tętnica wątrobowa prawa, biegnąca głębiej, zostaje nienaruszona — jej pomyłkowe zaklipsowanie to groźny błąd.'], [1.66, 'Przewód i tętnica przecięte nożyczkami między klipsami; na kikutach zostają po dwa klipsy.']] },
       { k: 'remove', lap: true, kind: 'orbit', m0: 2, m1: 3, dur: 6, cam: 'custom', camP: CAM_BED, short: 'Wycięcie z łoża', title: 'Wycięcie pęcherzyka z łoża',
         cap: 'Pęcherzyk oddzielany od łoża wątroby w warstwie między ścianą pęcherzyka a płytką pęcherzykową (haczyk koagulacyjny), od szyjki do dna; potem w worku usunięty przez port w pępku.',
         caps: [[2, 'Pęcherzyk oddzielany od łoża wątroby w warstwie między ścianą pęcherzyka a płytką pęcherzykową (haczyk koagulacyjny), od szyjki do dna.'], [2.78, 'Pęcherzyk w worku usunięty przez port w pępku.']] },

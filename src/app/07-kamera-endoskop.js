@@ -12,7 +12,7 @@
       case 'upper': return { t: c.clone().add(new V3(0.8, 2.2, 0)), az: 16, el: 8, d: D * 0.85 };
       case 'focus': return { t: new V3().fromArray(M.an.focus.t), az: M.an.focus.az != null ? M.an.focus.az : 16, el: M.an.focus.el != null ? M.an.focus.el : 8, d: D * M.an.focus.k };
       case 'focusVar': return { t: new V3().fromArray(M.an.focusVar.t), az: 16, el: 8, d: D * M.an.focusVar.k };
-      case 'stomach': return { t: new V3(1.8, 3.0, 0.5), az: 18, el: 8, d: D * 0.55 };
+      case 'stomach': return { t: new V3().fromArray(A.UPPER ? A.UPPER.stomachT : [1.8, 3.0, 0.5]), az: 18, el: 8, d: D * 0.55 };   // rękaw; ANAT.UPPER — poprawki globalne (08p)
       case 'full': return { t: c, az: 18, el: 8, d: D };
       case 'custom': var q = FR[S.frame] && FR[S.frame].camP, pv = (aspect || orbitCam.aspect) < 1; if (q) return { t: new V3().fromArray(pv && q.tp ? q.tp : q.t), az: q.az, el: q.el, d: (q.box ? fitDist(aspect || orbitCam.aspect, q.box) : D) * (pv && q.kp ? q.kp : q.k) }; // tp, kp — cel i odległość na ekranie pionowym return { t: c, az: 10, el: 5, d: D }; // kadr z własnym ujęciem (wątroba)
       case 'lao': return { t: c, az: 58, el: 12, d: D * 1.02 };
@@ -134,7 +134,8 @@
       var o = objs[i], im = o.inner.material, it = list[i];
       domeDetail(geo, it);
       if (it.ext) fadeTail(geo, it);
-      var mat = new THREE.MeshStandardMaterial({ color: im.color, map: im.map, bumpMap: im.map, bumpScale: 0.05, roughness: 0.3, metalness: 0, side: THREE.DoubleSide, vertexColors: !!it.ext });
+      else if (o.def.endoFade) fadeDeep(geo, it);
+      var mat = new THREE.MeshStandardMaterial({ color: im.color, map: im.map, bumpMap: im.map, bumpScale: 0.05, roughness: o.def.endoMatt ? 0.9 : 0.3, metalness: 0, side: THREE.DoubleSide, vertexColors: !!(it.ext || o.def.endoFade) });
       mat.userData.mean = texMean(im.map); mat.onBeforeCompile = endoShader;
       g.add(new THREE.Mesh(geo, mat)); M.endoTrash.push(geo, mat);
     });
@@ -204,6 +205,12 @@
       col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = c;
     }
     uv.needsUpdate = true; geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  }
+  // przewód wszyty w jelito (endoFade): od ujścia (koniec u = 1) w głąb światło ciemnieje — widać tunel, nie jasne dno
+  function fadeDeep(geo, it) {
+    var uv = geo.attributes.uv, n = uv.count, col = new Float32Array(n * 3);
+    for (var i = 0; i < n; i++) { var c = 1 - 0.97 * sm(clamp01(((1 - uv.getX(i)) * it.len - 0.35) / 1.3)); col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = c; }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   }
   function applyBranchMeta() {
     var an = M.an, which = endo.which, RS = endo.set, et;

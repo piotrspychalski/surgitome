@@ -101,13 +101,15 @@
     <article class="card panel">
       <header><h2>Odpowiedzi z ankiety</h2></header>
       <p class="note" id="studyAuto"></p>
-      <p class="muted small">Odpowiedzi zbiera co tydzień automat z Gmaila i panel wczytuje je sam. Możesz dołożyć eksport CSV z panelu Web3Forms (Submissions → Export) albo pliki JSON z „Pobierz odpowiedzi” — liczą się razem z automatem, a to samo zgłoszenie nie liczy się dwa razy. Wskazane pliki czyta tylko ta przeglądarka — nic nie jest wysyłane. Analiza: te same reguły co <code>tools/analiza_ankiety.py</code>.</p>
+      <p class="muted small">Odpowiedzi zbiera co tydzień automat z Gmaila i panel wczytuje je sam. Możesz dołożyć pliki JSON z „Pobierz odpowiedzi” albo eksport CSV dawnych zgłoszeń z Web3Forms — liczą się razem z automatem, a to samo zgłoszenie nie liczy się dwa razy. Wskazane pliki czyta tylko ta przeglądarka — nic nie jest wysyłane. Analiza: te same reguły co <code>tools/analiza_ankiety.py</code>.</p>
       <div class="drop" id="drop">
         <input type="file" id="pliki" accept=".csv,.json,.txt" multiple hidden>
         <button type="button" class="btn" id="wybierz">Wybierz pliki</button>
         <p class="note">albo przeciągnij je tutaj</p>
       </div>
       <div class="opts">
+        <div><label for="wersja">Wersja atlasu</label>
+          <select id="wersja"><option value="v1.2.0">v1.2.0 — 42 pozycje</option><option value="v1.1.0">v1.1.0 — pilotaż, 31 pozycji</option></select></div>
         <div><label for="pomin">Pomiń kody (pilotaż)</label><input type="text" id="pomin" placeholder="np. ABC234, XYZ567" autocomplete="off" spellcheck="false"></div>
         <div><label for="grupa">Grupa CVI</label>
           <select id="grupa"><option value="chirurdzy">chirurdzy (specjaliści + rezydenci)</option><option value="specjalisci">tylko specjaliści</option><option value="wszyscy">wszyscy oceniający trafność</option></select></div>

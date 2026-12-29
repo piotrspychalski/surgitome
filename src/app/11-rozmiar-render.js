@@ -43,7 +43,7 @@
     hemi.intensity = keyL.intensity = rimL.intensity = 0; endoAmb.intensity = 0.28; headlight.intensity = 1.9;
     fog.near = 0.6; fog.far = 14;
     // kule na stykach odcinków (capJunctions) tylko w widoku z zewnątrz: w świetle jelita zasłaniały rozwidlenia i wejścia przez stomię
-    M.objs.forEach(function (o) { o.outer.visible = !!o.def.organ && o.op > 0.5; o.inner.visible = false; o.grp.visible = o.op > 0.5; showCaps(o, false); });
+    M.objs.forEach(function (o) { o.outer.visible = !!o.def.organ && !o.def.endoHide && o.op > 0.5; o.inner.visible = false; o.grp.visible = o.op > 0.5; showCaps(o, false); });
     if (endo.g) endo.g.visible = true;
     M.endoMarkG.visible = true; M.marks.forEach(function (mk) { if (mk.endoMesh) mk.endoMesh.visible = mk.op > 0.5; });
     M.markG.visible = false; M.routeG.visible = false; M.scope.visible = false; if (M.extPap) M.extPap.visible = false; M.toolG.visible = false; if (M.toolOv) M.toolOv.visible = false;
@@ -65,6 +65,7 @@
   function lblDot(el) {
     var box = el.parentNode; if (!box) return null;
     if (!box._dots || box._dots.parentNode !== box) { box._dots = document.createElement('div'); box._dots.className = 'lbldots'; box.insertBefore(box._dots, box.firstChild); }
+    if (el._noDot) return null;
     if (!el._dot || el._dot.parentNode !== box._dots) {
       var i0 = el.querySelector('i'); if (!i0) return null;
       el._dot = document.createElement('i'); el._dot.className = 'lbldot'; el._dot.style.background = i0.style.background; box._dots.appendChild(el._dot); i0.style.visibility = 'hidden';
@@ -287,7 +288,7 @@
   document.querySelectorAll('#panel h3, #panel .hint, .tog span, #btnPanel, #btnLabels, #btnFs, #btnPrev, #btnNext, .cthead b, .ctwin, .choicehint, #choiceTitle, #speed option, .qrhint').forEach(function (el) { el.dataset.pl = el.textContent.trim(); });
   function setLang(l) {
     LANG = l; try { localStorage.setItem('surgitome-lang', l); } catch (e) {}
-    root.lang = l; $('btnLang').setAttribute('aria-checked', l === 'en' ? 'true' : 'false');
+    root.lang = l; tytul(); $('btnLang').setAttribute('aria-checked', l === 'en' ? 'true' : 'false');
     [].forEach.call(labelsEl.children, function (e) { e._sw = 0; e._nw = 0; }); $('fLang').textContent = l.toUpperCase();
     $('fbBtn').setAttribute('aria-label', tr('Zgłoś uwagę')); $('fbBtn').title = tr('Zgłoś uwagę'); if (!$('fb').hidden) $('fbCtx').textContent = fbContext().whereUi;
     $('fInfo').setAttribute('aria-label', tr('Opis zabiegu')); $('mQrBtn').setAttribute('aria-label', tr('Kod QR — udostępnij')); $('fLbl').setAttribute('aria-label', tr('Etykiety')); $('fLn').setAttribute('aria-label', tr('Grupy węzłów chłonnych')); $('fLn').title = tr('Grupy węzłów chłonnych'); $('fLang').setAttribute('aria-label', tr('Język'));
@@ -302,3 +303,4 @@
     if (SPLIT.on) { splitHeaders(); setSync(SPLIT.sync); }
   }
   $('btnLang').onclick = function () { setLang(LANG === 'pl' ? 'en' : 'pl'); };
+  document.addEventListener('pasek:jezyk', function (e) { e.preventDefault(); setLang(e.detail); });   // PL/EN we wspólnym pasku House of EBM

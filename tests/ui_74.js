@@ -68,6 +68,8 @@ const SKINS=['e2b59c','dc9f80'];
     else if(ROZBUDOWA[R.cat]||ROZBUDOWA[id]) ok(R.late>0,id+': rozbudowa GAM, ale powłok GAM brak w ostatnim kadrze 3D');
     else ok(R.own===0,id+': własne powłoki zamiast GAM (siatki w barwie skóry bez znacznika GAM: '+R.own+')'); });
   ok(Object.keys(PRZEJSCIOWE).every(id=>res[id]),'lista przejściowa: nieznany zabieg');
+  // etap 3 (2026-12-16): przeszczepienie wątroby — powłoki GAM na slajdzie „Dostęp” (cięcie „Mercedes”), w dalszych kadrach już nie (narząd jamy brzusznej)
+  ok(res.oltx&&res.oltx.gam>0&&res.oltx.late===0&&accSeen['oltx-classic']&&accSeen['oltx-pb'],'oltx: GAM tylko na slajdzie „Dostęp” '+JSON.stringify(res.oltx));
   const naGAM=Object.keys(res).filter(id=>res[id].gam>0&&!PRZEJSCIOWE[id]).length;
   console.log('GAM: zabiegi na GAM',naGAM,'| lista przejściowa',Object.keys(PRZEJSCIOWE).length,'| bez powłok',Object.keys(res).filter(id=>!res[id].gam&&!res[id].own).join(','),'| kadry „Dostęp”',nAcc,'| pozostałe',nFr);
   console.log('errors',JSON.stringify(fails.concat(errs))); process.exit(0);

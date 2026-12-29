@@ -9,7 +9,7 @@
     var objs = an.objects.map(makeObj), byId = {};
     capJunctions(objs);
     objs.forEach(function (o) { byId[o.def.id] = o; objG.add(o.grp); setF(o, 0); });
-    var marks = an.marks.map(makeMark), endoMarkG = new THREE.Group(); endoMarkG.visible = false;
+    var marks = an.marks.map(function (d) { return makeMark(d, byId); }), endoMarkG = new THREE.Group(); endoMarkG.visible = false;
     marks.forEach(function (mk) { markG.add(mk.mesh); if (mk.endoMesh) endoMarkG.add(mk.endoMesh); });
     group.add(endoMarkG);
 
@@ -20,13 +20,24 @@
       pp = A.papillaPoint(pst.curve, pst.r, an.papilla.near, an.papilla.dir);
       var bumpMat = track(new THREE.MeshStandardMaterial({ color: '#c9574d', roughness: 0.28 }));
       var bump = new THREE.Mesh(track(new THREE.SphereGeometry(0.34, 28, 18)), bumpMat);
-      bump.position.copy(pp.axis).add(pp.dir.clone().multiplyScalar(pp.r - 0.06)); bump.lookAt(pp.axis); bump.scale.set(1, 1, 0.62);
-      var hole = new THREE.Mesh(track(new THREE.SphereGeometry(0.075, 12, 8)), track(new THREE.MeshBasicMaterial({ color: '#3a0d0b' })));
-      hole.position.copy(pp.axis).add(pp.dir.clone().multiplyScalar(pp.r - 0.27));
-      extPap = new THREE.Mesh(track(new THREE.SphereGeometry(0.34, 20, 14)), track(new THREE.MeshStandardMaterial({ color: '#d63b35', emissive: '#5a0a08', roughness: 0.35 })));
-      extPap.position.copy(pp.wall).add(pp.dir.clone().multiplyScalar(0.2));
-      po.grp.add(bump, hole, extPap);
-      papLbl = mkLabel('Brodawka Vatera', '', '#d63b35', 'pap');
+      bump.position.copy(pp.axis).add(pp.dir.clone().multiplyScalar(pp.r - 0.06)); 
+      // dwa ujścia tuż obok siebie: przewód żółciowy wspólny i przewód trzustkowy (w świetle ciemne otwory, z zewnątrz dwie kropki)
+      var ptan = pst.curve.getTangentAt(pp.t), holeGeo = track(new THREE.SphereGeometry(0.05, 14, 10)), holeMat = track(new THREE.MeshBasicMaterial({ color: '#3a0d0b' }));
+      var hy = ptan.clone().negate(), hz = pp.dir.clone().negate();   // wzgórek wydłużony wzdłuż dwunastnicy, łagodnie wtopiony w ścianę
+      bump.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3().crossVectors(hy, hz), hy, hz)); bump.scale.set(0.95, 1.3, 0.6);
+      extPap = new THREE.Group();
+      extPap.position.copy(pp.wall).add(pp.dir.clone().multiplyScalar(0.12));
+      var mound = new THREE.Mesh(track(new THREE.SphereGeometry(0.36, 24, 16)), track(new THREE.MeshStandardMaterial({ color: '#e08a80', roughness: 0.5 })));
+      mound.lookAt(pp.dir); mound.scale.set(1, 1, 0.6); extPap.add(mound);
+      var dotGeo = track(new THREE.SphereGeometry(0.13, 16, 12));
+      [[-1, '#5f8f1e'], [1, '#f1dfa0']].forEach(function (d) {
+        var hole = new THREE.Mesh(holeGeo, holeMat);
+        hole.position.copy(pp.axis).add(pp.dir.clone().multiplyScalar(pp.r - 0.25)).add(ptan.clone().multiplyScalar(0.055 * d[0])); po.grp.add(hole);
+        var dot = new THREE.Mesh(dotGeo, track(new THREE.MeshStandardMaterial({ color: d[1], emissive: d[1], emissiveIntensity: 0.3, roughness: 0.4 })));
+        dot.position.copy(pp.dir.clone().multiplyScalar(0.17)).add(ptan.clone().multiplyScalar(0.135 * d[0])); extPap.add(dot);
+      });
+      po.grp.add(bump, extPap);
+      papLbl = mkLabel('Brodawka Vatera', '', '#d63b35', 'pap'); papLbl.querySelector('i').style.visibility = 'hidden'; papLbl._noDot = true;   // kropka etykiety zasłaniałaby oba ujścia
     }
 
     var scope = new THREE.Group();
@@ -124,8 +135,8 @@
       cap: 'Stapler liniowy (typu Endo GIA) zaciska tkankę, zakłada po obu stronach linii cięcia rzędy zszywek (Endo GIA: po 3) i przecina tkankę nożem między nimi.' });
     // an.extract (zespolenia EEA): wydobycie, przecięcie koagulacją, szew kapciuchowy i kowadełko — dłuższy kadr z opisami etapów, kamera z przodu i z dołu
     var ex = an.extract;
-    F.push(Object.assign({ k: 'remove', vi: v, kind: 'orbit', m0: 2, m1: 3, dur: ex ? 12 : 3.6, cam: cut, short: fx.remove[2], title: fx.remove[0], cap: fx.remove[1] },
-      ex ? { caps: ex.caps, cam: 'custom', camP: { t: [0.6, -12.6, 4.9], az: 38, el: 18, k: 0.68, tp: [0.0, -11.8, 5.4], kp: 1.0 } } : {}));
+    F.push(Object.assign({ k: 'remove', vi: v, kind: 'orbit', m0: 2, m1: 3, dur: ex ? ex.dur || 12 : 3.6, cam: cut, short: fx.remove[2], title: fx.remove[0], cap: fx.remove[1] },
+      ex ? { caps: ex.caps, cam: 'custom', camP: ex.cam || { t: [0.6, -12.6, 4.9], az: 38, el: 18, k: 0.68, tp: [0.0, -11.8, 5.4], kp: 1.0 } } : {}));   // ex.cam, ex.dur — własne ujęcie i czas (zbiornik J, otwór po kolostomii)
     if (an.mEnd > 3) {
       var nT = (an.anastTools || []).length, caps = [[3, ex ? ex.back : fx.recon[1]]];
       if (nT) caps.push([4, an.anastText || fx.recon[1]]);
