@@ -52,7 +52,10 @@ const linked=li=>li.className==='rbook'||[...li.querySelectorAll('a')].some(a=>/
   ok(note && /asystenta AI \(Claude, Anthropic\)/.test(note.textContent) && /nie jest wyrobem medycznym/.test(note.textContent),'stopka PL: '+(note&&note.textContent.slice(0,60)));
   ok(/Kod: MIT/.test(D.querySelector('.pfoot .legal').textContent)&&/Treści: CC BY 4\.0/.test(D.querySelector('.pfoot .legal').textContent),'brak licencji w stopce: '+D.querySelector('.pfoot .legal').textContent);
   ok(D.querySelectorAll('#panel .citeBtn').length===1,'„Jak cytować” w panelu powtórzone');
+  const ackn=D.querySelector('.pfoot .ackn');   // podziękowania (decyzja autora 2026-12-29)
+  ok(ackn && ['Michał Szymański','Stanisław Hać','Adrianna Jażdżewska'].every(n=>ackn.textContent.includes(n)) && /^Podziękowania:/.test(ackn.textContent),'podziękowania PL: '+(ackn&&ackn.textContent.slice(0,60)));
   D.getElementById('btnLang').click(); await sleep(50);
+  ok(/^Acknowledgements:/.test(ackn.textContent) && /critical revision of pancreatic surgery/.test(ackn.textContent),'podziękowania EN: '+ackn.textContent.slice(0,60));
   ok(/AI assistant \(Claude, Anthropic\)/.test(note.textContent) && /not a medical device/.test(note.textContent),'stopka EN: '+note.textContent.slice(0,60));
   ok(D.getElementById('btnSources').textContent==='Sources' && D.querySelector('.legal .citeBtn').textContent==='How to cite' && /Code: MIT/.test(D.querySelector('.legal').textContent),'stopka EN: '+D.querySelector('.legal').textContent);
   ok(D.querySelector('#pRefs summary span').textContent==='References','nagłówek piśmiennictwa EN');

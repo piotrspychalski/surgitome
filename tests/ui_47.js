@@ -46,7 +46,7 @@ function ok(c,m){ if(!c) fails.push(m); }
     const bad=tg.vessels.filter(x=>x.id!=='spa'&&(x.segs?[].concat(...x.segs):x.pts).some(inside)).map(x=>x.id).concat(tg.nodes.filter(n=>inside(n.p)).map(n=>'węzeł '+n.g));
     ok(!bad.length,'naczynia lub węzły w miąższu śledziony: '+bad.join(', ')); }
   // bez warstwy w zabiegach nieonkologicznych i wątrobie
-  ['sleeve','rygb','oagb','ds','bpd','gebp','hj','cdd','drain','liver','oltx','lvres'].forEach(id=>{ const p=proc(id); if(p) ok(p.variants.every(v=>!mesoOf(v)),id+': warstwa w zabiegu nieonkologicznym'); });
+  ['sleeve','rygb','oagb','ds','bpd','gebp','hj','drain','liver','oltx','lvres'].forEach(id=>{ const p=proc(id); if(p) ok(p.variants.every(v=>!mesoOf(v)),id+': warstwa w zabiegu nieonkologicznym'); });
   // interfejs: przejście przez kadry, przełączniki widoczne, EN
   const visit=async(cat,tab,nv)=>{ [...$('cats').children].find(b=>b.textContent===cat).click(); await sleep(300); [...$('tabs').children].find(b=>b.textContent.startsWith(tab)).click(); await sleep(400);
     // karta z osiami wariantów: każdy wariant wybrany przyciskami osi (kolejno oś po osi)

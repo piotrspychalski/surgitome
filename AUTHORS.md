@@ -6,5 +6,8 @@ clinical review and design. Colorectal surgeon and clinical researcher, Medical 
 
 ## Acknowledgements
 
+- Michał Szymański, MD, PhD — critical revision of upper GI surgery.
+- Stanisław Hać, MD, PhD — critical revision of pancreatic surgery.
+- Adrianna Jażdżewska — coordination of corrections and revisions.
 - Maciej Wilczyński — clinical feedback on oesophagectomy conduit and side-to-side anastomosis.
 - SURGITOME was built with the help of an AI assistant (Claude, Anthropic) for programming the models and drafting the descriptions. The concept, choice of procedures and medical content are the author's own; all models, descriptions and anatomical data were personally reviewed by the author, who takes full responsibility for them.

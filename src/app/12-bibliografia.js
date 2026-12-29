@@ -4,6 +4,8 @@
     'Piśmiennictwo': 'References', 'Źródła': 'Sources', 'Kod:': 'Code:', 'Treści:': 'Content:',
     'SURGITOME stworzyłem z pomocą asystenta AI (Claude, Anthropic), który wspierał programowanie modeli i redakcję opisów. Koncepcja, dobór zabiegów i treść medyczna są moje. Wszystkie modele, opisy i dane anatomiczne osobiście sprawdziłem i odpowiadam za ich poprawność. Narzędzie edukacyjne, schematyczne, nie jest wyrobem medycznym.':
       'SURGITOME was built with the help of an AI assistant (Claude, Anthropic) for programming the models and drafting the descriptions. The concept, choice of procedures and medical content are my own; I have personally reviewed all models, descriptions and anatomical data and take full responsibility for them. Schematic educational tool, not a medical device.',
+    'Podziękowania: Michał Szymański, MD, PhD — krytyczna rewizja operacji górnego odcinka przewodu pokarmowego; Stanisław Hać, MD, PhD — krytyczna rewizja operacji trzustki; Adrianna Jażdżewska — koordynacja poprawek i rewizji.':
+      'Acknowledgements: Michał Szymański, MD, PhD — critical revision of upper GI surgery; Stanisław Hać, MD, PhD — critical revision of pancreatic surgery; Adrianna Jażdżewska — coordination of corrections and revisions.',
     'Piśmiennictwo do każdego zabiegu: opisy oryginalne, aktualne wytyczne oraz źródła szczegółów pokazanych w modelach. Opisy wg stylu Vancouver, z odnośnikami do PubMed i DOI.':
       'References for each procedure: original descriptions, current guidelines and the sources of details shown in the models. Vancouver style, with links to PubMed and DOI.',
     'Opis oryginalny': 'Original description', 'Wytyczne / konsensus': 'Guideline / consensus', 'Anatomia': 'Anatomy', 'Technika': 'Technique',
