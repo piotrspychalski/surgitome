@@ -129,7 +129,7 @@
     'eso-il-ss': { stom: [[0.3, -1, 0.2], 0.3, 4] }, 'eso-mck': { stom: [[0, -1, 0], 0.35, 5] }, 'eso-mck-ss': { stom: [[0, -1, 0], 0.35, 5] }, 'eso-the': { stom: [[0, -1, 0], 0.35, 5] },
     'eso-aki': { stom: [[1, 0, 0], 0.4, 4] }, 'eso-col': { graft: [[1, 0, 0], 0.6, 6] },
     'rygb': { roux: [[0, 0, 1], 0.35, 3] }, 'oagb': { aff: [[0, 0, 1], 0.35, 3], eff: [[0, 0, 1], 0.35, 3] },
-    'bpdds': { bp: [[0, 0, 1], 0.6, 6] }, 'pppd-pj': { bpl: [[0, 0, -1], 0.4, 4] }, 'pppd-pg': { bpl: [[0, 0, -1], 0.25, 2.5] }, 'hj': { roux: [[0, 0, 1], 0.4, 4] },
+    'bpdds': { bp: [[0, 0, 1], 0.6, 6] }, 'pppd-pj': { bpl: [[0, 0, -1], 0.4, 4] }, 'hj': { roux: [[0, 0, 1], 0.4, 4] },
     'puestow': { roux: [[0, 0, 1], 0.35, 2] }, 'frey': { roux: [[0, 0, 1], 0.35, 2] }
   };
   function prepare(an) {
@@ -306,8 +306,7 @@
           // SADI-S od 16.12.2026 w karcie „Bypass” (standard wytycznych), v.base 'ds' zostaje
         // jedna karta zamiast dawnych whip i pppd, jedna zamiast hj i cdd (ANAT.ALIAS niżej, docs/TECHNICAL.md); 4. argument P — dawna karta wariantu (v.base)
         multi('hpb', 'whip', 'Pankreatoduodenektomia', 'Pankreatoduodenektomia — zakres i zespolenie trzustkowe', [P(whipple(false, false), 'Whipple, PJ + HJ + GJ', { zakres: 'klas', zesp: 'pj' }, 'whip'),
-          P(whipple(false, true), 'Whipple, PG + HJ + GJ', { zakres: 'klas', zesp: 'pg' }, 'whip'), P(whipple(true, false), 'PPPD, PJ + HJ + DJ', { zakres: 'ppd', zesp: 'pj' }, 'pppd'),
-          P(whipple(true, true), 'PPPD, PG + HJ + DJ', { zakres: 'ppd', zesp: 'pg' }, 'pppd')], AX_PD, { refsByVariant: true, vdef: 'pppd-pj' }),
+          P(whipple(false, true), 'Whipple, PG + HJ + GJ', { zakres: 'klas', zesp: 'pg' }, 'whip'), P(whipple(true, false), 'PPPD, PJ + HJ + DJ', { zakres: 'ppd', zesp: 'pj' }, 'pppd')], AX_PD, { refsByVariant: true, vdef: 'pppd-pj' }),
         multi('hpb', 'hj', 'Zespolenie żółciowo-jelitowe', 'Zespolenie żółciowo-jelitowe — hepatikojejunostomia albo choledochoduodenostomia', [P(HJ, 'Hepatikojejunostomia (Roux-en-Y)', { zesp: 'hj' }, 'hj'),
           P(CDD, 'Choledochoduodenostomia', { zesp: 'cdd' }, 'cdd')], AX_BIL, true),
         one(DP, 'Pankreatektomia dystalna', 'Pankreatektomia dystalna ze splenektomią'),

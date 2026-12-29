@@ -36,17 +36,23 @@ const has=(w,re)=>lblOn(w).some(e=>re.test(e.textContent));
   // 1a. dp: żołądek odciągnięty hakiem na czas resekcji i staplera, po usunięciu preparatu wraca na miejsce (prepare() przesuwa czasy > 1 o kadr staplera)
   { const an=A.PROCS.findIndex(p=>p.id==='dp'), f=m=>{ w.__sgTest.at(m); return w.__sgTest.model().byId.stom.f; }; w.__sgTest.open(an,0,0); S.playing=false;
     ok(f(0)===0&&f(1)===0.5&&f(2)===0.5&&f(3)===1,'dp: żołądek nieodciągnięty na czas resekcji albo nie wraca na miejsce'); }
-  // 1b. karty z osiami (decyzja autora 2026-12-07): Pankreatoduodenektomia — Zakres × Zespolenie trzustkowe (4 połączenia), Zespolenie żółciowo-jelitowe — HJ / CDD;
+  // 1b. karty z osiami (decyzja autora 2026-12-07): Pankreatoduodenektomia — Zakres × Zespolenie trzustkowe (PPPD tylko z PJ — decyzja autora 2026-12-29), Zespolenie żółciowo-jelitowe — HJ / CDD;
   // identyfikatory wariantów bez zmian, dawne karty w ANAT.ALIAS, mezopankreas wg wariantu (RGA zachowana w PPPD — ui_47)
   const pd=A.PROCS.find(p=>p.id==='whip'), bil=A.PROCS.find(p=>p.id==='hj');
-  ok(pd&&pd.axes&&pd.axes.map(a=>a.id).join()==='zakres,zesp'&&pd.variants.map(v=>v.id).join()==='whip-pj,whip-pg,pppd-pj,pppd-pg','pankreatoduodenektomia: osie lub warianty');
-  ok(pd&&new Set(pd.variants.map(v=>v.ax.zakres+'/'+v.ax.zesp)).size===4,'pankreatoduodenektomia: nie wszystkie połączenia osi');
+  ok(pd&&pd.axes&&pd.axes.map(a=>a.id).join()==='zakres,zesp'&&pd.variants.map(v=>v.id).join()==='whip-pj,whip-pg,pppd-pj','pankreatoduodenektomia: osie lub warianty');
+  ok(pd&&pd.variants.map(v=>v.ax.zakres+'/'+v.ax.zesp).join()==='klas/pj,klas/pg,ppd/pj','pankreatoduodenektomia: połączenia osi');
   ok(bil&&bil.axes&&bil.axes.length===1&&bil.variants.map(v=>v.id+':'+v.ax.zesp).join()==='hj:hj,cdd:cdd','zespolenie żółciowo-jelitowe: oś lub warianty');
   ok(JSON.stringify(A.ALIAS.pppd)==='["whip","pppd-pj"]'&&JSON.stringify(A.ALIAS.cdd)==='["hj","cdd"]','ALIAS dawnych kart pppd i cdd');
   ok(!A.PROCS.some(p=>p.id==='pppd'||p.id==='cdd'),'dawne karty pppd lub cdd nadal na liście');
   ok(pd.refsByVariant&&bil.refsByVariant,'karty scalone bez piśmiennictwa wariantu');
+  // PPPD tylko z PJ (decyzja autora 2026-12-29): przycisk PG przy PPPD wyszarzony, z Whipple PG wybór PPPD otwiera PPPD z PJ
+  { const vb=(ax,x)=>$('variants').querySelector('.vbtn[data-ax="'+ax+'"][data-val="'+x+'"]'), vid=()=>pd.variants[S.vi].id;
+    const q=$('q'); q.value='pankreatoduodenektomia'; q.dispatchEvent(new w.Event('input')); q.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter'})); await sleep(450);
+    const click=async b=>{ ok(!!b,'pankreatoduodenektomia: brak przycisku osi'); if(b) b.click(); await sleep(450); };
+    await click(vb('zakres','klas')); await click(vb('zesp','pg')); ok(vid()==='whip-pg'&&!vb('zakres','ppd').disabled,'Whipple PG: '+vid());
+    await click(vb('zakres','ppd')); ok(vid()==='pppd-pj'&&vb('zesp','pg').disabled&&!vb('zesp','pj').disabled,'PPPD: PG niewyszarzone albo zły wariant ('+vid()+')'); }
   // dawna karta wariantu (v.base; ui_66 pomija te warianty): piśmiennictwo, slajd „Dostęp” i mezopankreas z klucza dawnej karty
-  ok(pd.variants.map(v=>v.base).join()==='whip,whip,pppd,pppd'&&bil.variants.map(v=>v.base).join()==='hj,cdd','dawne karty wariantów (base): '+pd.variants.map(v=>v.base)+' / '+bil.variants.map(v=>v.base));
+  ok(pd.variants.map(v=>v.base).join()==='whip,whip,pppd'&&bil.variants.map(v=>v.base).join()==='hj,cdd','dawne karty wariantów (base): '+pd.variants.map(v=>v.base)+' / '+bil.variants.map(v=>v.base));
   for(const p of [pd,bil]) for(let vi=0; vi<p.variants.length; vi++){ const v=p.variants[vi]; w.__sgTest.open(A.PROCS.indexOf(p),vi,0); await sleep(60);
     const keys=new Set([].concat(A.BIB.P[v.base]||[],A.BIB.P[v.id]||[]).map(e=>e[0])), n=$('pRefsList').querySelectorAll('li').length;
     ok(A.BIB.P[v.base]&&A.BIB.P[v.base].length>=2&&n===keys.size,v.id+': piśmiennictwo dawnej karty '+v.base+' ('+n+' w okienku, '+keys.size+' w danych)');

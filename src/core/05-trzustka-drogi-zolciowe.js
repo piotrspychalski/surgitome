@@ -41,12 +41,11 @@
   var BPL_PG = [[-1.6, 1.4, -1.8], [-2.4, 3.2, -1.7], [-3.0, 4.6, -1.2], [-2.9, 5.6, -0.6], [-1.6, 6.4, 0.8], [0.2, 4.4, 2.8], [1.2, 1.8, 3.3], [2.6, -0.1, 2.6], [3.4, -0.8, 1.6]];
   var EFF_W = [[3.4, -0.8, 1.6], [4.4, -2.6, 2.4], [3.4, -5.0, 2.8], [1.2, -6.4, 2.6], [-0.8, -8.4, 2.2], [0.6, -10.6, 1.8], [3.0, -11.2, 1.4], [4.6, -13, 1.0]];
   var BPL_PJ_P = [[0.4, -4.4, -1.0], [-0.5, -3.4, -1.3], [-1.3, -2.2, -1.45], [-2.0, 0.0, -1.9], [-2.7, 2.6, -1.8], [-3.0, 4.4, -1.2], [-3.2, 5.7, -0.4], [-4.6, 5.6, 0.8], [-5.5, 3.4, 1.5], [-5.4, 1.2, 1.3], [-4.7, -0.1, 0.9]];
-  var BPL_PG_P = [[-1.6, 1.4, -2.0], [-2.4, 3.2, -1.8], [-3.0, 4.6, -1.2], [-3.2, 5.7, -0.4], [-4.6, 5.6, 0.8], [-5.5, 3.4, 1.5], [-5.4, 1.2, 1.3], [-4.7, -0.1, 0.9]];
   var EFF_P = [[-4.7, -0.1, 0.9], [-4.2, -2.2, 1.8], [-1.8, -4.2, 2.4], [1.0, -5.4, 2.6], [0.4, -8.0, 2.2], [2.4, -10.2, 1.8], [4.4, -11.8, 1.2]];
   var PANC_PG = [[3.9, 1.4, -1.3], [3.9, 0.3, -2.6], [4.6, -0.9, -2.9], [5.8, -1.0, -2.9], [6.8, -0.2, -2.6]];
   var HJ_AT = [-3.0, 5.0, -0.9];
-  function whipple(pppd, pg) {
-    var bplP = pppd ? (pg ? BPL_PG_P : BPL_PJ_P) : (pg ? BPL_PG : BPL_PJ), effP = pppd ? EFF_P : EFF_W, sp = splitBy(C_JREST, 1.0, [bplP, effP]);
+  function whipple(pppd, pg) {   // PPPD tylko z PJ (decyzja autora 2026-12-29); PG — tylko Whipple klasyczny
+    var bplP = pppd ? BPL_PJ_P : (pg ? BPL_PG : BPL_PJ), effP = pppd ? EFF_P : EFF_W, sp = splitBy(C_JREST, 1.0, [bplP, effP]);
     var gjAt = effP[0], gjName = pppd ? 'Zespolenie dwunastniczo-jelitowe (DJ)' : 'Zespolenie żołądkowo-jelitowe (GJ)';
     var objs = hpbCommon(pppd).map(function (o) { return o.id === 'panc' && pg ? pancKeep(PANC_PG) : o; });
     objs.push(
@@ -66,7 +65,7 @@
         : ringAt(BPL_PJ, BLIND, [-1.3, -2.2, -1.45], { name: 'Zespolenie trzustkowo-jelitowe (PJ)', color: COL.anast, opacity: ANAST_OP })
     ];
     var trio = (pg ? 'PG' : 'PJ') + ' + HJ + ' + (pppd ? 'DJ' : 'GJ');
-    var pre = pppd ? [{ obj: 'eso' }, { obj: 'stom', from: GEJ_IN, note: pg ? 'Żołądek — na tylnej ścianie kikut trzustki (PG)' : 'Żołądek z zachowanym odźwiernikiem' }, { obj: 'cuff', note: 'Odźwiernik i mankiet dwunastnicy — zespolenie DJ' }]
+    var pre = pppd ? [{ obj: 'eso' }, { obj: 'stom', from: GEJ_IN, note: 'Żołądek z zachowanym odźwiernikiem' }, { obj: 'cuff', note: 'Odźwiernik i mankiet dwunastnicy — zespolenie DJ' }]
       : [{ obj: 'eso' }, { obj: 'rem', from: GEJ_IN, note: pg ? 'Kikut żołądka — na tylnej ścianie kikut trzustki (PG)' : 'Kikut żołądka — zespolenie GJ' }];
     return {
       cat: 'hpb', id: (pppd ? 'pppd-' : 'whip-') + (pg ? 'pg' : 'pj'), short: trio, vshortDef: trio,
@@ -81,7 +80,7 @@
       ]).concat([
         pg ? 'Kikut trzustki wszyty w tylną ścianę żołądka (PG, zespolenie trzustkowo-żołądkowe); w endoskopii widoczny od strony światła żołądka.'
           : 'Zespolenie trzustkowo-jelitowe (PJ) przy ślepym końcu pętli, wyżej zespolenie żółciowo-jelitowe (HJ).',
-        (pg ? 'Rekonstrukcja na jednej pętli: HJ, dalej ' + (pppd ? 'DJ' : 'GJ') + '.' : 'Rekonstrukcja na jednej pętli (sposobem Childa).') + ' Do HJ endoskopem prostym lub enteroskopem przez pętlę doprowadzającą.'
+        (pg ? 'Rekonstrukcja na jednej pętli: HJ, dalej GJ.' : 'Rekonstrukcja na jednej pętli (sposobem Childa).') + ' Do HJ endoskopem prostym lub enteroskopem przez pętlę doprowadzającą.'
       ]),
       text: { normal: ['Anatomia prawidłowa', 'Żołądek, dwunastnica z brodawką, głowa trzustki, drogi żółciowe z pęcherzykiem i początek jelita czczego.'] },
       frames: {
