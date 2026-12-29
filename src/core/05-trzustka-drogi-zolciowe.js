@@ -271,53 +271,9 @@
     return an;
   }
 
-  /* ---------- Choledochoduodenostomia bok-do-boku ---------- */
-  var CDD = (function () {
-    var CBD_POST = [[-3.0, 7.6, -1.4], [-3.2, 5.4, -1.5], [-3.4, 3.2, -1.3], [-3.3, 1.35, -0.5], [-3.9, 0.0, -1.35], [-4.2, -1.4, -1.3], [-4.5, -2.5, -0.2]];
-    var cA = V([-3.3, 1.35, -0.5]), dP = C.DUO.getPointAt(nearestT(C.DUO, cA.toArray())), n = dP.clone().sub(cA).normalize();
-    var mid = cA.clone().lerp(dP, 0.42), u = new THREE.Vector3().crossVectors(n, new THREE.Vector3(0, 1, 0)).normalize(), v = new THREE.Vector3().crossVectors(n, u).normalize();
-    var ring = [], ringE = []; for (var i = 0; i < 48; i++) { var a = i / 48 * Math.PI * 2; ring.push(mid.clone().addScaledVector(u, 0.62 * Math.cos(a)).addScaledVector(v, 0.62 * Math.sin(a)).toArray()); ringE.push(mid.clone().addScaledVector(u, 0.55 * Math.cos(a)).addScaledVector(v, 0.55 * Math.sin(a)).toArray()); }
-    var tA2 = nearestT(curveOf(CBD_POST), cA.toArray());
-    var an = {
-      cat: 'hpb', id: 'cdd', short: 'Choledochoduodenostomia', title: 'Choledochoduodenostomia bok-do-boku', ctOverride: { stom: 'contrast', duo: 'contrast' },
-      sub: 'Zespolenie przewodu żółciowego wspólnego z opuszką dwunastnicy powyżej jej górnego brzegu; zwykle z cholecystektomią',
-      notes: ['Wskazania: poszerzony przewód żółciowy wspólny (zwykle ≥ 1,5 cm) z nawracającą kamicą przewodową lub łagodnym zwężeniem dystalnym, zwłaszcza u starszych chorych.',
-        'Zespolenie szerokie (≥ 1,5–2 cm), jednowarstwowe; brodawka Vatera pozostaje.',
-        'Zespół ślepego worka (sump syndrome): odcinek przewodu między zespoleniem a brodawką gromadzi złogi i resztki pokarmu — zapalenie dróg żółciowych, zapalenie trzustki. Leczenie z wyboru: ECPW ze sfinkterotomią i oczyszczeniem odcinka dystalnego.',
-        'Endoskopowo: przez zespolenie w opuszce do dróg żółciowych (cholangioskopia, usuwanie złogów) albo standardowo do brodawki.'],
-      text: { normal: ['Anatomia wyjściowa', 'Poszerzony przewód żółciowy wspólny za opuszką dwunastnicy; pęcherzyk żółciowy, trzustka, żołądek.'] },
-      frames: {
-        resect: ['Nacięcia', 'Podłużne nacięcie przedniej ściany przewodu żółciowego wspólnego nad dwunastnicą i poprzeczne opuszki; cholecystektomia.', 'Nacięcia'],
-        remove: ['Cholecystektomia i zbliżenie', 'Pęcherzyk usunięty; przewód i opuszka zbliżone bez napięcia.', 'Zbliżenie'],
-        recon: ['Zespolenie bok-do-boku', 'Szew jednowarstwowy; zespolenie szerokie, rombowate.', 'Zespolenie'],
-        post: 'Przewód żółciowy uchodzi szeroko do opuszki; poniżej odcinek do brodawki (ślepy worek).',
-        endoPost: 'Przez żołądek do opuszki: wybór — przez zespolenie do dróg żółciowych albo dalej do brodawki.'
-      },
-      objects: [eso(),
-        stomObj(),
-        duoObj(),
-        pancAllObj(),
-        { id: 'cbd', name: 'Przewód żółciowy wspólny', pre: { path: CBD, r: flat(0.62) }, post: { path: CBD_POST, r: flat(0.62) }, morph: [2.0, 2.9], color: COL_H.bile, mucosa: 'smooth', tint: '#d8c07a',
-          labels: [L('Poszerzony przewód żółciowy wspólny', 0.35, PRE), L('Przewód żółciowy wspólny', 0.3, POST), L('Ślepy worek do brodawki', 0.82, POST)] },
-        specOf(gbObj()),
-        jejObj()],
-      marks: [
-        { kind: 'line', name: 'Nacięcie przewodu żółciowego', noStapler: true, color: COL.cut, opacity: CUT_OP, pts: [[-3.25, 2.4, -0.9], [-3.3, 1.6, -0.95], [-3.45, 0.8, -1.2]] },
-        { kind: 'loop', name: 'Zespolenie żółciowo-dwunastnicze (bok-do-boku)', color: SUT, opacity: ANAST_OP, endo: true, dash: 0.2, pts: ring, endoPts: ringE }
-      ],
-      papilla: { obj: 'duo', near: PAP.near, dir: PAP.dir },
-      routePost: { prefix: [{ obj: 'eso' }, { obj: 'stom', from: GEJ_IN, note: 'Żołądek' }, { obj: 'duo', to: dP.toArray(), note: 'Opuszka — zespolenie na tylnej ścianie' }], branches: [
-        { label: 'Drogi żółciowe', sub: 'przez zespolenie', steps: [{ obj: 'cbd', from: tA2, to: 0.03, note: 'Przez zespolenie w górę przewodu żółciowego' }], target: CBD_POST[0], endText: 'Wnęka wątroby — przewód wątrobowy wspólny' },
-        { label: 'Brodawka', sub: 'dalej dwunastnicą', steps: [{ obj: 'duo', from: dP.toArray(), to: 'papilla', note: 'Dwunastnica do brodawki' }], target: 'papilla', endText: 'Brodawka Vatera w polu widzenia' }
-      ] }
-    };
-    return an;
-  })();
-
-
   /* ---------- Dostęp operacyjny (slajd „Dostęp”, ANAT.ACCESS) — trzustka i drogi żółciowe; modele w układzie powłok (bez przeniesienia xf).
      Decyzje autora (2026-11-25): Whipple, PPPD, Puestow/Frey — cięcie podżebrowe obustronne (chevron), Whipple i PPPD także robot da Vinci Xi;
-     hepatikojejunostomia i choledochoduodenostomia — cięcie podżebrowe prawe (Kochera); pankreatektomia dystalna — otwarta, laparoskopowa, robotyczna
+     hepatikojejunostomia — cięcie podżebrowe prawe (Kochera); pankreatektomia dystalna — otwarta, laparoskopowa, robotyczna
      (otwarta: cięcie podżebrowe lewe przedłużone przez linię pośrodkową). Cięcia podżebrowe ok. 2–3 cm (1,7 j.) poniżej łuku żebrowego, równolegle do niego. ---------- */
   var SUBC_R = [[-0.3, 6.5], [-2.7, 4.75], [-4.7, 3.15], [-6.7, 1.35], [-8.5, -0.35]];          // podżebrowe prawe: od linii pośrodkowej do linii pachowej przedniej
   function mirX(pts) { return pts.map(function (p) { return [-p[0], p[1]]; }); }
@@ -354,8 +310,6 @@
     open: chevronSet('Dostęp do całej trzustki od głowy do ogona: torba sieciowa otwarta przez przecięcie więzadła żołądkowo-okrężniczego, żołądek uniesiony ku górze; pętla Roux przeprowadzona zaokrężniczo do trzustki.') };
   ACCESS.hj = { target: [-3.2, 4.6, -1.4], cam: CAM_HPB,
     open: kocherSet('Dostęp do wnęki wątroby i zewnątrzwątrobowych dróg żółciowych; pętla Roux przeprowadzona zaokrężniczo do wnęki. Przy wysokim zespoleniu (na wysokości konfluencji) cięcie bywa przedłużane przez linię pośrodkową w lewo.') };
-  ACCESS.cdd = { target: [-3.3, 1.6, -0.8], cam: CAM_HPB,
-    open: kocherSet('Dostęp do przewodu żółciowego wspólnego nad dwunastnicą, do opuszki dwunastnicy i do pęcherzyka (cholecystektomia w tym samym zabiegu).') };
   ACCESS.dp = { target: [4.2, -1.6, -2.6], cam: CAM_HPB,
     open: { title: 'Dostęp otwarty: cięcie podżebrowe lewe', short: 'cięcie podżebrowe lewe', side: 1, ports: [],
       text: 'Cięcie podżebrowe lewe, ok. 2–3 cm poniżej lewego łuku żebrowego i równolegle do niego, od linii pośrodkowej do linii pachowej przedniej (w razie potrzeby przedłużone na prawą stronę), z przecięciem lewego mięśnia prostego; alternatywnie laparotomia pośrodkowa górna. Dostęp do trzonu i ogona trzustki przez torbę sieciową (przecięte więzadło żołądkowo-okrężnicze) i do śledziony.',

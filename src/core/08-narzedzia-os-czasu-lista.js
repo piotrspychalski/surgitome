@@ -263,10 +263,9 @@
       var AX_KOL = [{ id: 'zakres', name: 'Zakres', vals: [{ id: 'sub', name: 'Subtotalna', title: 'Z pozostawieniem odbytnicy' }, { id: 'prokto', name: 'Proktokolektomia', title: 'Z usunięciem odbytnicy' }] },
         { id: 'zesp', name: 'Zespolenie', vals: [{ id: 'ira', name: 'IRA', title: 'Zespolenie krętniczo-odbytnicze' }, { id: 'ipaa', name: 'IPAA', title: 'Zbiornik J z zespoleniem krętniczo-odbytowym' },
           { id: 'endi', name: 'Ileostomia końcowa', title: 'Bez zespolenia' }] }];
-      // trzustka i drogi żółciowe (decyzja autora 2026-12-07): pankreatoduodenektomia — zakres × zespolenie trzustkowe; zespolenie żółciowo-jelitowe — jedna oś
+      // trzustka i drogi żółciowe (decyzja autora 2026-12-07): pankreatoduodenektomia — zakres × zespolenie trzustkowe
       var AX_PD = [{ id: 'zakres', name: 'Zakres', vals: [{ id: 'klas', name: 'Whipple', title: 'Klasyczna z antrektomią' }, { id: 'ppd', name: 'Traverso-Longmire (PPPD)', title: 'Z zachowaniem odźwiernika' }] },
         { id: 'zesp', name: 'Zespolenie trzustkowe', vals: [{ id: 'pj', name: 'PJ', title: 'Zespolenie trzustkowo-jelitowe' }, { id: 'pg', name: 'PG', title: 'Zespolenie trzustkowo-żołądkowe' }] }];
-      var AX_BIL = [{ id: 'zesp', name: 'Zespolenie', vals: [{ id: 'hj', name: 'HJ (Roux-en-Y)', title: 'Hepatikojejunostomia na pętli Roux' }, { id: 'cdd', name: 'Choledochoduodenostomia', title: 'Choledochoduodenostomia bok-do-boku' }] }];
       // gastrektomia (karta scalona z dawnych dg i tg — id dawnej „dg”; układ zatwierdzony przez autora 7.12.2026): przy całkowitej tylko Roux-en-Y,
       // pozostałe odtworzenia wyszarzone. Piśmiennictwo, krezka D2 i opis — z dawnej karty wariantu (v.base: dg / tg)
       var AX_GAS = [{ id: 'zakres', name: 'Zakres', vals: [{ id: 'dyst', name: 'Dystalna', title: 'Resekcja dystalna żołądka' }, { id: 'calk', name: 'Całkowita', title: 'Gastrektomia całkowita' }] },
@@ -304,11 +303,10 @@
           P(BPDDS, 'BPD-DS', { rodzaj: 'bpdds' }, 'ds')], AX_DYW, true),
           // piśmiennictwo: wariantu i dawnej karty „ds” (v.base — wspólne pozycje przełączenia dwunastniczego przy BPD-DS i SADI-S; Scopinaro: tylko „bpd”)
           // SADI-S od 16.12.2026 w karcie „Bypass” (standard wytycznych), v.base 'ds' zostaje
-        // jedna karta zamiast dawnych whip i pppd, jedna zamiast hj i cdd (ANAT.ALIAS niżej, docs/TECHNICAL.md); 4. argument P — dawna karta wariantu (v.base)
+        // jedna karta zamiast dawnych whip i pppd; choledochoduodenostomia (dawna cdd) usunięta 2026-12-29 decyzją autora (ANAT.ALIAS niżej, docs/TECHNICAL.md); 4. argument P — dawna karta wariantu (v.base)
         multi('hpb', 'whip', 'Pankreatoduodenektomia', 'Pankreatoduodenektomia — zakres i zespolenie trzustkowe', [P(whipple(false, false), 'Whipple, PJ + HJ + GJ', { zakres: 'klas', zesp: 'pj' }, 'whip'),
           P(whipple(false, true), 'Whipple, PG + HJ + GJ', { zakres: 'klas', zesp: 'pg' }, 'whip'), P(whipple(true, false), 'PPPD, PJ + HJ + DJ', { zakres: 'ppd', zesp: 'pj' }, 'pppd')], AX_PD, { refsByVariant: true, vdef: 'pppd-pj' }),
-        multi('hpb', 'hj', 'Zespolenie żółciowo-jelitowe', 'Zespolenie żółciowo-jelitowe — hepatikojejunostomia albo choledochoduodenostomia', [P(HJ, 'Hepatikojejunostomia (Roux-en-Y)', { zesp: 'hj' }, 'hj'),
-          P(CDD, 'Choledochoduodenostomia', { zesp: 'cdd' }, 'cdd')], AX_BIL, true),
+        one(HJ, 'Zespolenie żółciowo-jelitowe', 'Zespolenie żółciowo-jelitowe — hepatikojejunostomia (Roux-en-Y)'),
         one(DP, 'Pankreatektomia dystalna', 'Pankreatektomia dystalna ze splenektomią'),
         multi('hpb', 'drain', 'Operacje drenujące (Puestow, Frey)', 'Przewlekłe zapalenie trzustki — operacje drenujące', [P(drainAnat(false), 'Puestow (Partington–Rochelle)'), P(drainAnat(true), 'Frey')]),
         multi('sb', 'sb', 'Resekcja jelita cienkiego', 'Resekcja jelita cienkiego — warianty zespolenia', [P(sbAnat('e2e'), 'Koniec-do-końca (szew)'), P(sbAnat('iso'), 'Izoperystaltyczne'), P(sbAnat('anti'), 'Antyperystaltyczne (FEEA)')]),
@@ -410,7 +408,7 @@
     SUBS: { colon: [{ name: 'Kolektomie', ids: ['zakres', 'rh', 'sf', 'lh', 'sig', 'ira'] }, { name: 'Odbytnica', ids: ['ar', 'apr'] },
       { name: 'Stomie', ids: ['hartmann', 'hrev', 'ileo', 'iclo'] }, { name: 'Wyrostek', ids: ['appy'] }] },
     // dawne id kart scalonych w jedną (osie wariantów): stare id → [id karty, id wariantu] — ulubione zapisane pod starym id trafiają do nowej karty
-    ALIAS: { ipaa: ['ira', 'ipaa'], tcei: ['ira', 'stc'], oagb: ['rygb', 'oagb'], bpd: ['ds', 'bpd'], tg: ['dg', 'tg'], pppd: ['whip', 'pppd-pj'], cdd: ['hj', 'cdd'] },
+    ALIAS: { ipaa: ['ira', 'ipaa'], tcei: ['ira', 'stc'], oagb: ['rygb', 'oagb'], bpd: ['ds', 'bpd'], tg: ['dg', 'tg'], pppd: ['whip', 'pppd-pj'], cdd: ['hj', 'hj'] },
     checkAxes: checkAxes,
     resectionFor: resectionFor, COL: COL, BODY: BODY, GAM: BODY, ACCESS: ACCESS, curveOf: curveOf, buildTube: buildTube, nearestT: nearestT, papillaPoint: papillaPoint, V: V, endoGeometries: endoGeometries,
     // klocki dla modułu badań (09-badania.js); tylko funkcje i krzywe
