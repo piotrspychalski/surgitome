@@ -8962,6 +8962,14 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   /* ---------- układ wątroby i przestrzeni zaotrzewnowej (10-watroba, 14b-nadnercza; 1 j. ≈ 1 cm) → układ powłok: p = (q − d) / s ---------- */
   var LXF = { s: 1.45, d: [0, -10.115, -0.8] };
   function L2B(q) { return [(q[0] - LXF.d[0]) / LXF.s, (q[1] - LXF.d[1]) / LXF.s, (q[2] - LXF.d[2]) / LXF.s]; }
+  /* wątroba na TK: model z karty Wątroba w skali powłok jest mniejszy od jamy (12 cm wysokości, z dala od prawej i tylnej ściany) — prawy płat rozciągnięty
+     ku prawej ścianie, ku tyłowi i w dół; lewy płat bez zmian (uwaga z formularza 29.12.2026: „bardziej do prawej ściany i w dół”). W układzie powłok,
+     przed przesunięciem dopasowania: x na prawo od LW.xr ×LW.kx; y od szczytu LW.ya w dół ×(1 + LW.ky·w); z od przodu LW.za ku tyłowi ×(1 + LW.kz·w);
+     w — waga prawego płata (0 na lewo od x = LW.w0, 1 na prawo od x = LW.w1). Pęcherzyk i żyła główna dolna w rowku wątroby idą za nią (lwFwd). */
+  var LW = { xr: -1.0, kx: 1.28, ya: 11.5, ky: 0.33, za: 4.25, kz: 0.42, w0: 1.5, w1: -2.5 };
+  function lwW(x) { return sm((LW.w0 - x) / (LW.w0 - LW.w1)); }
+  function lwFwd(p) { var x = p[0] < LW.xr ? LW.xr + LW.kx * (p[0] - LW.xr) : p[0], w = lwW(x); return [x, LW.ya - (1 + LW.ky * w) * (LW.ya - p[1]), LW.za + (1 + LW.kz * w) * (p[2] - LW.za)]; }
+  function lwInv(x, y, z) { var w = lwW(x); return [x < LW.xr ? LW.xr + (x - LW.xr) / LW.kx : x, LW.ya - (LW.ya - y) / (1 + LW.ky * w), LW.za + (z - LW.za) / (1 + LW.kz * w)]; }
 
   /* ---------- etykiety (kod komórki → nazwa, gęstość w j. Hounsfielda, rodzaj); kody 64+ — obiekty modelu zabiegu (ściana, światło) ---------- */
   var LEG = [], K = {};
@@ -9205,9 +9213,9 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     if (!LIV0) LIV0 = gridSDF(function (x, y, z) { return L.sdf(x * LXF.s + LXF.d[0], y * LXF.s + LXF.d[1], z * LXF.s + LXF.d[2]) / LXF.s; }, [-9.2, 9.4, 2.0, 12.8, -5.4, 6.0], 0.3);
     return LIV0;
   }
-  function liverF(dy, dz) {   // wątroba (ANAT.LIVER) w układzie powłok, przesunięta o (dy, dz)
+  function liverF(dy, dz) {   // wątroba (ANAT.LIVER) w układzie powłok, prawy płat rozciągnięty (LW), przesunięta o (dy, dz); odległość zaniżona w kierunkach rozciągnięcia — bezpiecznie dla ramki i pasa tłuszczu
     var f0 = liver0(); if (!f0) return null;
-    return function (x, y, z) { return f0(x, y - dy, z - dz); };
+    return function (x, y, z) { var p = lwInv(x, y - dy, z - dz); return f0(p[0], p[1], p[2]); };
   }
   function adrF(sdf, dx, dy, dz) { return function (x, y, z) { return sdf((x - dx) * LXF.s + LXF.d[0], (y - dy) * LXF.s + LXF.d[1], (z - dz) * LXF.s + LXF.d[2]) / LXF.s; }; }
   var BG = null;
@@ -9220,7 +9228,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
       BG.adrR = AD.ADR.R.sdf; BG.adrL = AD.ADR.L.sdf;
       BG.spleen = AD.ellD(AD.SPLEEN.c, AD.SPLEEN.ax, AD.SPLEEN.r);
     }
-    if (A.LIVER && A.LIVER.vessels && A.LIVER.vessels.gb) BG.gbPts = A.LIVER.vessels.gb.pts.map(L2B);
+    if (A.LIVER && A.LIVER.vessels && A.LIVER.vessels.gb) BG.gbPts = A.LIVER.vessels.gb.pts.map(function (q) { return lwFwd(L2B(q)); });
     if (A.PANC) BG.panc = tubeSDF(A.PANC, A.PANC_R, 64);
     // serce, aorta piersiowa, żyła nieparzysta — z modelu esofagektomii (06-przelyk), w układzie powłok
     var eso = (A.PROCS || []).filter(function (p) { return p.id === 'esoph'; })[0], ob = {};
@@ -9264,7 +9272,7 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     }
     var C = [];
     for (var dy = -0.5; dy <= 1.01; dy += 0.25) for (var dz = -0.5; dz <= 0.51; dz += 0.5) C.push([0, dy, dz]);
-    if (A.LIVER && !P.has.liver) fit.liver = best(function (c) { return liverF(c[1], c[2]); }, C, function (c) { return [-9, 6, 1 + c[1], 13 + c[1], -6, 6]; });
+    if (A.LIVER && !P.has.liver) fit.liver = best(function (c) { return liverF(c[1], c[2]); }, C, function (c) { return [-10, 6, -0.5 + c[1], 13 + c[1], -8, 6]; });
     var CS = []; for (var sx = -1; sx <= 1.01; sx += 0.5) for (dy = -1; dy <= 1.01; dy += 0.5) for (dz = -1; dz <= 0.51; dz += 0.5) CS.push([sx, dy, dz]);
     if (B.spleen && !P.has.spleen) fit.spleen = best(function (c) { return adrF(B.spleen, c[0], c[1], c[2]); }, CS, function (c) { return [3, 11, 1 + c[1], 12 + c[1], -7, 1]; });
     var CK = []; for (dy = -1; dy <= 1.01; dy += 0.5) for (dz = -1; dz <= 0.51; dz += 0.5) CK.push([0, dy, dz]);
@@ -9550,7 +9558,70 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
     if (F.liver) {
       var lf = liverF(F.liver[1], F.liver[2]);
       if (B.gbPts && !P.has.gb) { var gbf = tubeSDF(B.gbPts.map(function (p) { return [p[0], p[1] + F.liver[1], p[2] + F.liver[2]]; }), function (t) { return A.LIVER.gbR(t) / LXF.s; }, 24), Lg = tubeDiscs(gbf, y).filter(function (q) { return y < diaB(q[0], q[1]) - 0.5; }); if (Lg.length) paintL(K.gb, Lg, 0.06, anyCav, lv); }
-      organ3(K.liver, function (x, yy, z) { return M_.max(lf(x, yy, z), (yy - diaB(x, z) + 0.12) * 0.5); }, [-12, 8, -7, 7], 0.1, 'liver');
+      // rowek żyły głównej dolnej: rozciągnięcie prawego płata (LW) poszerza go, a żyła leży 0,45 j. bardziej w prawo (ivcAt) — rowek i szpara tłuszczu wokół żyły
+      // domknięte miąższem (tylko blisko wątroby i pod przeponą); prawy płat nie wchodzi na mięśnie przykręgosłupowe (malowane później, tylko w tłuszcz)
+      var lDia = function (x, yy, z) { return (yy - diaB(x, z) + 0.12) * 0.5; }, gL = A.LIVER.IVC ? lwFwd(L2B([A.LIVER.IVC[0], 0, A.LIVER.IVC[1]])) : null;
+      var gr = iv ? E(iv[0], iv[1], iv[2] + 0.45, iv[3] + 0.45) : null, grv = gL ? E(gL[0], gL[2] + F.liver[2], 1.05, 1.05) : null;
+      var rcv = iv ? E(iv[0] + 0.2, iv[1] - iv[3] * 0.5 - 1.6, iv[2] + 0.9, 1.6) : null;
+      var bmR = sacr ? null : E(-(0.35 + V.mx), zs - V.rz - 0.55 - V.mz * 0.35, V.mx + 0.15, V.mz + 0.15), vbR = sacr ? null : E(0, zs, V.rx + 0.45, V.rz + 0.45);
+      // prawa nerka w torebce tłuszczowej: wątroba tylko z przodu i z boku (nie za nerką ani przyśrodkowo od niej), nadnercze z wąskim pasem tłuszczu; trzon kręgu — odnoga przepony
+      var kc = F.kidR, kR = B.kidR && kc ? adrF(B.kidR, kc[0], kc[1], kc[2]) : null, aR = B.adrR && kc ? adrF(B.adrR, kc[0], kc[1], kc[2]) : null, kC = B.kidC ? L2B(B.kidC.R) : null;
+      // margines wokół nerki tylko tam, gdzie nerka jest w przekroju (nad biegunem górnym wątroba przylega do niego bez pasa tłuszczu)
+      var kIn = 0; if (kR) for (var sx = -3; sx <= 3; sx += 0.2) for (var sz = -2.5; sz <= 2.5; sz += 0.2) kIn = M_.min(kIn, kR(kC[0] + kc[0] + sx, y, kC[2] + kc[2] + sz));
+      var kM = 0.3 * sm(-kIn / 0.25);
+      var kidX = function (x, yy, z) {
+        if (!kR || kIn > -0.02 || M_.abs(x - kC[0] - kc[0]) > 4.5 || M_.abs(z - kC[2] - kc[2]) > 5) return aR ? aR(x, yy, z) - 0.15 : 9;
+        var e = kR(x, yy, z); for (var t = 0.2; t < 2.5; t += 0.2) e = M_.min(e, kR(x, yy, z + t) + 0.06 * t * t, kR(x - t * 0.6, yy, z));   // za nerką pas zwęża się ku tyłowi coraz szybciej (brzeg zaokrąglony, nie pionowy)
+        return M_.min(e - kM, aR ? aR(x, yy, z) - 0.15 : 9);
+      };
+      organ3(K.liver, function (x, yy, z) {
+        var d = M_.max(lf(x, yy, z), lDia(x, yy, z)), fl = M_.min(gr ? gr(x, z) : 9, grv ? grv(x, z) : 9);
+        if (fl < 9) d = M_.min(d, M_.max(fl, d - 0.6, lDia(x, yy, z)));
+        if (bmR) d = M_.max(d, -bmR(x, z), -vbR(x, z));
+        if (rcv) d = M_.max(d, -rcv(x, z));   // za żyłą główną dolną (odnoga przepony) bez miąższu — zaokrąglony obszar
+        return x < 2 ? M_.max(d, -kidX(x, yy, z)) : d;
+      }, [-12, 8, -9, 7], 0.1, 'liver');
+      closeLiver();
+    }
+    // prawy płat: wąskie szczeliny tłuszczu wewnątrz miąższu (po rozciągnięciu LW) domknięte na siatce — komórka tłuszczu z wątrobą po obu stronach w ≥ 2 z 4 kierunków
+    // (do 7 komórek), bez innych narządów w promieniu 2 komórek (pasy tłuszczu wokół naczyń i nerki zostają); żebro wciśnięte w jamę: wątroba tylko po jego wewnętrznej
+    // stronie (promień od środka tułowia o 0,3 j. mniejszy niż żebra, ±7,5°); na koniec drobne odcięte wysepki wątroby (< 15% największej części, < 150 komórek) — tłuszcz
+    function closeLiver() {
+      var lab = G.lab, w = G.w, h = G.h, cL = K.liver, cF = K.fat, cB = K.bone, R = 7, DIR = [[1, 0], [0, 1], [1, 1], [1, -1]], add = [];
+      var i0 = M_.max(R, floor((-12 - G.x0) / CELL)), i1 = M_.min(w - R - 1, floor((0.3 - G.x0) / CELL)), j0 = M_.max(R, floor((G.z1 - 7) / CELL)), j1 = M_.min(h - R - 1, floor((G.z1 + 9) / CELL));
+      function lv_(i, j, di, dj) { for (var k = 1; k <= R; k++) { var c = lab[(j + dj * k) * w + i + di * k]; if (c === cL) return 1; if (c !== cF) return 0; } return 0; }
+      for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) {
+        if (lab[j * w + i] !== cF) continue;
+        var nA = 0; for (var a = 0; a < 4 && nA < 2; a++) if (lv_(i, j, DIR[a][0], DIR[a][1]) && lv_(i, j, -DIR[a][0], -DIR[a][1])) nA++;
+        if (nA < 2) continue;
+        var clean = 1; for (var dj = -2; dj <= 2 && clean; dj++) for (var di = -2; di <= 2; di++) { var c2 = lab[(j + dj) * w + i + di]; if (c2 !== cF && c2 !== cL) { clean = 0; break; } }
+        if (clean) add.push(j * w + i);
+      }
+      add.forEach(function (q) { lab[q] = cL; });
+      var del = [], D8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+      for (j = j0; j <= j1; j++) for (i = i0; i <= i1; i++) if (lab[j * w + i] === cB) {   // kość otoczona wątrobą (≥ 5 z 8 kierunków w odległości 5 komórek)
+        var nL = 0; D8.forEach(function (e) { if (lab[(j + 5 * e[1]) * w + i + 5 * e[0]] === cL) nL++; });
+        if (nL >= 5) for (dj = -3; dj <= 3; dj++) for (di = -3; di <= 3; di++) if (di * di + dj * dj <= 9 && lab[(j + dj) * w + i + di] === cL) del.push((j + dj) * w + i + di);
+      }
+      del.forEach(function (q) { lab[q] = cF; });
+      var rib = new Float32Array(NA).fill(99), zc = Tr.zc, nR = 0;
+      for (j = j0; j <= j1; j++) for (i = i0; i <= i1; i++) if (lab[j * w + i] === cB) {
+        var x = G.x0 + (i + 0.5) * CELL, z = G.z1 - (j + 0.5) * CELL, a = atan2(z - zc, x), r = hyp(x, z - zc);
+        if (x > -3 && hyp(x, z - zs) < 3.2 || r > rAt(Tr.r2, a) - 0.05) continue;   // kręgosłup i żebra w ścianie — bez zmian
+        var b = floor((a < 0 ? a + TAU : a) / TAU * NA) % NA; if (r < rib[b]) { rib[b] = r; nR++; }
+      }
+      if (nR) {
+        var rb = new Float32Array(NA).fill(99); for (b = 0; b < NA; b++) for (var k = -12; k <= 12; k++) rb[b] = M_.min(rb[b], rib[(b + k + NA) % NA] + 0.008 * k * k);   // brzeg cięcia zaokrąglony
+        for (j = j0; j <= j1; j++) for (i = i0; i <= i1; i++) if (lab[j * w + i] === cL) { x = G.x0 + (i + 0.5) * CELL; z = G.z1 - (j + 0.5) * CELL; a = atan2(z - zc, x); b = floor((a < 0 ? a + TAU : a) / TAU * NA) % NA; if (hyp(x, z - zc) > rb[b] - 0.3) lab[j * w + i] = cF; }
+      }
+      var cmp = new Int32Array(w * h), sz = [0], st = [];
+      for (j = j0; j <= j1; j++) for (i = i0; i <= i1; i++) { var q0 = j * w + i; if (lab[q0] !== cL || cmp[q0]) continue;
+        var id = sz.length, n = 0; cmp[q0] = id; st.push(q0);
+        while (st.length) { var q = st.pop(); n++; var qi = q % w, qj = (q - qi) / w;
+          [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (e) { var ii = qi + e[0], jj = qj + e[1]; if (ii < i0 || ii > i1 || jj < j0 || jj > j1) return; var q2 = jj * w + ii; if (lab[q2] === cL && !cmp[q2]) { cmp[q2] = id; st.push(q2); } }); }
+        sz.push(n); }
+      var big = M_.max.apply(null, sz);
+      if (sz.length > 2) for (j = j0; j <= j1; j++) for (i = i0; i <= i1; i++) { q0 = j * w + i; if (cmp[q0] && sz[cmp[q0]] < M_.min(150, big * 0.15)) lab[q0] = cF; }
     }
     if (B.panc && !P.has.panc) { var Lp = tubeDiscs(B.panc, y); if (Lp.length) { var bp = bbOf(Lp); if (paintL(K.panc, Lp, 0.08, anyCav, lv)) tag('panc', (bp[0] + bp[1]) / 2, (bp[2] + bp[3]) / 2); } }
     if (B.blad && F.blad) organ3(K.bladder, function (x, yy, z) { return B.blad(x, yy - F.blad[1], z - F.blad[2]); }, [-4, 4, -3, 5], 0.1, 'bladder');
@@ -9613,8 +9684,10 @@ html:not(.mobile) #viewport.split #hud{ right:auto; }
   // żyła główna dolna: przed trzonem po prawej, wyżej w rowku wątroby (ANAT.LIVER.IVC), do prawego przedsionka
   function ivcAt(P, y, zs, V) {
     if (y < -6.2 || y > 12.0) return null;
-    var L = A.LIVER, dy = P.fit.liver ? P.fit.liver[1] : 0, dz = P.fit.liver ? P.fit.liver[2] : 0, g = L ? L2B([L.IVC[0], 0, L.IVC[1]]) : [-1.1, 0, -2.6];
-    var low = [-1.25, zs + V.rz + 0.1 + 0.72], k = sm((y - 2.5 - dy) / 3), x = low[0] + (g[0] - low[0]) * k, z = low[1] + (g[2] + dz - low[1]) * k;
+    var L = A.LIVER, dy = P.fit.liver ? P.fit.liver[1] : 0, dz = P.fit.liver ? P.fit.liver[2] : 0, g = L ? lwFwd(L2B([L.IVC[0], 0, L.IVC[1]])) : [-1.1, 0, -2.6];
+    // wyżej: przy rowku wątroby (po rozciągnięciu prawego płata — LW), lecz o 0,45 j. bardziej w prawo i nie bliżej trzonu niż odnoga przepony — przed żyłą nieparzystą
+    var low = [-1.25, zs + V.rz + 0.1 + 0.72], k = sm((y - 2.5 - dy) / 3), up = [g[0] - 0.45, M_.max(g[2] + dz, zs + V.rz + 1.05)];
+    var x = low[0] + (up[0] - low[0]) * k, z = low[1] + (up[1] - low[1]) * k;
     return [x, z, 0.78, 0.66];
   }
   // mięsień lędźwiowy (ANAT.KTX.PSOAS po prawej, odbicie po lewej; powyżej — wzdłuż trzonów do L1) i biodrowy

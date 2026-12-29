@@ -5,6 +5,7 @@
 //  · krążki narządów modelu wypełnione jego kodem (pokrycie ≥ 98% na poziomie, ≥ 99,5% w zabiegu) — tło nie wchodzi w narządy modelu,
 //  · ściana ciągła: warstwa mięśni wokół całego obwodu, skóra na zewnątrz,
 //  · zakres przewijania kończy się na kroczu (nie schodzi pod ciało),
+//  · prawy płat wątroby na poziomie y 4,5 sięga prawej ściany bocznej i nie leży za prawą nerką ani przyśrodkowo od niej,
 //  · dno żołądka pod przeponą: nad najwyższym punktem obiektów żołądka modelu (P.dome.objs — bez przewodu w klatce po esofagektomii) nie ma płuca,
 //  · przepukliny: przekrój ze wspólnego narzędzia, na poziomie środka ubytku worek z pętlami jelita (kontrast), powięź, uwypuklenie skóry.
 // Do tego przewijanie przeciągnięciem: myszą (pointer) i palcem (touch) — ruch w dół obniża poziom, w górę podnosi.
@@ -24,7 +25,7 @@ function boot(pre){ const dom=new JSDOM(html,{runScripts:'outside-only',pretendT
 (async()=>{
   const w=boot(); await sleep(300); const A=w.ANAT, X=w.__sgTest, CT=A.CT, K=CT.K, LEG=CT.LEG;
   const isBg=new Uint8Array(256); LEG.forEach((L,c)=>{ if(L.kind==='bg') isBg[c]=1; });
-  let nProc=0, nHw=0, nSl=0, tMax=0, nDome=0; const cov=[];
+  let nProc=0, nHw=0, nSl=0, tMax=0, nDome=0, nLv=0; const cov=[];
   A.PROCS.forEach((P,pi)=>{ if(P.split) return; P.variants.forEach((V,vi)=>{
     const id=P.id+'/'+V.id; let FR;
     try{ X.open(pi,vi,0); FR=X.frames(); }catch(e){ fails.push(id+': otwarcie '+e.message); return; }
@@ -58,7 +59,13 @@ function boot(pre){ const dom=new JSDOM(html,{runScripts:'outside-only',pretendT
       // 3) ściana ciągła: na każdym promieniu mięśnie ściany i skóra
       let gaps=0; for(let k=0;k<CT.NA;k+=4){ if(Tr.r1[k]-Tr.r2[k]<0.2||Tr.r0[k]-Tr.r1[k]<0.15) gaps++; }
       ok(gaps===0,id+' y '+y.toFixed(1)+': ściana przerwana na '+gaps+' promieniach');
+      // 5) prawy płat wątroby (uwaga z formularza 29.12.2026): sięga prawej ściany bocznej; nie leży za prawą nerką ani przyśrodkowo od niej (0,5 j. obok komórki nerki)
+      let behind=0; const st=Math.round(0.5/sl.cell); for(let j=0;j<H;j++) for(let i=0;i<W;i++) if(lab[j*W+i]===K.kidney&&X0(i)<0){ if(j+st<H&&lab[(j+st)*W+i]===K.liver) behind++; if(i+st<W&&lab[j*W+i+st]===K.liver) behind++; }
+      ok(behind<=2,id+' y '+y.toFixed(1)+': wątroba za prawą nerką lub przyśrodkowo od niej ('+behind+' komórek)');
     }
+    if(!cc&&Pp.y0<=4.5&&Pp.y1>=4.5){ const sl=CT.slice(Pp,4.5), Tr=sl.trunk; let g=9;   // na poziomie y 4,5 (≈ L2) prawy płat przy prawej ścianie bocznej
+      for(let j=0;j<sl.h;j++) for(let i=0;i<sl.w;i++) if(sl.lab[j*sl.w+i]===K.liver){ const x=sl.x0+(i+0.5)*sl.cell, z=sl.z1-(j+0.5)*sl.cell; if(x<-2) g=Math.min(g,CT.rAt(Tr.r2,Math.atan2(z-Tr.zc,x))-Math.hypot(x,z-Tr.zc)); }
+      nLv++; ok(g<=0.6,id+': na poziomie y 4,5 prawy płat wątroby nie sięga prawej ściany bocznej (najbliżej '+(g<9?g.toFixed(2):'brak wątroby')+' j.)'); }
     // 4) dno żołądka pod kopułą przepony: 0,2 j. nad najwyższym punktem żołądka i w promieniu 0,3 j. — bez płuca
     (Pp.dome&&Pp.dome.objs||[]).forEach(g=>{ nDome++; const t=g.top, sl=CT.slice(Pp,t[1]+0.2); let nl=0;
       for(let dz=-0.3;dz<=0.3;dz+=sl.cell) for(let dx=-0.3;dx<=0.3;dx+=sl.cell){ if(Math.hypot(dx,dz)>0.3) continue; const i=Math.floor((t[0]+dx-sl.x0)/sl.cell), j=Math.floor((sl.z1-t[2]-dz)/sl.cell); if(i>=0&&j>=0&&i<sl.w&&j<sl.h&&sl.lab[j*sl.w+i]===K.lung) nl++; }
@@ -84,6 +91,7 @@ function boot(pre){ const dom=new JSDOM(html,{runScripts:'outside-only',pretendT
   cov.sort((a,b)=>a-b);
   ok(nHw>=3,'za mało przepuklin z TK: '+nHw);
   ok(nDome>=15,'za mało zabiegów z dnem żołądka pod kopułą przepony: '+nDome);
-  console.log('zabiegów z TK:',nProc,'+ przepukliny:',nHw,'| przekrojów:',nSl,'| dno żołądka pod kopułą:',nDome,'| najdłuższy przekrój:',tMax,'ms | najmniejsze pokrycie narządów modelu:',cov.length?cov[0].toFixed(4):'-','| błędy JS:',errs.length?errs.slice(0,3):'brak');
+  ok(nLv>=40,'za mało zabiegów z prawym płatem wątroby w TK: '+nLv);
+  console.log('zabiegów z TK:',nProc,'+ przepukliny:',nHw,'| przekrojów:',nSl,'| dno żołądka pod kopułą:',nDome,'| z wątrobą:',nLv,'| najdłuższy przekrój:',tMax,'ms | najmniejsze pokrycie narządów modelu:',cov.length?cov[0].toFixed(4):'-','| błędy JS:',errs.length?errs.slice(0,3):'brak');
   console.log('errors',JSON.stringify(fails.concat(errs).slice(0,40))); process.exit(0);
 })().catch(e=>{ console.log('errors',JSON.stringify(fails.concat(errs,[String(e&&e.stack||e)]))); process.exit(1); });
